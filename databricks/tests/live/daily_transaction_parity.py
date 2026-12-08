@@ -28,6 +28,8 @@ def main(argv=None):
     ap.add_argument("--scratch_schema", required=True)
     args = ap.parse_args(argv)
     scratch = args.scratch_schema
+    if "_scr_" not in scratch.split(".")[-1]:
+        raise ValueError(f"--scratch_schema must be a worker scratch schema (<prefix>scr_<ticket>), got {scratch}")
     spark = SparkSession.builder.getOrCreate()
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {scratch}")
     oracle = load_oracle()
