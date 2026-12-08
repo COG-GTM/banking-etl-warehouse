@@ -2,14 +2,14 @@
  "pipeline": "kestrel_etl",
  "prefix": "kestrel_fs_1796750899_",
  "catalog": "spark_catalog",
- "started_at": "2026-12-08T19:13:46+00:00",
+ "started_at": "2026-12-08T19:16:50+00:00",
  "run_context": {
   "on_databricks": false
  },
  "stages": [
   {
    "stage": "bronze",
-   "started_at": "2026-12-08T19:13:47+00:00",
+   "started_at": "2026-12-08T19:16:52+00:00",
    "module": "kestrel_etl.bronze",
    "result": {
     "customer": 20,
@@ -22,11 +22,11 @@
     "transaction_excel": 7
    },
    "status": "ok",
-   "duration_s": 11.86
+   "duration_s": 13.06
   },
   {
    "stage": "load_dim_branch",
-   "started_at": "2026-12-08T19:13:59+00:00",
+   "started_at": "2026-12-08T19:17:05+00:00",
    "module": "kestrel_etl.jobs.load_dim_branch",
    "result": {
     "bronze": 5,
@@ -35,11 +35,11 @@
     "gold": 5
    },
    "status": "ok",
-   "duration_s": 11.95
+   "duration_s": 12.58
   },
   {
    "stage": "load_dim_account",
-   "started_at": "2026-12-08T19:14:11+00:00",
+   "started_at": "2026-12-08T19:17:18+00:00",
    "module": "kestrel_etl.jobs.load_dim_account",
    "result": {
     "source_rows": 21,
@@ -47,11 +47,11 @@
     "rejected_rows": 0
    },
    "status": "ok",
-   "duration_s": 7.68
+   "duration_s": 8.39
   },
   {
    "stage": "load_dim_customer",
-   "started_at": "2026-12-08T19:14:18+00:00",
+   "started_at": "2026-12-08T19:17:26+00:00",
    "module": "kestrel_etl.jobs.load_dim_customer",
    "result": {
     "source_customer": 20,
@@ -62,11 +62,11 @@
     "null_state_name": 0
    },
    "status": "ok",
-   "duration_s": 7.01
+   "duration_s": 7.86
   },
   {
    "stage": "load_fact_transaction",
-   "started_at": "2026-12-08T19:14:25+00:00",
+   "started_at": "2026-12-08T19:17:34+00:00",
    "module": "kestrel_etl.jobs.load_fact_transaction",
    "result": {
     "bronze_transaction_db": 10,
@@ -86,34 +86,34 @@
     "target": "spark_catalog.kestrel_fs_1796750899_gold.fact_transaction"
    },
    "status": "ok",
-   "duration_s": 21.29
+   "duration_s": 23.77
   },
   {
    "stage": "daily_transaction",
-   "started_at": "2026-12-08T19:14:47+00:00",
+   "started_at": "2026-12-08T19:17:58+00:00",
    "module": "kestrel_etl.procs.daily_transaction",
    "result": {
     "rows_returned": 9
    },
    "status": "ok",
-   "duration_s": 2.44
+   "duration_s": 2.97
   },
   {
    "stage": "balance_per_customer",
-   "started_at": "2026-12-08T19:14:49+00:00",
+   "started_at": "2026-12-08T19:18:01+00:00",
    "module": "kestrel_etl.procs.balance_per_customer",
    "result": {
     "rows_returned": 0
    },
    "status": "ok",
-   "duration_s": 3.0
+   "duration_s": 3.8
   },
   {
    "stage": "dq",
-   "started_at": "2026-12-08T19:14:52+00:00",
+   "started_at": "2026-12-08T19:18:05+00:00",
    "module": "kestrel_etl.dq.checks",
    "result": {
-    "run_ts": "2026-12-08T19:16:00.205072+00:00",
+    "run_ts": "2026-12-08T19:19:12.204739+00:00",
     "results_table": "spark_catalog.kestrel_fs_1796750899_recon.dq_results",
     "schemas": {
      "bronze": "spark_catalog.kestrel_fs_1796750899_bronze",
@@ -415,15 +415,15 @@
     ]
    },
    "status": "ok",
-   "duration_s": 67.98
+   "duration_s": 67.47
   },
   {
    "stage": "recon",
-   "started_at": "2026-12-08T19:16:00+00:00",
+   "started_at": "2026-12-08T19:19:12+00:00",
    "module": "kestrel_etl.recon",
    "result": {
     "engine": "databricks",
-    "generated_at": "2026-12-08T19:16:07+00:00",
+    "generated_at": "2026-12-08T19:19:17+00:00",
     "databricks_run_id": null,
     "catalog": "spark_catalog",
     "gold_schema": "kestrel_fs_1796750899_gold",
@@ -767,7 +767,7 @@
     ]
    },
    "status": "ok",
-   "duration_s": 8.02
+   "duration_s": 5.39
   }
  ],
  "row_counts": {
@@ -794,6 +794,6 @@
   "recon.dq_results": 20,
   "recon.recon_results": 43
  },
- "ended_at": "2026-12-08T19:16:19+00:00",
+ "ended_at": "2026-12-08T19:19:23+00:00",
  "status": "succeeded"
 }

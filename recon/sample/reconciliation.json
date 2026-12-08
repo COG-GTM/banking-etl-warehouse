@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T19:16:19+00:00",
- "commit_sha": "9116939ad075cdc01b61ea78489444e4cb607309",
+ "generated_at": "2026-12-08T19:19:23+00:00",
+ "commit_sha": "b68c929806db074cdb50c47808cfd53947a34f83",
  "commit_sha_source": "report_checkout",
  "databricks_run_ids": [],
  "overall_status": "pass",
@@ -14,7 +14,7 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_gold",
-  "generated_at": "2026-12-08T19:16:07+00:00",
+  "generated_at": "2026-12-08T19:19:17+00:00",
   "local_run": null
  },
  "legacy": {
@@ -244,76 +244,76 @@
   "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
   "runs": [
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "bronze",
     "status": "ok",
-    "started_at": "2026-12-08T19:13:47+00:00",
-    "duration_s": 11.86
+    "started_at": "2026-12-08T19:16:52+00:00",
+    "duration_s": 13.06
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "load_dim_branch",
     "status": "ok",
-    "started_at": "2026-12-08T19:13:59+00:00",
-    "duration_s": 11.95
+    "started_at": "2026-12-08T19:17:05+00:00",
+    "duration_s": 12.58
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "load_dim_account",
     "status": "ok",
-    "started_at": "2026-12-08T19:14:11+00:00",
-    "duration_s": 7.68
+    "started_at": "2026-12-08T19:17:18+00:00",
+    "duration_s": 8.39
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "load_dim_customer",
     "status": "ok",
-    "started_at": "2026-12-08T19:14:18+00:00",
-    "duration_s": 7.01
+    "started_at": "2026-12-08T19:17:26+00:00",
+    "duration_s": 7.86
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "load_fact_transaction",
     "status": "ok",
-    "started_at": "2026-12-08T19:14:25+00:00",
-    "duration_s": 21.29
+    "started_at": "2026-12-08T19:17:34+00:00",
+    "duration_s": 23.77
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "daily_transaction",
     "status": "ok",
-    "started_at": "2026-12-08T19:14:47+00:00",
-    "duration_s": 2.44
+    "started_at": "2026-12-08T19:17:58+00:00",
+    "duration_s": 2.97
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "balance_per_customer",
     "status": "ok",
-    "started_at": "2026-12-08T19:14:49+00:00",
-    "duration_s": 3.0
+    "started_at": "2026-12-08T19:18:01+00:00",
+    "duration_s": 3.8
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "dq",
     "status": "ok",
-    "started_at": "2026-12-08T19:14:52+00:00",
-    "duration_s": 67.98
+    "started_at": "2026-12-08T19:18:05+00:00",
+    "duration_s": 67.47
    },
    {
-    "run_id": "local-2026-12-08T19:13:46+00:00",
+    "run_id": "local-2026-12-08T19:16:50+00:00",
     "run_url": null,
     "task": "recon",
     "status": "ok",
-    "started_at": "2026-12-08T19:16:00+00:00",
-    "duration_s": 8.02
+    "started_at": "2026-12-08T19:19:12+00:00",
+    "duration_s": 5.39
    }
   ],
   "execution": {
