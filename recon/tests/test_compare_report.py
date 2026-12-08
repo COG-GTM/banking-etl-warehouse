@@ -161,3 +161,32 @@ def test_untrusted_run_url_replaced_and_local_run_labelled(source):
     local = dict(_target(source), local_run={"warehouse": "local Delta (tmp)"}, databricks_run_id=None)
     doc = compare.reconcile(local, source=source)
     assert "stand-in" in report.render_html(doc) and doc["target_engine"]["local_run"]
+
+
+def test_balance_rows_carry_their_call_parameter(tmp_path, source):
+    """Swapping ParamCustomerName between calls keeps the 4 proc columns identical but must fail reconciliation."""
+    for f in compare.os.listdir(compare.ORACLE_DIR):
+        (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
+    m = json.loads((tmp_path / "sp_BalancePerCustomer.json").read_text())
+    a, b = [c for c in m["calls"] if c["rows"]][:2]
+    a["parameters"], b["parameters"] = b["parameters"], a["parameters"]
+    (tmp_path / "sp_BalancePerCustomer.json").write_text(json.dumps(m))
+    swapped = compare.load_source(str(tmp_path))["rpt_balance_per_customer"]
+    original = source["rpt_balance_per_customer"]
+    assert swapped["row_count"] == original["row_count"] and swapped["checksum"] != original["checksum"]
+    assert swapped["columns"]["CustomerName"] == original["columns"]["CustomerName"]
+    assert swapped["columns"]["ParamCustomerName"] != original["columns"]["ParamCustomerName"]
+
+
+def test_balance_call_rows_are_tsql_verified(tmp_path):
+    for f in compare.os.listdir(compare.ORACLE_DIR):
+        (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
+    m = json.loads((tmp_path / "sp_BalancePerCustomer.json").read_text())
+    next(c for c in m["calls"] if c["rows"])["rows"][0]["CurrentBalance"] = "1.0000"
+    (tmp_path / "sp_BalancePerCustomer.json").write_text(json.dumps(m))
+    with pytest.raises(compare.SourceEnginesDisagree):
+        compare.load_source(str(tmp_path))
+
+
+def test_source_rows_keyed_by_business_key(source):
+    assert sorted(source["fact_transaction"]["rows"], key=int)[:3] == ["1", "2", "3"]

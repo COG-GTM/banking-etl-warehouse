@@ -82,13 +82,14 @@ def test_unique_match_never_multiplies_rows_and_last_loaded_wins(spark):
 
 
 def test_upcase_matches_java_to_upper_case(spark, lookups):
-    names = ["mIxed 12", "stra\u00dfe", "\u00e9lodie \u00f1", "", None]
+    names = ["mIxed 12", "stra\u00dfe", "\u00e9lodie \u00f1", "\u0192lorin \u00b5", "", None]
     customer = bronze(spark, CUSTOMER_COLS, [
         (i + 1, n, n, 1, "30", n, "Keep.Case@Kestrel.test") for i, n in enumerate(names)
     ])
     out = {r.CustomerID: r for r in job.transform(customer, *lookups).collect()}
-    # Java: "straße".toUpperCase() == "STRASSE"; StringHandling.UPCASE(null) == null.
-    expected = ["MIXED 12", "STRASSE", "\u00c9LODIE \u00d1", "", None]
+    # Java: "straße".toUpperCase() == "STRASSE"; StringHandling.UPCASE(null) == null. SQL Server 2022 stores the
+    # Java result in VARCHAR: U+0191 -> best fit U+0192, Greek capital mu (no code page 1252 mapping) -> '?'.
+    expected = ["MIXED 12", "STRASSE", "\u00c9LODIE \u00d1", "\u0192LORIN ?", "", None]
     for i, e in enumerate(expected):
         r = out[i + 1]
         assert (r.CustomerName, r.Address, r.Gender) == (e, e, e)
