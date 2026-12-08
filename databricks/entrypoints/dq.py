@@ -13,14 +13,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(_here), "src"))
 
 from pyspark.sql import SparkSession  # noqa: E402
 
-from kestrel_etl import config  # noqa: E402
 from kestrel_etl.dq import checks  # noqa: E402
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Kestrel Bank data-quality checks")
     parser.add_argument("--prefix", default=None)
-    parser.add_argument("--catalog", default=config.CATALOG)
+    parser.add_argument("--catalog", default=None, help="default: KESTREL_CATALOG, else migration_demo")
     parser.add_argument("--schema", action="append", default=[], metavar="LAYER=SCHEMA",
                         help="override a layer's schema, e.g. gold=migration_demo.my_scratch")
     parser.add_argument("--fail-on-fail", action="store_true", help="exit non-zero when any check FAILs")

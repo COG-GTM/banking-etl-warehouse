@@ -252,7 +252,7 @@ def _load(spark, names, schema_name):
     return tables
 
 
-def run(spark, prefix=None, catalog=config.CATALOG, schemas=None):
+def run(spark, prefix=None, catalog=None, schemas=None):
     """Run all checks, append them to the dq_results table and return a JSON-serialisable summary.
 
     `schemas` optionally overrides layer -> fully-qualified schema (e.g. a worker scratch schema).
