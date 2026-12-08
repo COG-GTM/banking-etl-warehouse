@@ -15,12 +15,12 @@ from datetime import datetime, timezone
 _here = os.path.dirname(os.path.abspath(inspect.currentframe().f_code.co_filename))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(_here)), "src"))
 
-from pyspark.sql import SparkSession, Window  # noqa: E402
+from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
+from kestrel_etl.jobs import load_fact_transaction as lft  # noqa: E402
+
 BRONZE = ("customer", "city", "state", "account", "branch", "transaction_db", "transaction_csv", "transaction_excel")
-FACT_SOURCES = (("transaction_db", "yyyy-MM-dd HH:mm:ss"), ("transaction_excel", "yyyy-MM-dd HH:mm:ss"),
-                ("transaction_csv", "dd-MM-yyyy HH:mm:ss"))
 
 
 def seed_bronze(spark, scratch, bronze_schema, source_dir):
@@ -33,6 +33,7 @@ def seed_bronze(spark, scratch, bronze_schema, source_dir):
             df = spark.table(f"{bronze_schema}.{name}")
         else:
             pdf = pd.read_csv(os.path.join(source_dir, f"{name}.csv"), dtype=str, keep_default_na=False)
+            pdf["_row_number"] = range(1, len(pdf) + 1)
             df = (spark.createDataFrame(pdf)
                   .withColumn("_source", F.lit(f"{name}.csv"))
                   .withColumn("_ingested_at", F.lit(ingested_at)))
@@ -66,22 +67,9 @@ def build_gold(spark, scratch):
                             F.col("gender").alias("Gender"), F.col("email").alias("Email"))
                     .dropDuplicates(["CustomerID"]))
 
-    union = None
-    for order, (src, fmt) in enumerate(FACT_SOURCES):
-        df = b[src].select(
-            to_int("transaction_id").alias("TransactionID"), to_int("account_id").alias("AccountID"),
-            F.expr(f"coalesce(try_cast(trim(transaction_date) AS TIMESTAMP), "
-                   f"try_to_timestamp(trim(transaction_date), '{fmt}'))").alias("TransactionDate"),
-            to_money("amount").alias("Amount"), F.col("transaction_type").alias("TransactionType"),
-            to_int("branch_id").alias("BranchID"), F.lit(order).alias("_order"))
-        union = df if union is None else union.unionByName(df)
-    first = Window.partitionBy("TransactionID").orderBy("_order")
-    fact = (union.withColumn("_rn", F.row_number().over(first)).where("_rn = 1").drop("_rn", "_order")
-            # SQL Server's FKs reject non-null orphans; NULL references load.
-            .join(dim_account.select("AccountID", F.lit(True).alias("_acct_ok")), "AccountID", "left")
-            .join(dim_branch.select("BranchID", F.lit(True).alias("_branch_ok")), "BranchID", "left")
-            .where("(AccountID IS NULL OR _acct_ok) AND (BranchID IS NULL OR _branch_ok)")
-            .select("TransactionID", "AccountID", "TransactionDate", "Amount", "TransactionType", "BranchID"))
+    # The fact table is built by the real loader, so the clean run checks DQ against its exact reject rules.
+    fact = lft.build(b["transaction_db"], b["transaction_excel"], b["transaction_csv"],
+                     dim_account.select("AccountID"), dim_branch.select("BranchID")).gold
 
     gold = {"dim_branch": dim_branch, "dim_account": dim_account, "dim_customer": dim_customer, "fact_transaction": fact}
     for name, df in gold.items():

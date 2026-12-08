@@ -177,6 +177,21 @@ def test_fact_accounting_judges_the_kept_copy_and_allows_null_refs(spark):
     assert fact["status"] == "WARN" and fact["details"]["fk_rejected_keys"] == [7]
 
 
+def test_fact_accounting_mirrors_loader_parsing_and_rejects(spark):
+    gold, bronze = clean_rows()
+    bronze["transaction_csv"] += [
+        ("42.0", "1", "06-01-2024 09:00:00", "1", "Deposit", "1"),   # whole-number decimal text: loaded
+        ("43", "1", "not a date", "1", "Deposit", "1"),               # every copy fails parsing
+        ("44", "1", "99-99-2024 09:00:00", "1", "Deposit", "1"),
+        ("44", "1", "07-01-2024 09:00:00", "1", "Deposit", "77"),     # first usable copy has an orphan branch
+    ]
+    fact = by_name(checks.evaluate(*frames(spark, gold, bronze)))["row_accounting_fact_transaction"]
+    assert fact["status"] == "FAIL"
+    assert fact["details"]["unexplained_missing_keys"] == [42]
+    assert fact["details"]["other_rejected_keys"] == [43]
+    assert fact["details"]["fk_rejected_keys"] == [44]
+
+
 def test_row_accounting_counts_duplicate_gold_rows(spark):
     gold, bronze = clean_rows()
     gold["fact_transaction"].append(gold["fact_transaction"][0])
@@ -233,7 +248,7 @@ def save(spark, schema, gold, bronze):
         df.write.mode("overwrite").saveAsTable(f"{schema}.{name}")
 
 
-def test_run_writes_dq_results_and_returns_json(spark):
+def test_run_writes_dq_results_and_returns_json(spark, monkeypatch):
     gold, bronze = frames(spark, *clean_rows())
     save(spark, "spark_catalog.kdqt_gold", gold, {})
     save(spark, "spark_catalog.kdqt_bronze", {}, bronze)
@@ -243,7 +258,8 @@ def test_run_writes_dq_results_and_returns_json(spark):
     json.dumps(out)
 
     spark.sql("INSERT INTO spark_catalog.kdqt_gold.fact_transaction VALUES (1, 1, NULL, 1, 'Deposit', 1)")
-    out = checks.run(spark, "kdqt_", catalog="spark_catalog")
+    monkeypatch.setenv("KESTREL_CATALOG", "spark_catalog")  # how run_pipeline passes --catalog to stages
+    out = checks.run(spark, "kdqt_")
     assert out["overall_status"] == "FAIL" and out["summary"]["FAIL"] == 2
 
     res = spark.table(out["results_table"])
@@ -271,10 +287,13 @@ def test_entrypoint_with_schema_overrides(spark, capsys):
     out = entry.main(args)
     assert out["overall_status"] == "PASS"
     assert json.loads(capsys.readouterr().out)["results_table"] == "spark_catalog.kdqt_scr.dq_results"
+    with pytest.raises(SystemExit):
+        entry.main(args + ["--expect-fail"])
 
     spark.sql("INSERT INTO spark_catalog.kdqt_scr.dim_account VALUES (9, 99, 'saving', 1, NULL, 'active')")
     with pytest.raises(SystemExit):
         entry.main(args + ["--fail-on-fail"])
+    assert entry.main(args + ["--expect-fail"])["overall_status"] == "FAIL"
 
 
 SEED_DIR = os.environ.get("KESTREL_DQ_SEED_DIR")
@@ -299,9 +318,9 @@ def test_seed_scratch_real_extracts_clean_then_corrupt(spark):
     assert spark.table(f"{scratch}.dim_account").where("DateOpened IS NULL").count() == 0
     assert spark.table(f"{scratch}.fact_transaction").where("TransactionDate IS NULL").count() == 0
     assert spark.table(f"{scratch}.dim_account").where("AccountID = 1").first()["DateOpened"] == date(2020, 5, 1)
-    dates = {r["TransactionID"]: r["TransactionDate"]
-             for r in spark.table(f"{scratch}.fact_transaction").where("TransactionID IN (1, 14, 16)").collect()}
-    assert dates == {1: datetime(2022, 1, 1, 9, 10), 14: datetime(2024, 1, 21, 14, 0), 16: datetime(2024, 1, 22, 9, 0)}
+    dates = {r[0]: r[1] for r in spark.table(f"{scratch}.fact_transaction").where("TransactionID IN (1, 14, 16)")
+             .selectExpr("TransactionID", "date_format(TransactionDate, 'yyyy-MM-dd HH:mm:ss.SSS')").collect()}
+    assert dates == {1: "2022-01-01 09:10:00.000", 14: "2024-01-21 14:00:00.000", 16: "2024-01-22 09:00:00.000"}
 
     seed.main(["--scratch", scratch, "--mode", "corrupt"])
     bad = {n: r["status"] for n, r in by_name(checks.run(spark, catalog="spark_catalog", schemas=schemas)["checks"]).items()}
