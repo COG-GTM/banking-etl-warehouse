@@ -1,0 +1,37 @@
+# Kestrel Bank — Talend/SQL Server → Databricks migration contract
+
+Frozen interface shared by every worker on this integration branch. Change it only in the foundation PR.
+
+## Naming
+- Catalog: `migration_demo` (service principal cannot create catalogs).
+- Run prefix: `KESTREL_SCHEMA_PREFIX` env var / `prefix` job parameter. This run: `kestrel_fs_1796750899_`.
+- Schemas: `<prefix>bronze`, `<prefix>silver`, `<prefix>gold`, `<prefix>recon`.
+- Worker scratch schema for live tests: `<prefix>scr_<ticket_key_lower>` (e.g. `kestrel_fs_1796750899_scr_mba_3992`). Never write to another worker's scratch schema.
+- Helpers: `kestrel_etl.config` (`schema(layer, prefix=None)`, `table(layer, name, prefix=None)`).
+
+## Layers
+| Layer | Tables | Owner |
+|---|---|---|
+| bronze | `customer`, `city`, `state`, `account`, `branch`, `transaction_db` (from `data_sources/sample.bak`), `transaction_csv`, `transaction_excel` — every source column as STRING plus `_source` and `_ingested_at` | foundation |
+| silver | typed, cleansed copies (one module per Talend job) | job workers |
+| gold | `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` — same column names/order as `sql_scripts/01_create_tables.sql` | job workers |
+| gold | `rpt_daily_transaction`, `rpt_balance_per_customer` + UC SQL functions `sp_daily_transaction`, `sp_balance_per_customer` | proc workers |
+| recon | `dq_results`, `recon_*` | DQ / recon workers |
+
+Gold column types: INT → INT, MONEY → DECIMAL(19,4), DATE → DATE, DATETIME → TIMESTAMP, VARCHAR(n) → STRING.
+
+## Code layout (`databricks/`)
+- `src/kestrel_etl/config.py`, `src/kestrel_etl/utils.py`, `src/kestrel_etl/bronze/` — foundation
+- `src/kestrel_etl/jobs/load_dim_branch.py`, `load_dim_account.py`, `load_dim_customer.py`, `load_fact_transaction.py` — one per Talend job; each exposes `run(spark, prefix) -> dict` (row counts) and `transform(...) -> DataFrame` pure functions for local tests
+- `src/kestrel_etl/procs/daily_transaction.py`, `balance_per_customer.py` — `run(spark, prefix, **params) -> DataFrame`
+- `src/kestrel_etl/dq/checks.py`
+- `src/kestrel_etl/recon/` — Databricks-side canonical row hashing
+- `entrypoints/<task>.py` — `spark_python_task` files (bootstrap `sys.path` from `inspect.currentframe().f_code.co_filename`)
+- `tests/` — local pytest (pyspark==4.0.1, delta-spark==4.0.0)
+- `recon/` (repo root) — T-SQL oracle harness (SQL Server 2022 container) and comparison/report tooling
+- `dashboard/` (repo root) — Kestrel-branded reconciliation dashboard
+
+## Canonical row hash (both engines must produce identical strings)
+Per column, canonical text: NULL → `\N`; INT → decimal digits; DECIMAL/MONEY → fixed 4 decimals (`1500000.0000`); DATE → `yyyy-MM-dd`; TIMESTAMP/DATETIME → `yyyy-MM-dd HH:mm:ss` (seconds precision); STRING → value as-is (no trim).
+Row string = canonical columns joined with `|` in DDL order. Row hash = lowercase hex SHA-256 of the UTF-8 row string.
+Table checksum = SHA-256 of the row hashes sorted ascending and joined with `\n`. Column hash = same, over the single canonical column.
