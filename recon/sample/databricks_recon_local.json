@@ -1,0 +1,344 @@
+{
+ "engine": "databricks",
+ "generated_at": "2026-12-08T18:28:47+00:00",
+ "databricks_run_id": null,
+ "catalog": "spark_catalog",
+ "gold_schema": "kestrel_fs_1796750899_local_gold",
+ "recon_schema": "kestrel_fs_1796750899_local_recon",
+ "spark_version": "4.0.1",
+ "tables": [
+  {
+   "name": "dim_branch",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_branch",
+   "row_count": 5,
+   "checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+   "columns": {
+    "BranchID": "228597088508b914a25a0845203cbf47aa658d087d1bdfb72c7f1cb2b0d334f7",
+    "BranchName": "9a24cc400e881b0110ac889629045da4b0cebcf1bca98cf9acfc2a7288e7ea03",
+    "BranchLocation": "2ba6ea0478226c8ae68a5cf1158607ffdddb2000041dd089f27cc20eca731b08"
+   },
+   "target_columns": {
+    "BranchID": {
+     "name": "BranchID",
+     "type": "int"
+    },
+    "BranchName": {
+     "name": "BranchName",
+     "type": "string"
+    },
+    "BranchLocation": {
+     "name": "BranchLocation",
+     "type": "string"
+    }
+   },
+   "rows": {
+    "1": "1|KC Jakarta|Jl. Gatot Subroto No 13",
+    "2": "2|KC Bogor|Jl. Padjajaran No 43",
+    "3": "3|KC Depok|Jl. Raya Sawangan No 34",
+    "4": "4|KC Tangerang|Jl. Cisauk No 50",
+    "5": "5|KC Bekas|Jl. Ahmad Yani No 23"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "dim_account",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_account",
+   "row_count": 21,
+   "checksum": "9e75918b3e238cf0b5849c7f7dcb557f08fed55e009f4533b7a226856d5ea3f4",
+   "columns": {
+    "AccountID": "af123c55b49712db00e00a8667e02607e77c3c8b8929b0b4a4bb42528c299083",
+    "CustomerID": "c9b331740606ea4953842afe6aa267a281991ad2fd56c45e609920e63d7f1934",
+    "AccountType": "cfb7c00703ecc439163048ba775e2dedcbed48b1909ee3f7af6d0d4168d9230c",
+    "Balance": "1d061872b5afb5bb630ae17a571298941fabc1b644f9e0890995316953f58d31",
+    "DateOpened": "f21fa735e834939d4bf7889c6c37274c3da8225acf3b739ad00c01cd7b7d54f8",
+    "Status": "36f6088bdd2ee05b2ecdac0fd3deddef288d686c69b1927feffe9c6168d268a8"
+   },
+   "target_columns": {
+    "AccountID": {
+     "name": "AccountID",
+     "type": "int"
+    },
+    "CustomerID": {
+     "name": "CustomerID",
+     "type": "int"
+    },
+    "AccountType": {
+     "name": "AccountType",
+     "type": "string"
+    },
+    "Balance": {
+     "name": "Balance",
+     "type": "decimal(19,4)"
+    },
+    "DateOpened": {
+     "name": "DateOpened",
+     "type": "date"
+    },
+    "Status": {
+     "name": "Status",
+     "type": "string"
+    }
+   },
+   "rows": {
+    "1": "1|1|saving|1500000.0000|2020-05-01|active",
+    "10": "10|9|checking|25000000.0000|2020-07-16|active",
+    "11": "11|10|saving|75000000.0000|2020-07-24|active",
+    "12": "12|11|checking|25000000.0000|2020-08-08|active",
+    "13": "13|12|saving|55000000.0000|2020-08-15|active",
+    "14": "14|13|checking|25000000.0000|2020-08-15|active",
+    "15": "15|14|saving|45000000.0000|2020-09-25|terminated",
+    "16": "16|15|checking|25000000.0000|2020-09-26|active",
+    "17": "17|15|saving|10000000.0000|2020-10-19|active",
+    "18": "18|17|checking|25000000.0000|2020-10-21|active",
+    "19": "19|18|saving|55000000.0000|2020-11-11|active",
+    "2": "2|2|saving|500000.0000|2020-06-01|active",
+    "20": "20|19|checking|25000000.0000|2020-11-19|active",
+    "21": "21|20|checking|6000000.0000|2020-11-29|active",
+    "3": "3|1|checking|25000000.0000|2020-06-21|active",
+    "4": "4|3|checking|4500000.0000|2021-06-24|terminated",
+    "5": "5|4|saving|75000000.0000|2020-06-29|active",
+    "6": "6|5|checking|1500000.0000|2020-07-01|active",
+    "7": "7|6|saving|15000000.0000|2020-07-14|terminated",
+    "8": "8|7|checking|25000000.0000|2020-07-15|active",
+    "9": "9|8|saving|80000000.0000|2020-07-15|active"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "dim_customer",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_customer",
+   "row_count": 20,
+   "checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+   "columns": {
+    "CustomerID": "1bf1eed988ce399ca104ac1053bf6a5386d9e9c93449740730bfd69290c13ec4",
+    "CustomerName": "5d9b0ec390a2e43030c592bb04306ef4cff9c2c188665881e3ed6a05df9a2cf4",
+    "Address": "39cf4f0aa321b2a3a8629fd88e4057a375bd06da74dae9de9d0ef5dac7169446",
+    "CityName": "c6307690a79a9d6e0b4e88e9b271398522feddb1ab7d27810e6b9cf4f13ffbb0",
+    "StateName": "9277292199e3f6774771797a90fe5148e8fce87c600de56c34f099dd65f8fe78",
+    "Age": "4c2ba856cf18c24ee4a2bb6a5a295ecb326ae48dbd363d5815629df1d3870035",
+    "Gender": "af8d9e2a9482a203b70efd88ccc64aed963ca2540d7d2ca67a437fc57a28953b",
+    "Email": "ca2f73e727ad1a02c856d30e3634dfaaa6dedd24872ac3c6cc4f023561792f64"
+   },
+   "target_columns": {
+    "CustomerID": {
+     "name": "CustomerID",
+     "type": "int"
+    },
+    "CustomerName": {
+     "name": "CustomerName",
+     "type": "string"
+    },
+    "Address": {
+     "name": "Address",
+     "type": "string"
+    },
+    "CityName": {
+     "name": "CityName",
+     "type": "string"
+    },
+    "StateName": {
+     "name": "StateName",
+     "type": "string"
+    },
+    "Age": {
+     "name": "Age",
+     "type": "int"
+    },
+    "Gender": {
+     "name": "Gender",
+     "type": "string"
+    },
+    "Email": {
+     "name": "Email",
+     "type": "string"
+    }
+   },
+   "rows": {
+    "1": "1|SHELLY JUWITA|JL. BOULEVARD NO. 31|Kelapa Gading|Jakarta Utara|25|FEMALE|shelly@gmail.com",
+    "10": "10|RIO WIJAYA|JL. ABDUL MUIS NO. 70|Gambir|Jakarta Pusat|52|MALE|Rio@gmail.com",
+    "11": "11|AHMAD RIYANSAH|JL. KECAPI NO. 5|Babelan|Bekasi|27|MALE|Ahmad@gmail.com",
+    "12": "12|MARIO ROBERT|JL. KEBAYORAN NO. 13|Cisauk|Tangerang|28|MALE|Mario@gmail.com",
+    "13": "13|KHANSA AUDYA|JL. KEDOYA NO. 50|Cinere|Depok|32|FEMALE|Khansa@gmail.com",
+    "14": "14|CINTYA GABRIELA|JL. PINTU AIR NO. 14|Kalideres|Jakarta Barat|24|FEMALE|Cintya@gmail.com",
+    "15": "15|ANI NURAINI|JL. CIMPEDAK NO. 50|Cibitung|Bekasi|45|FEMALE|Ani@gmail.com",
+    "16": "16|AGUNG MULYONO|JL. DAAN MOGOT NO. 60|Palmerah|Jakarta Barat|38|MALE|Agung@gmail.com",
+    "17": "17|RIAN WIBOWO|JL. BATU NO. 49|Bojonggede|Bogor|41|MALE|Rian@gmail.com",
+    "18": "18|LUTFI AULIA|JL. ELANG NO. 2|Ciawi|Bogor|30|MALE|Lutfi@gmail.com",
+    "19": "19|MALIKA CANTIKA|JL. IMAM BONJOL NO. 30|Balaraja|Tangerang|38|FEMALE|Malika@gmail.com",
+    "2": "2|BOBI RINALDO|JL. MANGGA NO. 1|Tanjung Priok|Jakarta Utara|31|MALE|Bobi@gmail.com",
+    "20": "20|RATNA SARIASIH|JL. JAMBORE NO. 41|Sukatani|Bekasi|53|FEMALE|Ratna@gmail.com",
+    "3": "3|ADAM MALIK|JL. KINCIR ANGIN NO. 50|Pademangan|Jakarta Utara|23|MALE|Adam@gmail.com",
+    "4": "4|SUSI RAHMAWATI|JL. KENANGA NO. 11|Cilandak|Jakarta Selatan|45|FEMALE|Susi@gmail.com",
+    "5": "5|DIMAS PRASETYO|JL. NIAGARA NO. 69|Jagakarsa|Jakarta Selatan|32|MALE|Dimas@gmail.com",
+    "6": "6|AJI PANGESTU|JL. SEMPURNA NO. 2|Mampang Prapatan|Jakarta Selatan|40|MALE|Aji@gmail.com",
+    "7": "7|BUNGA MALIKA|JL. MERAK NO. 10|Cibinong|Bogor|27|FEMALE|Bunga@gmail.com",
+    "8": "8|RIA ADDINI|JL. ARJUNA NO. 40|Menteng|Jakarta Pusat|29|FEMALE|Ria@gmail.com",
+    "9": "9|LISA WULANDARI|JL. AMPERA NO. 39|Tebet|Jakarta Selatan|26|FEMALE|Lisa@gmail.com"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "fact_transaction",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.fact_transaction",
+   "row_count": 22,
+   "checksum": "b7d5480af3917514a31e074437cf68ec30bc367f3af64e26433cb7db85d596bf",
+   "columns": {
+    "TransactionID": "b969007b4fca19a2657222a49abb3c791fe67a60cc48d473d205589ef878c54d",
+    "AccountID": "9690979ce472263831e542d79851eecfc0e50d591e285024cae70a9aefab1842",
+    "TransactionDate": "5f79e908f06cb63a67ab205ad0695796f35d876819379fd6b6779bc18817abdd",
+    "Amount": "44411fb53e0db064537b1ae076e47ae710dc6199e3107593c77f47a29f8bb2c5",
+    "TransactionType": "96af6b9681dad037a8f2c99f1f021485711c448c0a714ae6599891167a605c4a",
+    "BranchID": "6a9bff14bebbce3af5da67463d9577417d68ab99f08e5ec1f2319c0ba7d23b9d"
+   },
+   "target_columns": {
+    "TransactionID": {
+     "name": "TransactionID",
+     "type": "int"
+    },
+    "AccountID": {
+     "name": "AccountID",
+     "type": "int"
+    },
+    "TransactionDate": {
+     "name": "TransactionDate",
+     "type": "timestamp"
+    },
+    "Amount": {
+     "name": "Amount",
+     "type": "decimal(19,4)"
+    },
+    "TransactionType": {
+     "name": "TransactionType",
+     "type": "string"
+    },
+    "BranchID": {
+     "name": "BranchID",
+     "type": "int"
+    }
+   },
+   "rows": {
+    "1": "1|1|2022-01-01 09:10:00.000|100000.0000|Deposit|1",
+    "10": "10|9|2022-03-24 12:10:00.000|2000000.0000|Deposit|1",
+    "11": "11|10|2024-01-20 15:00:00.000|1000000.0000|Transfer|1",
+    "12": "12|11|2024-01-20 10:00:00.000|500000.0000|Deposit|1",
+    "13": "13|12|2024-01-20 12:10:00.000|500000.0000|Withdrawal|5",
+    "14": "14|13|2024-01-21 14:00:00.000|1500000.0000|Deposit|4",
+    "15": "15|14|2024-01-21 08:00:00.000|500000.0000|Transfer|3",
+    "16": "16|15|2024-01-22 09:00:00.000|100000.0000|Deposit|1",
+    "17": "17|16|2024-01-22 13:10:00.000|100000.0000|Withdrawal|5",
+    "18": "18|17|2024-01-22 10:20:00.000|700000.0000|Deposit|5",
+    "19": "19|18|2024-01-22 11:00:00.000|30000.0000|Payment|2",
+    "2": "2|2|2022-01-01 10:10:00.000|1000000.0000|Deposit|1",
+    "20": "20|19|2024-01-22 15:00:00.000|2500000.0000|Deposit|2",
+    "21": "21|20|2024-01-22 11:30:00.000|150000.0000|Payment|4",
+    "22": "22|21|2024-01-22 10:45:00.000|800000.0000|Withdrawal|5",
+    "3": "3|3|2022-01-11 08:30:00.000|10000000.0000|Transfer|1",
+    "4": "4|3|2022-01-11 10:45:00.000|1000000.0000|Withdrawal|1",
+    "5": "5|5|2022-02-21 11:10:00.000|200000.0000|Deposit|1",
+    "6": "6|6|2022-02-21 13:10:00.000|50000.0000|Withdrawal|1",
+    "7": "7|6|2022-02-21 14:00:00.000|100000.0000|Payment|1",
+    "8": "8|7|2022-03-05 09:10:00.000|5000000.0000|Deposit|1",
+    "9": "9|8|2022-03-15 10:40:00.000|300000.0000|Withdrawal|2"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "rpt_daily_transaction",
+   "kind": "proc",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_daily_transaction",
+   "row_count": 9,
+   "checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+   "columns": {
+    "Date": "2af194e1995949a7a36401fac07b69b9441172639cf998495216a588d6d34d8f",
+    "TotalTransactions": "7a409976fa65360ef5a6314dffc16323ea0b399de6bf0e84af8fb9d017b45bb0",
+    "TotalAmount": "77de828f452f1d76be34570a00b2c2ddb9078f0e57a6d26cb43074419923ea96"
+   },
+   "target_columns": {
+    "Date": {
+     "name": "Date",
+     "type": "date"
+    },
+    "TotalTransactions": {
+     "name": "TotalTransactions",
+     "type": "int"
+    },
+    "TotalAmount": {
+     "name": "TotalAmount",
+     "type": "decimal(19,4)"
+    }
+   },
+   "rows": {
+    "2022-01-01": "2022-01-01|2|1100000.0000",
+    "2022-01-11": "2022-01-11|2|11000000.0000",
+    "2022-02-21": "2022-02-21|3|350000.0000",
+    "2022-03-05": "2022-03-05|1|5000000.0000",
+    "2022-03-15": "2022-03-15|1|300000.0000",
+    "2022-03-24": "2022-03-24|1|2000000.0000",
+    "2024-01-20": "2024-01-20|3|2000000.0000",
+    "2024-01-21": "2024-01-21|2|2000000.0000",
+    "2024-01-22": "2024-01-22|7|4380000.0000"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "rpt_balance_per_customer",
+   "kind": "proc",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_balance_per_customer",
+   "row_count": 18,
+   "checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+   "columns": {
+    "CustomerName": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+    "AccountType": "4194a197d7ec9b1eae3a50644285bd4650af3f11336484d57ebacb627b50e2a2",
+    "InitialBalance": "ffc1b89fb8571e013e723ce3a93c609e73866faf8fea25e5909f350343c38e4b",
+    "CurrentBalance": "55e1500f348e6b1bda617adbbb545baa4bc55fa72e768392b4c985dc8c31d37c"
+   },
+   "target_columns": {
+    "CustomerName": {
+     "name": "CustomerName",
+     "type": "string"
+    },
+    "AccountType": {
+     "name": "AccountType",
+     "type": "string"
+    },
+    "InitialBalance": {
+     "name": "InitialBalance",
+     "type": "decimal(19,4)"
+    },
+    "CurrentBalance": {
+     "name": "CurrentBalance",
+     "type": "decimal(19,4)"
+    }
+   },
+   "rows": {
+    "AHMAD RIYANSAH|checking|25000000.0000|24500000.0000": "AHMAD RIYANSAH|checking|25000000.0000|24500000.0000",
+    "ANI NURAINI|checking|25000000.0000|24900000.0000": "ANI NURAINI|checking|25000000.0000|24900000.0000",
+    "ANI NURAINI|saving|10000000.0000|10700000.0000": "ANI NURAINI|saving|10000000.0000|10700000.0000",
+    "BOBI RINALDO|saving|500000.0000|1500000.0000": "BOBI RINALDO|saving|500000.0000|1500000.0000",
+    "BUNGA MALIKA|checking|25000000.0000|24700000.0000": "BUNGA MALIKA|checking|25000000.0000|24700000.0000",
+    "DIMAS PRASETYO|checking|1500000.0000|1350000.0000": "DIMAS PRASETYO|checking|1500000.0000|1350000.0000",
+    "KHANSA AUDYA|checking|25000000.0000|24500000.0000": "KHANSA AUDYA|checking|25000000.0000|24500000.0000",
+    "LISA WULANDARI|checking|25000000.0000|24000000.0000": "LISA WULANDARI|checking|25000000.0000|24000000.0000",
+    "LUTFI AULIA|saving|55000000.0000|57500000.0000": "LUTFI AULIA|saving|55000000.0000|57500000.0000",
+    "MALIKA CANTIKA|checking|25000000.0000|24850000.0000": "MALIKA CANTIKA|checking|25000000.0000|24850000.0000",
+    "MARIO ROBERT|saving|55000000.0000|56500000.0000": "MARIO ROBERT|saving|55000000.0000|56500000.0000",
+    "RATNA SARIASIH|checking|6000000.0000|5200000.0000": "RATNA SARIASIH|checking|6000000.0000|5200000.0000",
+    "RIA ADDINI|saving|80000000.0000|82000000.0000": "RIA ADDINI|saving|80000000.0000|82000000.0000",
+    "RIAN WIBOWO|checking|25000000.0000|24970000.0000": "RIAN WIBOWO|checking|25000000.0000|24970000.0000",
+    "RIO WIJAYA|saving|75000000.0000|75500000.0000": "RIO WIJAYA|saving|75000000.0000|75500000.0000",
+    "SHELLY JUWITA|checking|25000000.0000|14000000.0000": "SHELLY JUWITA|checking|25000000.0000|14000000.0000",
+    "SHELLY JUWITA|saving|1500000.0000|1600000.0000": "SHELLY JUWITA|saving|1500000.0000|1600000.0000",
+    "SUSI RAHMAWATI|saving|75000000.0000|75200000.0000": "SUSI RAHMAWATI|saving|75000000.0000|75200000.0000"
+   },
+   "status": "ok"
+  }
+ ],
+ "local_run": {
+  "recon_results_rows": 42,
+  "warehouse": "local Delta (tmp)"
+ }
+}

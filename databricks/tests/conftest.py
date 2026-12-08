@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "entrypoints"))
+sys.path.insert(0, str(ROOT / "tests"))
+os.environ["TZ"] = "UTC"  # PySpark converts naive datetimes with the process zone; the JVM inherits TZ too
+time.tzset()
 
 
 @pytest.fixture(scope="session")

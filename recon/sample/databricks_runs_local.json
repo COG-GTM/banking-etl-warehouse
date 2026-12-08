@@ -1,0 +1,10 @@
+[
+ {
+  "run_id": "local-20261208T182815Z",
+  "task": "recon (local PySpark 4.0.1 + Delta, stand-in for serverless spark_python_task)",
+  "status": "SUCCESS",
+  "started_at": "2026-12-08T18:28:15+00:00",
+  "duration_s": 34.3,
+  "note": "local run; live Databricks run pending (service principal auth: invalid_client)"
+ }
+]
