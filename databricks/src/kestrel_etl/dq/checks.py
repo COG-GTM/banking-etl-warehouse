@@ -11,6 +11,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from kestrel_etl import config
+from kestrel_etl.jobs import load_fact_transaction as lft
 
 GOLD_TABLES = ("dim_branch", "dim_account", "dim_customer", "fact_transaction")
 BRONZE_TABLES = ("branch", "account", "customer", "transaction_db", "transaction_csv", "transaction_excel")
@@ -158,32 +159,29 @@ def check_dim_accounting(gold, bronze, table):
 def check_fact_accounting(gold, bronze):
     """Bronze -> gold accounting for Load_FactTransaction (tUnite of 3 sources + tUniqRow on transaction_id).
 
-    Every distinct bronze transaction_id must land in gold exactly once. Keys missing from gold only
-    because their account/branch is absent from bronze (rows SQL Server's FK constraints reject, which
-    tMSSqlOutput skips with DIE_ON_ERROR=false) are accounted for as WARN; any other gap or surplus FAILs.
+    Every distinct parseable bronze transaction_id must land in gold exactly once, unless the loader's own
+    reject rules (`load_fact_transaction.build`: every copy fails parsing, or the first parse-clean copy in
+    tUnite order is rejected at INSERT for an orphan FK, DATETIME range or type length) explain the gap,
+    which is a WARN. Any other gap or surplus FAILs.
     """
     name, table = "row_accounting_fact_transaction", "fact_transaction"
     required = {"gold.fact_transaction": gold.get(table)}
-    required.update({f"bronze.{t}": bronze.get(t) for t in FACT_SOURCES + ("account", "branch")})
+    required.update({f"bronze.{t}": bronze.get(t) for t in FACT_SOURCES})
     absent = _absent(name, table, required)
     if absent:
         return absent
 
-    union = None
+    typed = None
     per_source = {}
-    for order, src in enumerate(FACT_SOURCES):
-        df = bronze[src].select(F.expr("try_cast(trim(transaction_id) AS INT)").alias("k"),
-                                F.expr("try_cast(trim(account_id) AS INT)").alias("account_k"),
-                                F.expr("try_cast(trim(branch_id) AS INT)").alias("branch_k"),
-                                F.lit(order).alias("_order"))
-        agg = df.agg(F.count("*").alias("rows"), F.countDistinct("k").alias("distinct_keys"),
-                     F.sum(F.col("k").isNull().cast("int")).alias("unparseable")).first()
+    for src, merge_order, date_sql in lft.SOURCES:
+        part = lft._typed(bronze[src], src, merge_order, date_sql)
+        agg = part.agg(F.count("*").alias("rows"), F.countDistinct("transaction_id").alias("distinct_keys"),
+                       F.sum(F.col("transaction_id").isNull().cast("int")).alias("unparseable")).first()
         per_source[src] = {"rows": agg["rows"], "distinct_keys": agg["distinct_keys"],
                            "unparseable_keys": int(agg["unparseable"] or 0)}
-        union = df if union is None else union.unionByName(df)
-
-    union = union.where(F.col("k").isNotNull())
-    expected = union.select("k").distinct()
+        typed = part if typed is None else typed.unionByName(part)
+    union = typed.where(F.col("transaction_id").isNotNull())
+    expected = union.select(F.col("transaction_id").alias("k")).distinct()
     expected_rows = expected.count()
 
     pk = PRIMARY_KEYS[table]
@@ -191,30 +189,29 @@ def check_fact_accounting(gold, bronze):
     missing = expected.join(gold_keys, "k", "left_anti")
     extra = gold_keys.join(expected, "k", "left_anti")
 
-    # tUniqRow keeps the first copy in tUnite order; NULL references pass SQL Server's (nullable) FKs.
-    # A key counts as FK-rejected only if every copy from its first source has a non-null orphan reference.
-    accounts = (bronze["account"].select(F.expr("try_cast(trim(account_id) AS INT)").alias("account_k"))
-                .distinct().withColumn("_acct_ok", F.lit(True)))
-    branches = (bronze["branch"].select(F.expr("try_cast(trim(branch_id) AS INT)").alias("branch_k"))
-                .distinct().withColumn("_branch_ok", F.lit(True)))
-    flagged = (union.join(accounts, "account_k", "left").join(branches, "branch_k", "left")
-               .withColumn("_orphan", (F.col("account_k").isNotNull() & F.col("_acct_ok").isNull())
-                           | (F.col("branch_k").isNotNull() & F.col("_branch_ok").isNull())))
-    first_order = union.groupBy("k").agg(F.min("_order").alias("_order"))
-    fk_orphan_keys = (flagged.join(first_order, ["k", "_order"], "left_semi")
-                      .groupBy("k").agg(F.min(F.col("_orphan").cast("int")).alias("_all_orphan"))
-                      .where("_all_orphan = 1").select("k"))
-    fk_rejected = missing.join(fk_orphan_keys, "k", "left_semi")
-    unexplained = missing.join(fk_orphan_keys, "k", "left_anti")
+    # FK keys come from the gold dims when present, else bronze, as in load_fact_transaction.run.
+    refs = [gold[dim].select(key) if gold.get(dim) is not None
+            else bronze[src].select(src_key) if bronze.get(src) is not None else None
+            for dim, key, src, src_key in (("dim_account", "AccountID", "account", "account_id"),
+                                           ("dim_branch", "BranchID", "branch", "branch_id"))]
+    loader = lft.build(*[bronze[t] for t in FACT_SOURCES], *refs)
+    loadable = loader.gold.select(F.col("TransactionID").alias("k"))
+    reasons = (loader.quarantine.where("_reject_reason <> 'duplicate_transaction_id'")
+               .select(F.expr(lft._int_sql("transaction_id")).alias("k"), "_reject_reason")
+               .groupBy("k").agg(F.max(F.col("_reject_reason").contains("fk_").cast("int")).alias("_fk")))
+    rejected = missing.join(loadable, "k", "left_anti")
+    fk_rejected = rejected.join(reasons.where("_fk = 1"), "k", "left_semi")
+    other_rejected = rejected.join(fk_rejected, "k", "left_anti")
+    unexplained = missing.join(loadable, "k", "left_semi")
 
     n_missing, n_extra = missing.count(), extra.count()
-    n_fk, n_unexplained = fk_rejected.count(), unexplained.count()
+    n_fk, n_other, n_unexplained = fk_rejected.count(), other_rejected.count(), unexplained.count()
     gold_rows = gold[table].count()
     surplus = gold_rows - gold_keys.count()
     if n_unexplained or n_extra or surplus:
         status = "FAIL"
     else:
-        status = "WARN" if n_fk else "PASS"
+        status = "WARN" if n_fk or n_other else "PASS"
     sum_distinct = sum(s["distinct_keys"] for s in per_source.values())
     within_dupes = sum(s["rows"] - s["unparseable_keys"] - s["distinct_keys"] for s in per_source.values())
     return _result(name, table, status, n_missing + n_extra + surplus,
@@ -223,6 +220,7 @@ def check_fact_accounting(gold, bronze):
                    expected_gold_rows=expected_rows, gold_rows=gold_rows, missing_in_gold=n_missing,
                    duplicate_or_null_key_rows=surplus,
                    fk_rejected=n_fk, fk_rejected_keys=_sample(fk_rejected, "k", n_fk),
+                   other_rejected=n_other, other_rejected_keys=_sample(other_rejected, "k", n_other),
                    unexplained_missing=n_unexplained, unexplained_missing_keys=_sample(unexplained, "k", n_unexplained),
                    extra_in_gold=n_extra, extra_keys=_sample(extra, "k", n_extra))
 
