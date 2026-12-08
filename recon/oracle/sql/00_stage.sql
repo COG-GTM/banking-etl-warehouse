@@ -7,11 +7,20 @@ GO
 DROP TABLE IF EXISTS dbo.transaction_csv_raw;
 DROP TABLE IF EXISTS dbo.transaction_excel;
 DROP TABLE IF EXISTS dbo.talend_rejects;
+DROP VIEW IF EXISTS dbo.transaction_csv_load;
+GO
 -- tFileInputDelimited reads every field as text first (CSV_OPTION=false, TRIMALL=false, no enclosure handling).
+-- src_row is the file row order: BULK INSERT goes through transaction_csv_load and the IDENTITY numbers rows
+-- as they are read, so tUniqRow's "first seen" within the file is stable.
 CREATE TABLE dbo.transaction_csv_raw (
+    src_row INT IDENTITY(1,1) NOT NULL,
     transaction_id VARCHAR(4000), account_id VARCHAR(4000), transaction_date VARCHAR(4000),
     amount VARCHAR(4000), transaction_type VARCHAR(4000), branch_id VARCHAR(4000)
 );
+GO
+CREATE VIEW dbo.transaction_csv_load AS
+SELECT transaction_id, account_id, transaction_date, amount, transaction_type, branch_id FROM dbo.transaction_csv_raw;
+GO
 -- tFileInputExcel hands typed cells to the flow (numeric -> Integer, date cell -> java.util.Date);
 -- oracle.py reads Sheet1 with openpyxl and inserts the typed values here with their sheet row number.
 CREATE TABLE dbo.transaction_excel (
