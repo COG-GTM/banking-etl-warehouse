@@ -29,18 +29,36 @@ from pyspark.sql import functions as F
 from kestrel_etl import config
 
 _TALEND_PATTERN = "dd-MM-yyyy HH:mm:ss"
+_BRONZE_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss"
+# Bronze DATETIME2 text (CONVERT 121, up to 7 fraction digits) as exact DECIMAL epoch microseconds, so the
+# 100 ns digit still takes part in DATETIME rounding (Spark timestamps would truncate it).
+_DATETIME2_MICROS = (
+    "CASE WHEN {d} RLIKE '^[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}} [0-9]{{2}}:[0-9]{{2}}:[0-9]{{2}}([.][0-9]{{1,7}})?$' "
+    "THEN unix_micros(try_to_timestamp(substr({d}, 1, 19), 'yyyy-MM-dd HH:mm:ss')) "
+    "+ coalesce(try_cast(concat('0', substr({d}, 20)) AS DECIMAL(8,7)), 0) * 1000000 END"
+)
 SOURCES = (
-    # (bronze table, tUnite mergeOrder, date SQL over the raw STRING value {d})
-    ("transaction_db", 1, "try_to_timestamp({d})"),
+    # (bronze table, tUnite mergeOrder, epoch-microseconds SQL over the raw STRING value {d})
+    ("transaction_db", 1, _DATETIME2_MICROS),
     # Bronze decodes Excel date cells to yyyy-MM-dd HH:mm:ss text; a text cell uses the Talend pattern.
-    ("transaction_excel", 2, f"coalesce(try_to_timestamp({{d}}), try_to_timestamp({{d}}, '{_TALEND_PATTERN}'))"),
-    ("transaction_csv", 3, f"try_to_timestamp({{d}}, '{_TALEND_PATTERN}')"),
+    (
+        "transaction_excel",
+        2,
+        f"unix_micros(coalesce(try_to_timestamp({{d}}, '{_BRONZE_DATE_PATTERN}'), "
+        f"try_to_timestamp({{d}}, '{_TALEND_PATTERN}')))",
+    ),
+    ("transaction_csv", 3, f"unix_micros(try_to_timestamp({{d}}, '{_TALEND_PATTERN}'))"),
 )
 # FactTransaction.TransactionDate is DATETIME: 1/300 s ticks, shown as .000/.003/.007 (e.g. .995 -> .997, .999 -> +1 s).
+# Half ticks round toward the future (floor(x + 0.5)), also before 1970 where unix_micros is negative.
 SQLSERVER_DATETIME = (
-    "timestamp_micros(CAST(round(round(CAST(unix_micros({ts}) AS DECIMAL(38,6)) * 3 / 10000) * 10 / 3) AS BIGINT)"
-    " * 1000)"
+    "timestamp_micros(CAST(floor(floor(CAST({micros} AS DECIMAL(38,7)) * 3 / 10000 + 0.5) * 10 / 3 + 0.5)"
+    " AS BIGINT) * 1000)"
 )
+# FactTransaction column limits: DATETIME range and TransactionType VARCHAR(50) (single-byte code page).
+SQLSERVER_DATETIME_MIN = "1753-01-01 00:00:00"
+SQLSERVER_DATETIME_MAX = "9999-12-31 23:59:59.997"
+TRANSACTION_TYPE_MAX_LENGTH = 50
 
 RAW_COLUMNS = ("transaction_id", "account_id", "transaction_date", "amount", "transaction_type", "branch_id")
 GOLD_COLUMNS = ("TransactionID", "AccountID", "TransactionDate", "Amount", "TransactionType", "BranchID")
@@ -54,10 +72,10 @@ FactTransactionResult = namedtuple("FactTransactionResult", ["silver", "quaranti
 
 def _int_sql(raw):
     # Talend id_Integer: whole numbers in INT range; Excel numeric cells may land as e.g. "50000.0".
-    dec = f"try_cast(nullif({raw}, '') AS DECIMAL(38,6))"
+    # Matched as text so fractions such as 2000000.0000001 are rejected, not rounded away.
     return (
-        f"CASE WHEN {dec} = floor({dec}) AND {dec} BETWEEN -2147483648 AND 2147483647 "
-        f"THEN CAST({dec} AS INT) END"
+        f"CASE WHEN trim({raw}) RLIKE '^[+-]?[0-9]+([.]0*)?$' "
+        f"THEN try_cast(regexp_extract(trim({raw}), '^([+-]?[0-9]+)', 1) AS INT) END"
     )
 
 
@@ -76,7 +94,7 @@ def _typed(df, table, merge_order, date_sql):
     typed = raw.select(
         "*",
         *[F.expr(_int_sql(f"raw_{c}")).alias(c) for c in INT_COLUMNS],
-        F.expr(SQLSERVER_DATETIME.format(ts=date_sql.format(d="nullif(raw_transaction_date, '')")))
+        F.expr(SQLSERVER_DATETIME.format(micros=date_sql.format(d="nullif(raw_transaction_date, '')")))
         .alias("transaction_date"),
         F.col("raw_transaction_type").alias("transaction_type"),
     )
@@ -110,16 +128,23 @@ def build(transaction_db, transaction_excel, transaction_csv, account_ids=None, 
     duplicates = ranked.filter("_rn > 1").withColumn("_reject_reason", F.lit("duplicate_transaction_id"))
     unique = ranked.filter("_rn = 1")
 
-    fk_checks = []
+    load_checks = [
+        F.when(
+            (F.col("transaction_date") < F.lit(SQLSERVER_DATETIME_MIN).cast("timestamp"))
+            | (F.col("transaction_date") > F.lit(SQLSERVER_DATETIME_MAX).cast("timestamp")),
+            F.lit("out_of_range_transaction_date"),
+        ),
+        F.when(F.length("transaction_type") > TRANSACTION_TYPE_MAX_LENGTH, F.lit("transaction_type_too_long")),
+    ]
     for col, keys in (("account_id", account_ids), ("branch_id", branch_ids)):
         if keys is None:
             continue
         key_col = f"_key_{col}"
         key_df = keys.select(F.col(keys.columns[0]).cast("int").alias(key_col)).distinct()
         unique = unique.join(F.broadcast(key_df), unique[col] == key_df[key_col], "left")
-        fk_checks.append(F.when(F.col(col).isNotNull() & F.col(key_col).isNull(), F.lit(f"fk_{col}")))
-    if fk_checks:
-        unique = unique.withColumn("_reject_reason", F.nullif(F.concat_ws(",", *fk_checks), F.lit("")))
+        load_checks.append(F.when(F.col(col).isNotNull() & F.col(key_col).isNull(), F.lit(f"fk_{col}")))
+    # SQL Server rejects these rows one by one at INSERT time (tMSSqlOutput DIE_ON_ERROR=false).
+    unique = unique.withColumn("_reject_reason", F.nullif(F.concat_ws(",", *load_checks), F.lit("")))
     fk_rejects = unique.filter(F.col("_reject_reason").isNotNull())
     loaded = unique.filter(F.col("_reject_reason").isNull())
 
