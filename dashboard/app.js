@@ -76,7 +76,7 @@
   function renderKpis(tables) {
     var rows = 0, checksumOk = 0, colTotal = 0, colOk = 0;
     tables.forEach(function (t) {
-      rows += Number(t.source_rows) || 0;
+      if (!/^missing$/i.test(t.status || '')) rows += Number(t.source_rows) || 0;
       if (t.source_checksum != null && t.source_checksum === t.target_checksum) checksumOk++;
       (t.columns || []).forEach(function (c) {
         colTotal++;
@@ -119,17 +119,19 @@
     box.textContent = '';
     tables.forEach(function (t) {
       var ok = isMatch(t.status);
-      var rowsDiffer = t.source_rows !== t.target_rows;
-      var sumDiffer = t.source_checksum !== t.target_checksum;
+      var missing = !ok && /^missing$/i.test(t.status || '');
+      var state = ok ? 'MATCH' : (missing ? 'MISSING' : 'DIFF');
+      var rowsDiffer = !missing && t.source_rows !== t.target_rows;
+      var sumDiffer = !missing && t.source_checksum !== t.target_checksum;
       var cols = t.columns || [];
       var colOk = cols.filter(function (c) { return isMatch(c.status); }).length;
       var foot = [colOk + ' of ' + cols.length + ' column hashes match'];
       if (!ok) {
         foot.push(' · ');
-        foot.push(el('a', { href: '#diff-' + slug(t.name), text: 'view differences' }));
+        foot.push(el('a', { href: '#diff-' + slug(t.name), text: missing ? 'why it was not compared' : 'view differences' }));
       }
       box.appendChild(el('article', {
-        class: 'card' + (ok ? '' : ' bad'), id: slug(t.name), 'data-testid': 'card', 'data-name': t.name, 'data-status': ok ? 'MATCH' : 'DIFF'
+        class: 'card' + (ok ? '' : (missing ? ' missing' : ' bad')), id: slug(t.name), 'data-testid': 'card', 'data-name': t.name, 'data-status': state
       }, [
         el('div', { class: 'card-head' }, [
           el('div', { class: 'kind', text: t.kind === 'proc' ? 'Stored procedure output' : 'Table' }),
@@ -137,9 +139,12 @@
         ]),
         el('div', { class: 'sbs' }, [
           sidePanel('legacy', 'Legacy · SQL Server 2022 (T-SQL)', t.source_rows, t.source_checksum, false, false, 'source'),
-          el('div', { class: 'badge ' + (ok ? 'ok' : 'bad'), 'data-testid': 'match-badge', title: ok ? 'Identical on both platforms' : 'Platforms disagree' }, [
-            el('span', { class: 'badge-icon', text: ok ? '=' : '≠' }),
-            el('span', { class: 'badge-text', text: ok ? 'MATCH' : 'DIFF' })
+          el('div', {
+            class: 'badge ' + (ok ? 'ok' : (missing ? 'missing' : 'bad')), 'data-testid': 'match-badge',
+            title: ok ? 'Identical on both platforms' : (missing ? 'Not compared: could not be read on one platform (see the reason below)' : 'Platforms disagree')
+          }, [
+            el('span', { class: 'badge-icon', text: ok ? '=' : (missing ? '?' : '≠') }),
+            el('span', { class: 'badge-text', text: state })
           ]),
           sidePanel('dbx', 'Databricks · Unity Catalog', t.target_rows, t.target_checksum, rowsDiffer, sumDiffer, 'target')
         ]),
@@ -166,6 +171,16 @@
     var v = String(status || '—').toUpperCase();
     var cls = /^(SUCCESS|SUCCEEDED|OK|MATCH)$/.test(v) ? 'ok' : (/FAIL|ERROR|CANCEL|TIMEDOUT/.test(v) ? 'bad' : 'neutral');
     return el('span', { class: 'pill ' + cls, text: v });
+  }
+
+  function stepRows(r) {
+    if (!r || typeof r !== 'object') return el('td', { class: 'num', 'data-testid': 'step-rows', text: fmt(r) });
+    var keys = Object.keys(r);
+    var total = keys.reduce(function (n, k) { return n + (Number(r[k]) || 0); }, 0);
+    return el('td', { class: 'num', 'data-testid': 'step-rows' }, [
+      fmt(total),
+      el('div', { class: 'step-rows-detail', text: keys.map(function (k) { return k + ' ' + (r[k] && typeof r[k] === 'object' ? diffValue(r[k]) : fmt(r[k])); }).join(' · ') })
+    ]);
   }
 
   function safeUrl(u) {
@@ -207,7 +222,7 @@
         ]),
         miniTable('legacy-steps', ['Step', 'Rows', 'Duration', 'Status'], steps.map(function (s) {
           return el('tr', { 'data-testid': 'legacy-step' }, [
-            el('td', { text: s.name || '—' }), el('td', { class: 'num', text: fmt(s.rows) }),
+            el('td', { text: s.name || '—' }), stepRows(s.rows),
             el('td', { text: duration(s.duration_s) }), el('td', {}, [statusPill(s.status)])
           ]);
         }))
@@ -248,22 +263,24 @@
     tables.forEach(function (t) {
       var cols = t.columns || [];
       var okCount = cols.filter(function (c) { return isMatch(c.status); }).length;
+      var badCount = cols.filter(function (c) { return !isMatch(c.status) && !/^missing$/i.test(c.status || ''); }).length;
       var chips = el('div', { class: 'chips' });
       cols.forEach(function (c) {
         var ok = isMatch(c.status);
+        var missing = !ok && /^missing$/i.test(c.status || '');
         chips.appendChild(el('span', {
-          class: 'chip' + (ok ? '' : ' bad'),
-          'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : 'DIFF', tabindex: '0',
+          class: 'chip' + (ok ? '' : (missing ? ' missing' : ' bad')),
+          'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : (missing ? 'MISSING' : 'DIFF'), tabindex: '0',
           title: 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
           'data-tip': t.name + ' · ' + c.name + '\nsource ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
-          'aria-label': c.name + (ok ? ' matches' : ' differs') + '. source hash ' + (c.source_hash || 'none') + ', target hash ' + (c.target_hash || 'none'),
-          text: (ok ? '✓ ' : '✗ ') + c.name
+          'aria-label': c.name + (ok ? ' matches' : (missing ? ' was not compared' : ' differs')) + '. source hash ' + (c.source_hash || 'none') + ', target hash ' + (c.target_hash || 'none'),
+          text: (ok ? '✓ ' : (missing ? '? ' : '✗ ')) + c.name
         }));
       });
       body.appendChild(el('tr', { 'data-testid': 'matrix-row', 'data-name': t.name }, [
         el('td', { class: 'obj', text: t.name }),
         el('td', {}, [chips]),
-        el('td', { class: okCount === cols.length ? '' : 'mismatch', text: okCount + '/' + cols.length })
+        el('td', { class: badCount ? 'mismatch' : (okCount === cols.length ? '' : 'not-compared'), 'data-testid': 'matrix-count', text: okCount + '/' + cols.length })
       ]));
     });
     matrix.appendChild(body);
@@ -321,12 +338,24 @@
     box.textContent = '';
     bad.forEach(function (t) {
       var reasons = [];
+      if (/^missing$/i.test(t.status || '')) {
+        var why = t.diffs && typeof t.diffs === 'object' && t.diffs.reason ? t.diffs.reason : 'could not be read on one platform';
+        box.appendChild(el('div', { class: 'diff missing', id: 'diff-' + slug(t.name), 'data-testid': 'diff', 'data-name': t.name }, [
+          el('h3', { text: t.name }),
+          el('ul', {}, [el('li', { text: 'Not compared: ' + why + '.' })])
+        ]));
+        return;
+      }
       if (t.source_rows !== t.target_rows) {
         reasons.push('Row count differs: ' + fmt(t.source_rows) + ' in SQL Server vs ' + fmt(t.target_rows) + ' in Databricks.');
       }
       if (t.source_checksum !== t.target_checksum) reasons.push('Whole-object checksum differs.');
-      var badCols = (t.columns || []).filter(function (c) { return !isMatch(c.status); }).map(function (c) { return c.name; });
+      var badCols = [], unhashed = [];
+      (t.columns || []).forEach(function (c) {
+        if (!isMatch(c.status)) (/^missing$/i.test(c.status || '') ? unhashed : badCols).push(c.name);
+      });
       if (badCols.length) reasons.push('Columns with different values: ' + badCols.join(', ') + '.');
+      if (unhashed.length) reasons.push('Columns not compared (hash missing on one platform): ' + unhashed.join(', ') + '.');
       box.appendChild(el('div', { class: 'diff', id: 'diff-' + slug(t.name), 'data-testid': 'diff', 'data-name': t.name }, [
         el('h3', { text: t.name }),
         el('ul', {}, reasons.map(function (r) { return el('li', { text: r }); }))
