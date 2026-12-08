@@ -49,18 +49,15 @@ def _typed(account_df: DataFrame) -> DataFrame:
         F.col("status").cast("string").alias("_t_Status"),
     )
     if "_ingested_at" in account_df.columns:
-        # Bronze keeps ingestion history; only the latest ingestion of each account is current.
-        typed = (
-            typed.withColumn("_latest_ingest", F.max("_ingested_at").over(Window.partitionBy("_t_AccountID")))
-            .where(F.col("_t_AccountID").isNull() | (F.col("_ingested_at") == F.col("_latest_ingest")))
-            .drop("_latest_ingest")
+        # Bronze may keep ingestion history; the newest ingestion is the current full snapshot (Talend reloads all).
+        latest = account_df.agg(F.max("_ingested_at").alias("_latest_ingest"))
+        typed = typed.join(F.broadcast(latest), F.col("_ingested_at") == F.col("_latest_ingest")).drop(
+            "_latest_ingest"
         )
-    key_count = F.count(F.lit(1)).over(Window.partitionBy("_t_AccountID"))
-    reason = F.concat_ws(
+    field_reason = F.concat_ws(
         ";",
         F.when(F.col("account_id").isNull(), "account_id_null"),
         F.when(F.col("account_id").isNotNull() & F.col("_t_AccountID").isNull(), "account_id_not_int"),
-        F.when(F.col("_t_AccountID").isNotNull() & (key_count > 1), "duplicate_account_id"),
         F.when(F.col("customer_id").isNotNull() & F.col("_t_CustomerID").isNull(), "customer_id_not_int"),
         F.when(F.col("balance").isNotNull() & F.col("_t_Balance").isNull(), "balance_not_decimal"),
         F.when(F.abs(F.col("_t_Balance")) > F.lit(MONEY_MAX).cast("decimal(19,4)"), "balance_out_of_money_range"),
@@ -68,7 +65,16 @@ def _typed(account_df: DataFrame) -> DataFrame:
         F.when(F.length("account_type") > VARCHAR_LIMIT, "account_type_too_long"),
         F.when(F.length("status") > VARCHAR_LIMIT, "status_too_long"),
     )
-    return typed.withColumn("reject_reason", F.when(reason != "", reason))
+    typed = typed.withColumn("_field_reason", field_reason)
+    # Only rows DimAccount would otherwise accept compete for the AccountID primary key.
+    loadable = F.col("_t_AccountID").isNotNull() & (F.col("_field_reason") == "")
+    key_count = F.sum(F.when(loadable, 1).otherwise(0)).over(Window.partitionBy("_t_AccountID"))
+    typed = typed.withColumn(
+        "_field_reason",
+        F.when(loadable & (key_count > 1), F.lit("duplicate_account_id")).otherwise(F.col("_field_reason")),
+    )
+    reason = F.col("_field_reason")
+    return typed.withColumn("reject_reason", F.when(reason != "", reason)).drop("_field_reason")
 
 
 def transform(account_df: DataFrame) -> DataFrame:

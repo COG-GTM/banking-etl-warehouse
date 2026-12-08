@@ -115,6 +115,8 @@ def test_rows_dim_account_would_refuse_are_quarantined(spark):
         ("105", "1", "x" * 51, "10", "2020-01-01", "active"),
         ("106", "1", "saving", "10", "2020-01-01", "y" * 51),
         ("107", None, None, None, None, None),
+        ("108", "1", "saving", "ten", "2020-01-01", "active"),
+        ("108", "2", "saving", "10", "2020-01-01", "active"),
     ]
     df = spark.createDataFrame(SAMPLE_ACCOUNT + bad, BRONZE_SCHEMA)
 
@@ -130,14 +132,17 @@ def test_rows_dim_account_would_refuse_are_quarantined(spark):
         ("104", "1"): "date_opened_not_date",
         ("105", "1"): "account_type_too_long",
         ("106", "1"): "status_too_long",
+        ("108", "1"): "balance_not_decimal",
     }
-    gold_ids = sorted(r["AccountID"] for r in job.transform(df).collect())
-    assert gold_ids == list(range(1, 22)) + [107]
+    gold = {r["AccountID"]: r["CustomerID"] for r in job.transform(df).collect()}
+    assert sorted(gold) == list(range(1, 22)) + [107, 108]
+    assert gold[108] == 2  # an invalid duplicate does not block the loadable row
 
 
-def test_latest_ingestion_wins(spark):
+def test_latest_snapshot_is_current(spark):
     rows = [
         ("1", "1", "saving", "10", "2020-01-01", "active", "2026-01-01 00:00:00"),
+        ("2", "1", "saving", "20", "2020-01-01", "active", "2026-01-01 00:00:00"),
         ("1", "1", "saving", "99", "2020-01-01", "terminated", "2026-02-01 00:00:00"),
     ]
     from pyspark.sql import functions as F
@@ -145,7 +150,8 @@ def test_latest_ingestion_wins(spark):
     df = spark.createDataFrame(rows, BRONZE_SCHEMA + ", _ingested_at STRING")
     df = df.withColumn("_ingested_at", F.col("_ingested_at").cast("timestamp"))
     out = job.transform(df).collect()
-    assert [(r["Balance"], r["Status"]) for r in out] == [(Decimal("99.0000"), "terminated")]
+    # Account 2 is absent from the newest snapshot, so it is dropped like a Talend full reload would.
+    assert [(r["AccountID"], r["Balance"], r["Status"]) for r in out] == [(1, Decimal("99.0000"), "terminated")]
     assert job.rejects(df).count() == 0
 
 
