@@ -405,8 +405,11 @@ def replay(oracle, record):
             st["rows"] = table_counts(oracle, "DWH", [target])[target]
             with oracle.connect("talend_stage") as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM dbo.talend_rejects WHERE target_table = %s", (target,))
-                st["rejected"] = cur.fetchone()[0]
+                # every reject the job logged (source REJECT flows and target INSERT errors), as in the export
+                cur.execute("SELECT target_table, COUNT(*) FROM dbo.talend_rejects WHERE job = %s GROUP BY target_table",
+                            (f"Load_{target}",))
+                st["rejected_by_component"] = dict(cur.fetchall())
+                st["rejected"] = sum(st["rejected_by_component"].values())
 
     summary = {"engine": None, "tables": {}, "procedures": {}, "rejects": 0}
     with oracle.connect("DWH") as conn:

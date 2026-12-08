@@ -14,8 +14,10 @@ GO
 SET NOCOUNT ON;
 TRUNCATE TABLE dbo.FactTransaction;
 
+-- Dates stay DATETIME2(7) (source precision) until the single CAST to DATETIME at INSERT, so they are rounded
+-- to the 1/300 s tick once, like the Databricks loader (CONTRACT 4209ac3), never .002 first and then .003.
 DECLARE @united TABLE (
-    merge_order INT, src_row INT, transaction_id INT, account_id INT, transaction_date DATETIME2(3),
+    merge_order INT, src_row INT, transaction_id INT, account_id INT, transaction_date DATETIME2(7),
     amount INT, transaction_type VARCHAR(4000), branch_id INT
 );
 
@@ -32,7 +34,7 @@ FROM talend_stage.dbo.transaction_excel AS e;
 -- empty field -> NULL. Conversion is per row (TRY_CONVERT): a row with a non-empty value that does not convert goes
 -- to tFileInputDelimited's REJECT flow (DIE_ON_ERROR=false) and never reaches tUnite; the rest of the file loads.
 DECLARE @csv TABLE (
-    src_row INT, raw_transaction_id VARCHAR(4000), transaction_id INT, account_id INT, transaction_date DATETIME2(3),
+    src_row INT, raw_transaction_id VARCHAR(4000), transaction_id INT, account_id INT, transaction_date DATETIME2(7),
     amount INT, transaction_type VARCHAR(4000), branch_id INT, bad_field VARCHAR(100)
 );
 INSERT INTO @csv
@@ -48,7 +50,7 @@ CROSS APPLY (SELECT NULLIF(r.account_id, '') AS raw_account, NULLIF(r.transactio
                     NULLIF(r.amount, '') AS raw_amount, NULLIF(r.branch_id, '') AS raw_branch) AS n
 CROSS APPLY (SELECT r.src_row, r.transaction_id AS raw_id, n.raw_account, n.raw_date, n.raw_amount, n.raw_branch,
                     TRY_CONVERT(INT, r.transaction_id) AS transaction_id, TRY_CONVERT(INT, n.raw_account) AS account_id,
-                    TRY_CONVERT(DATETIME2(3), n.raw_date, 105) AS transaction_date,
+                    TRY_CONVERT(DATETIME2(7), n.raw_date, 105) AS transaction_date,
                     TRY_CONVERT(INT, n.raw_amount) AS amount, r.transaction_type,
                     TRY_CONVERT(INT, n.raw_branch) AS branch_id) AS c
 WHERE LEN(r.transaction_id) > 0;   -- REMOVE_EMPTY_ROW=true
@@ -62,7 +64,7 @@ INSERT INTO @united
 SELECT 3, src_row, transaction_id, account_id, transaction_date, amount, transaction_type, branch_id
 FROM @csv WHERE bad_field IS NULL;
 
-DECLARE @id INT, @acct INT, @dt DATETIME2(3), @amt INT, @type VARCHAR(4000), @branch INT;
+DECLARE @id INT, @acct INT, @dt DATETIME2(7), @amt INT, @type VARCHAR(4000), @branch INT;
 DECLARE uniq CURSOR LOCAL FAST_FORWARD FOR
     SELECT transaction_id, account_id, transaction_date, amount, transaction_type, branch_id
     FROM (
