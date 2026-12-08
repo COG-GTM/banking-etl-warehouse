@@ -242,6 +242,15 @@ def test_missing_tables_fail(spark):
     assert results["pk_unique_dim_account"]["status"] == "PASS"
 
 
+def test_fact_accounting_falls_back_to_bronze_keys_without_gold_dims(spark):
+    gold, bronze = frames(spark, *clean_rows())
+    gold["dim_account"] = gold["dim_branch"] = None
+    assert by_name(checks.evaluate(gold, bronze))["row_accounting_fact_transaction"]["status"] == "PASS"
+    del bronze["account"]
+    fact = by_name(checks.evaluate(gold, bronze))["row_accounting_fact_transaction"]
+    assert fact["details"]["missing_tables"] == ["gold.dim_account or bronze.account"]
+
+
 def save(spark, schema, gold, bronze):
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
     for name, df in {**gold, **bronze}.items():
