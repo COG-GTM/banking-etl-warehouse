@@ -129,6 +129,13 @@ test('AFTER panel and header label where the pipeline ran, in both modes', async
   await expect(header).toHaveText('!Execution mode: databricks-classic');
   await expect(header).not.toContainText('open-source');
   expect(errors).toEqual([]);
+
+  report.databricks.execution = { mode: 'local-oss-spark', label: 'LongExecutionLabel'.repeat(28) };
+  await page.setViewportSize({ width: 400, height: 800 });
+  errors = await open(page, 'unlabelled.json', testInfo);
+  await expect(header).toContainText('LongExecutionLabel');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
+  expect(errors).toEqual([]);
 });
 
 test('full checksum is reachable from the keyboard', async ({ page }, testInfo) => {
