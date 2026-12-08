@@ -1,6 +1,6 @@
 {
  "engine": "databricks",
- "generated_at": "2026-12-08T17:39:41+00:00",
+ "generated_at": "2026-12-08T17:47:08+00:00",
  "databricks_run_id": null,
  "catalog": "spark_catalog",
  "gold_schema": "kestrel_fs_1796750899_local_gold",

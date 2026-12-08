@@ -34,9 +34,13 @@ Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables
    Local stand-in (OSS Spark 4.0.1 + Delta 4.0.0): `python recon/local_spark_run.py --out ... --runs-out ...`.
 3. **Compare + report**
    ```bash
-   python recon/report.py --databricks-json <recon JSON or job stdout> \
-       [--runs runs.json | --fetch-run <run_id> ...] [--host $DATABRICKS_HOST] --out-dir recon/sample
+   python recon/report.py --databricks-json <recon JSON, job stdout, or `databricks jobs get-run-output` JSON> \
+       [--runs runs.json | --fetch-run <run_id> ...] [--host $DATABRICKS_HOST] [--commit-sha <deployed SHA>] \
+       --out-dir recon/sample
    ```
+   `commit_sha` is taken from `--commit-sha`, else the recon JSON (entrypoint `--commit-sha`), else local `git HEAD`.
+   An object counts as `match` only if row count, table checksum and every column hash match (a gold column that
+   Spark cannot resolve has `null` hash and fails the object).
    `compare.load_source` raises `SourceEnginesDisagree` unless Python == T-SQL for every object; then each object
    is compared on row count, table checksum, per-column hash and, on mismatch, differing business keys.
 
