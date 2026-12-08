@@ -110,9 +110,10 @@ class Oracle:
         with self.connect() as conn:
             cur = conn.cursor()
             cur.execute(f"RESTORE FILELISTONLY FROM DISK = '{CONTAINER_REPO}/data_sources/sample.bak'")
-            files = [(r[0], r[2]) for r in cur.fetchall()]
+            # logical names come from the backup file: escape them as T-SQL string literals
+            files = [(r[0].replace("'", "''"), r[2]) for r in cur.fetchall()]
             moves = ", ".join(
-                f"MOVE '{name}' TO '/var/opt/mssql/data/{name}.{'ldf' if kind == 'L' else 'mdf'}'"
+                f"MOVE N'{name}' TO N'/var/opt/mssql/data/{name}.{'ldf' if kind == 'L' else 'mdf'}'"
                 for name, kind in files)
             cur.execute(f"RESTORE DATABASE sample FROM DISK = '{CONTAINER_REPO}/data_sources/sample.bak' "
                         f"WITH {moves}, REPLACE")
@@ -160,6 +161,7 @@ def extract_text(column, sql_type):
     """Exact source text per CONTRACT.md: DATE yyyy-MM-dd; DATETIME/DATETIME2 CONVERT(varchar, x, 121), i.e.
     yyyy-MM-dd HH:mm:ss.SSS for DATETIME and yyyy-MM-dd HH:mm:ss.fffffff for DATETIME2 (widened losslessly to
     DATETIME2(7) first: the source columns are DATETIME2(0), which 121 alone would print without a fraction); else CAST."""
+    column = column.replace("]", "]]")  # names come from the restored backup: QUOTENAME-style escaping
     if sql_type == "DATE":
         return f"CONVERT(VARCHAR(10), [{column}], 23)"
     if sql_type == "DATETIME2":
@@ -178,8 +180,8 @@ def extract(oracle, record):
         for table in SOURCE_TABLES:
             cols = column_types(cur, "sample", table)
             types[table] = cols
-            pk = cols[0][0]
-            select = ", ".join(f"{extract_text(c, t)} AS [{c}]" for c, t in cols)
+            pk = cols[0][0].replace("]", "]]")
+            select = ", ".join(f"{extract_text(c, t)} AS [{c.replace(']', ']]')}]" for c, t in cols)
             cur.execute(f"SELECT {select} FROM dbo.[{table}] AS src ORDER BY src.[{pk}]")
             with record.step(f"extract {table} -> data_sources/extracted/{table}.csv", "extract") as st:
                 rows = cur.fetchall()
@@ -259,7 +261,7 @@ def canonical(value, sql_type):
 
 def tsql_canonical(column, sql_type):
     """T-SQL expression producing the same canonical text as canonical() (used for the HASHBYTES cross-check)."""
-    c = f"[{column}]"
+    c = "[" + column.replace("]", "]]") + "]"
     if sql_type in ("MONEY", "DECIMAL", "NUMERIC", "SMALLMONEY"):
         expr = f"CONVERT(VARCHAR(48), CAST({c} AS DECIMAL(38, 4)))"
     elif sql_type == "DATE":
@@ -286,7 +288,7 @@ def tsql_hashes(cur, relation, columns):
     hashes = [r[0] for r in cur.fetchall()]
     cur.execute(f"""
         SELECT LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256',
-               CAST(STRING_AGG(CAST(h AS VARCHAR(MAX)), CHAR(10)) WITHIN GROUP (ORDER BY h) AS VARCHAR(MAX))), 2))
+               ISNULL(CAST(STRING_AGG(CAST(h AS VARCHAR(MAX)), CHAR(10)) WITHIN GROUP (ORDER BY h) AS VARCHAR(MAX)), '')), 2))
         FROM #row_hashes""")
     checksum = cur.fetchone()[0]
     cur.execute("DROP TABLE #row_hashes")
@@ -426,7 +428,7 @@ def replay(oracle, record):
 
         for table in DWH_TABLES:
             cols = column_types(cur, "DWH", table)
-            cur.execute(f"SELECT * FROM dbo.[{table}] ORDER BY [{cols[0][0]}]")
+            cur.execute(f"SELECT * FROM dbo.[{table}] ORDER BY [{cols[0][0].replace(']', ']]')}]")
             rows = cur.fetchall()
             doc = result_doc(table, cols, rows, source="DWH.dbo." + table)
             tsql_crosscheck(cur, f"dbo.[{table}]", cols, doc)
