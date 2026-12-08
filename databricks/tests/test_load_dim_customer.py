@@ -159,5 +159,5 @@ def test_parity_with_sqlserver_dimcustomer(spark):
 
 
 def test_canonical_text_escapes_per_contract():
-    assert canonical_checksum([("a|b", None)]) != canonical_checksum([("a", "b")])
+    assert canonical_checksum([("a|b", "c")]) != canonical_checksum([("a", "b|c")])
     assert canonical_checksum([("\\N",)]) != canonical_checksum([(None,)])
