@@ -12,6 +12,8 @@ class ReconSpec:
     source: str
     columns: tuple
     key: tuple = field(default=())
+    # Proc replayed once per value: (gold parameter column, proc parameter, T-SQL query listing the values).
+    param: tuple = field(default=())
 
     @property
     def column_names(self):
@@ -37,9 +39,12 @@ SPECS = (
     ReconSpec("rpt_daily_transaction", "proc",
               "dbo.sp_DailyTransaction @start_date='1900-01-01', @end_date='9999-12-31'",
               (("Date", DATE), ("TotalTransactions", INT), ("TotalAmount", DECIMAL)), ("Date",)),
-    ReconSpec("rpt_balance_per_customer", "proc", "dbo.sp_BalancePerCustomer @customer_name=''",
-              (("CustomerName", STRING), ("AccountType", STRING), ("InitialBalance", DECIMAL),
-               ("CurrentBalance", DECIMAL))),
+    ReconSpec("rpt_balance_per_customer", "proc",
+              "dbo.sp_BalancePerCustomer @customer_name=<each DISTINCT DimCustomer.CustomerName>",
+              (("ParamCustomerName", STRING), ("CustomerName", STRING), ("AccountType", STRING),
+               ("InitialBalance", DECIMAL), ("CurrentBalance", DECIMAL)),
+              ("ParamCustomerName", "CustomerName", "AccountType"),
+              ("ParamCustomerName", "customer_name", "SELECT DISTINCT CustomerName FROM dbo.DimCustomer")),
 )
 
 SPECS_BY_NAME = {s.name: s for s in SPECS}

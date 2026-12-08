@@ -11,7 +11,8 @@ Independent proof that the Databricks gold layer equals the legacy SQL Server wa
 
 Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables) and
 `rpt_daily_transaction` (`sp_DailyTransaction` over all dates), `rpt_balance_per_customer`
-(`sp_BalancePerCustomer @customer_name=''`) (procs). Specs (columns in DDL order, types, business key):
+(union of one `sp_BalancePerCustomer` call per `SELECT DISTINCT CustomerName FROM DimCustomer`, each row compared
+with its call's parameter as `ParamCustomerName`, from the export's `calls`) (procs). Specs (columns in DDL order, types, business key):
 `databricks/src/kestrel_etl/recon/spec.py`. Gold column names are matched case/underscore-insensitively
 (`BranchID` = `branch_id`).
 

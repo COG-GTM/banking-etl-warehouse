@@ -74,6 +74,7 @@ _FOLDED_SPACE = _sql_unicode_literal(chr(_PUA_BASE + _RANKS[ord(" ") - 1]))
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
 MONEY_MAX = "922337203685477.5807"
+MONEY_MIN = "-922337203685477.5808"
 _CP1252_CLASS = "[^\\x{0}-\\x{7f}\\x{a0}-\\x{ff}" + "".join(
     f"\\x{{{ord(cp1252_char(b)):x}}}" for b in range(0x80, 0xA0)) + "]"
 
@@ -157,7 +158,7 @@ def gold_schema_name(prefix=None, gold_schema=None, catalog=None):
 
 def _money(expr):
     """``expr`` checked against the MONEY range, raising like SQL Server's arithmetic overflow (Msg 8115)."""
-    return (f"CASE WHEN abs({expr}) > {MONEY_MAX} THEN "
+    return (f"CASE WHEN {expr} > {MONEY_MAX} OR {expr} < {MONEY_MIN} THEN "
             f"raise_error('Arithmetic overflow error converting expression to data type money.') ELSE {expr} END")
 
 

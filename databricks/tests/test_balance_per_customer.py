@@ -148,11 +148,12 @@ def test_non_1252_gold_names_compare_as_varchar(spark):
 
 
 @pytest.mark.parametrize("expr", ["CAST(922337203685477.5808 AS DECIMAL(19,4))",
-                                  "CAST(-922337203685477.5808 AS DECIMAL(19,4))"])
+                                  "CAST(-922337203685477.5809 AS DECIMAL(19,4))"])
 def test_money_overflow_raises(spark, expr):
     with pytest.raises(Exception, match="Arithmetic overflow"):
         spark.sql(f"SELECT {proc._money(expr)}").collect()
-    assert spark.sql(f"SELECT {proc._money('CAST(922337203685477.5807 AS DECIMAL(19,4))')}").first()[0] is not None
+    for limit in (proc.MONEY_MAX, proc.MONEY_MIN):  # both MONEY bounds are valid
+        assert str(spark.sql(f"SELECT {proc._money(f'CAST({limit} AS DECIMAL(19,4))')}").first()[0]) == limit
 
 
 def test_digit_leading_schema_works(spark):

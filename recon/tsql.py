@@ -60,8 +60,16 @@ def metrics_sql(source, spec, temp="#recon_canon"):
 def proc_into_temp_sql(spec, temp="#recon_proc"):
     """Batch that materialises a stored procedure result set into a temp table for hashing."""
     cols = ", ".join(f"[{c}] {_SQLTYPE[t]}" for c, t in spec.columns)
-    return (f"IF OBJECT_ID('tempdb..{temp}') IS NOT NULL DROP TABLE {temp}; "
-            f"CREATE TABLE {temp} ({cols}); INSERT INTO {temp} EXEC {spec.source};")
+    create = f"IF OBJECT_ID('tempdb..{temp}') IS NOT NULL DROP TABLE {temp}; CREATE TABLE {temp} ({cols}); "
+    if not spec.param:
+        return create + f"INSERT INTO {temp} EXEC {spec.source};"
+    col, name, values = spec.param
+    result_cols = ", ".join(f"[{c}]" for c in spec.column_names if c != col)
+    return (create + f"DECLARE @p NVARCHAR(4000); DECLARE recon_params CURSOR LOCAL FAST_FORWARD FOR {values}; "
+            "OPEN recon_params; FETCH NEXT FROM recon_params INTO @p; WHILE @@FETCH_STATUS = 0 BEGIN "
+            f"INSERT INTO {temp} ({result_cols}) EXEC {spec.source.split()[0]} @{name} = @p; "
+            f"UPDATE {temp} SET [{col}] = @p WHERE [{col}] IS NULL; FETCH NEXT FROM recon_params INTO @p; END; "
+            "CLOSE recon_params; DEALLOCATE recon_params;")
 
 
 def connect(database="DWH"):
