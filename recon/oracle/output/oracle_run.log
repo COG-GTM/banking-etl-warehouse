@@ -1,25 +1,25 @@
-Kestrel Bank T-SQL oracle run: command=all image=mcr.microsoft.com/mssql/server:2022-latest started=2026-12-08T17:46:36Z
-c02c8eabb365f0eca3ce643f1521a89701b678de6fe90d28fa6e520e6d0b2f5d
+Kestrel Bank T-SQL oracle run: command=all image=mcr.microsoft.com/mssql/server:2022-latest started=2026-12-08T17:54:34Z
+9f6f16715a9e99087038464a51cffd9799b91b8baa47473a03a12a3d1258cb2a
 container kestrel_oracle_mssql started from mcr.microsoft.com/mssql/server:2022-latest
-[2026-12-08T17:46:36.912+00:00] >>> startup: wait for SQL Server
-[2026-12-08T17:46:40.936+00:00] <<< startup: wait for SQL Server ok in 4.024s rows=null
-[2026-12-08T17:46:40.936+00:00] >>> restore: restore sample.bak
-[2026-12-08T17:46:41.417+00:00] <<< restore: restore sample.bak ok in 0.481s rows={"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10}
-[2026-12-08T17:46:41.437+00:00] >>> extract: extract customer -> data_sources/extracted/customer.csv
-[2026-12-08T17:46:41.438+00:00] <<< extract: extract customer -> data_sources/extracted/customer.csv ok in 0.001s rows=20
-[2026-12-08T17:46:41.445+00:00] >>> extract: extract city -> data_sources/extracted/city.csv
-[2026-12-08T17:46:41.446+00:00] <<< extract: extract city -> data_sources/extracted/city.csv ok in 0.001s rows=52
-[2026-12-08T17:46:41.453+00:00] >>> extract: extract state -> data_sources/extracted/state.csv
-[2026-12-08T17:46:41.454+00:00] <<< extract: extract state -> data_sources/extracted/state.csv ok in 0.0s rows=9
-[2026-12-08T17:46:41.461+00:00] >>> extract: extract account -> data_sources/extracted/account.csv
-[2026-12-08T17:46:41.462+00:00] <<< extract: extract account -> data_sources/extracted/account.csv ok in 0.0s rows=21
-[2026-12-08T17:46:41.469+00:00] >>> extract: extract branch -> data_sources/extracted/branch.csv
-[2026-12-08T17:46:41.470+00:00] <<< extract: extract branch -> data_sources/extracted/branch.csv ok in 0.0s rows=5
-[2026-12-08T17:46:41.477+00:00] >>> extract: extract transaction_db -> data_sources/extracted/transaction_db.csv
-[2026-12-08T17:46:41.477+00:00] <<< extract: extract transaction_db -> data_sources/extracted/transaction_db.csv ok in 0.0s rows=10
-[2026-12-08T17:46:41.478+00:00] >>> restore: restore sample.bak
-[2026-12-08T17:46:41.944+00:00] <<< restore: restore sample.bak ok in 0.466s rows={"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10}
-[2026-12-08T17:46:41.951+00:00] >>> create_tables: sql_scripts/01_create_tables.sql (as-is)
+[2026-12-08T17:54:34.863+00:00] >>> startup: wait for SQL Server
+[2026-12-08T17:54:40.937+00:00] <<< startup: wait for SQL Server ok in 6.075s rows=null
+[2026-12-08T17:54:40.937+00:00] >>> restore: restore sample.bak
+[2026-12-08T17:54:41.916+00:00] <<< restore: restore sample.bak ok in 0.978s rows={"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10}
+[2026-12-08T17:54:41.964+00:00] >>> extract: extract customer -> data_sources/extracted/customer.csv
+[2026-12-08T17:54:41.964+00:00] <<< extract: extract customer -> data_sources/extracted/customer.csv ok in 0.001s rows=20
+[2026-12-08T17:54:41.976+00:00] >>> extract: extract city -> data_sources/extracted/city.csv
+[2026-12-08T17:54:41.977+00:00] <<< extract: extract city -> data_sources/extracted/city.csv ok in 0.001s rows=52
+[2026-12-08T17:54:41.995+00:00] >>> extract: extract state -> data_sources/extracted/state.csv
+[2026-12-08T17:54:41.996+00:00] <<< extract: extract state -> data_sources/extracted/state.csv ok in 0.001s rows=9
+[2026-12-08T17:54:42.012+00:00] >>> extract: extract account -> data_sources/extracted/account.csv
+[2026-12-08T17:54:42.013+00:00] <<< extract: extract account -> data_sources/extracted/account.csv ok in 0.001s rows=21
+[2026-12-08T17:54:42.028+00:00] >>> extract: extract branch -> data_sources/extracted/branch.csv
+[2026-12-08T17:54:42.028+00:00] <<< extract: extract branch -> data_sources/extracted/branch.csv ok in 0.0s rows=5
+[2026-12-08T17:54:42.042+00:00] >>> extract: extract transaction_db -> data_sources/extracted/transaction_db.csv
+[2026-12-08T17:54:42.044+00:00] <<< extract: extract transaction_db -> data_sources/extracted/transaction_db.csv ok in 0.002s rows=10
+[2026-12-08T17:54:42.045+00:00] >>> restore: restore sample.bak
+[2026-12-08T17:54:43.038+00:00] <<< restore: restore sample.bak ok in 0.993s rows={"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10}
+[2026-12-08T17:54:43.053+00:00] >>> create_tables: sql_scripts/01_create_tables.sql (as-is)
 Changed database context to 'DWH'.
 Creating table DimAccount...
 Table DimAccount created successfully.
@@ -30,73 +30,73 @@ Table DimCustomer created successfully.
 Creating table FactTransaction...
 Table FactTransaction created successfully.
 All tables for DWH have been created.
-[2026-12-08T17:46:42.163+00:00] <<< create_tables: sql_scripts/01_create_tables.sql (as-is) ok in 0.212s rows={"DimBranch": 0, "DimAccount": 0, "DimCustomer": 0, "FactTransaction": 0}
-[2026-12-08T17:46:42.163+00:00] >>> stage: recon/oracle/sql/00_stage.sql
+[2026-12-08T17:54:43.467+00:00] <<< create_tables: sql_scripts/01_create_tables.sql (as-is) ok in 0.414s rows={"DimBranch": 0, "DimAccount": 0, "DimCustomer": 0, "FactTransaction": 0}
+[2026-12-08T17:54:43.467+00:00] >>> stage: recon/oracle/sql/00_stage.sql
 Changed database context to 'talend_stage'.
-[2026-12-08T17:46:42.376+00:00] <<< stage: recon/oracle/sql/00_stage.sql ok in 0.212s rows=null
-[2026-12-08T17:46:42.376+00:00] >>> stage: stage transaction_csv.csv + transaction_excel.xlsx
+[2026-12-08T17:54:43.742+00:00] <<< stage: recon/oracle/sql/00_stage.sql ok in 0.275s rows=null
+[2026-12-08T17:54:43.742+00:00] >>> stage: stage transaction_csv.csv + transaction_excel.xlsx
 staged transaction_excel: 7 rows
-[2026-12-08T17:46:42.414+00:00] <<< stage: stage transaction_csv.csv + transaction_excel.xlsx ok in 0.039s rows={"transaction_csv_raw": 12, "transaction_excel": 7}
-[2026-12-08T17:46:42.415+00:00] >>> talend_load: Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch
+[2026-12-08T17:54:43.792+00:00] <<< stage: stage transaction_csv.csv + transaction_excel.xlsx ok in 0.05s rows={"transaction_csv_raw": 12, "transaction_excel": 7}
+[2026-12-08T17:54:43.793+00:00] >>> talend_load: Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch
 Changed database context to 'DWH'.
-[2026-12-08T17:46:42.498+00:00] <<< talend_load: Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch ok in 0.083s rows=5
-[2026-12-08T17:46:42.498+00:00] >>> talend_load: Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount
+[2026-12-08T17:54:44.000+00:00] <<< talend_load: Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch ok in 0.207s rows=5
+[2026-12-08T17:54:44.001+00:00] >>> talend_load: Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount
 Changed database context to 'DWH'.
-[2026-12-08T17:46:42.579+00:00] <<< talend_load: Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount ok in 0.081s rows=21
-[2026-12-08T17:46:42.580+00:00] >>> talend_load: Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer
+[2026-12-08T17:54:44.166+00:00] <<< talend_load: Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount ok in 0.166s rows=21
+[2026-12-08T17:54:44.167+00:00] >>> talend_load: Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer
 Changed database context to 'DWH'.
-[2026-12-08T17:46:42.662+00:00] <<< talend_load: Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer ok in 0.082s rows=20
-[2026-12-08T17:46:42.662+00:00] >>> talend_load: Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction
+[2026-12-08T17:54:44.269+00:00] <<< talend_load: Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer ok in 0.103s rows=20
+[2026-12-08T17:54:44.269+00:00] >>> talend_load: Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction
 Changed database context to 'DWH'.
-[2026-12-08T17:46:42.761+00:00] <<< talend_load: Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction ok in 0.099s rows=22
-[2026-12-08T17:46:42.768+00:00] >>> proc_batch: CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql)
-[2026-12-08T17:46:42.771+00:00] <<< proc_batch: CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql) ok in 0.002s rows=null
-[2026-12-08T17:46:42.771+00:00] >>> proc_batch: CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql)
-[2026-12-08T17:46:42.773+00:00] <<< proc_batch: CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql) ok in 0.002s rows=null
-[2026-12-08T17:46:42.773+00:00] >>> canonical_fixtures: canonical hash fixtures (Python vs HASHBYTES)
-[2026-12-08T17:46:42.784+00:00] <<< canonical_fixtures: canonical hash fixtures (Python vs HASHBYTES) ok in 0.012s rows=8
-[2026-12-08T17:46:42.868+00:00] >>> proc_exec: EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22
-[2026-12-08T17:46:42.871+00:00] <<< proc_exec: EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22 ok in 0.002s rows=9
-[2026-12-08T17:46:42.884+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'ADAM MALIK'
-[2026-12-08T17:46:42.893+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'ADAM MALIK' ok in 0.009s rows=0
-[2026-12-08T17:46:42.894+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AGUNG MULYONO'
-[2026-12-08T17:46:42.894+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AGUNG MULYONO' ok in 0.001s rows=0
-[2026-12-08T17:46:42.894+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH'
-[2026-12-08T17:46:42.895+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH' ok in 0.001s rows=1
-[2026-12-08T17:46:42.895+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AJI PANGESTU'
-[2026-12-08T17:46:42.896+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AJI PANGESTU' ok in 0.0s rows=0
-[2026-12-08T17:46:42.896+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'ANI NURAINI'
-[2026-12-08T17:46:42.897+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'ANI NURAINI' ok in 0.001s rows=2
-[2026-12-08T17:46:42.897+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'BOBI RINALDO'
-[2026-12-08T17:46:42.897+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'BOBI RINALDO' ok in 0.0s rows=1
-[2026-12-08T17:46:42.897+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'BUNGA MALIKA'
-[2026-12-08T17:46:42.898+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'BUNGA MALIKA' ok in 0.001s rows=1
-[2026-12-08T17:46:42.898+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'CINTYA GABRIELA'
-[2026-12-08T17:46:42.898+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'CINTYA GABRIELA' ok in 0.0s rows=0
-[2026-12-08T17:46:42.898+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'DIMAS PRASETYO'
-[2026-12-08T17:46:42.899+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'DIMAS PRASETYO' ok in 0.001s rows=1
-[2026-12-08T17:46:42.899+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'KHANSA AUDYA'
-[2026-12-08T17:46:42.899+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'KHANSA AUDYA' ok in 0.0s rows=1
-[2026-12-08T17:46:42.900+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'LISA WULANDARI'
-[2026-12-08T17:46:42.900+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'LISA WULANDARI' ok in 0.0s rows=1
-[2026-12-08T17:46:42.900+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'LUTFI AULIA'
-[2026-12-08T17:46:42.901+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'LUTFI AULIA' ok in 0.0s rows=1
-[2026-12-08T17:46:42.901+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'MALIKA CANTIKA'
-[2026-12-08T17:46:42.901+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'MALIKA CANTIKA' ok in 0.0s rows=1
-[2026-12-08T17:46:42.901+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'MARIO ROBERT'
-[2026-12-08T17:46:42.902+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'MARIO ROBERT' ok in 0.0s rows=1
-[2026-12-08T17:46:42.902+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RATNA SARIASIH'
-[2026-12-08T17:46:42.902+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RATNA SARIASIH' ok in 0.001s rows=1
-[2026-12-08T17:46:42.902+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIA ADDINI'
-[2026-12-08T17:46:42.903+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIA ADDINI' ok in 0.0s rows=1
-[2026-12-08T17:46:42.903+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIAN WIBOWO'
-[2026-12-08T17:46:42.903+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIAN WIBOWO' ok in 0.0s rows=1
-[2026-12-08T17:46:42.903+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIO WIJAYA'
-[2026-12-08T17:46:42.904+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIO WIJAYA' ok in 0.0s rows=1
-[2026-12-08T17:46:42.904+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'SHELLY JUWITA'
-[2026-12-08T17:46:42.904+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'SHELLY JUWITA' ok in 0.0s rows=2
-[2026-12-08T17:46:42.904+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI'
-[2026-12-08T17:46:42.907+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI' ok in 0.003s rows=1
+[2026-12-08T17:54:44.426+00:00] <<< talend_load: Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction ok in 0.156s rows=22
+[2026-12-08T17:54:44.434+00:00] >>> proc_batch: CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql)
+[2026-12-08T17:54:44.439+00:00] <<< proc_batch: CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql) ok in 0.005s rows=null
+[2026-12-08T17:54:44.439+00:00] >>> proc_batch: CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql)
+[2026-12-08T17:54:44.447+00:00] <<< proc_batch: CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql) ok in 0.008s rows=null
+[2026-12-08T17:54:44.447+00:00] >>> canonical_fixtures: canonical hash fixtures (Python vs HASHBYTES)
+[2026-12-08T17:54:44.461+00:00] <<< canonical_fixtures: canonical hash fixtures (Python vs HASHBYTES) ok in 0.014s rows=8
+[2026-12-08T17:54:44.662+00:00] >>> proc_exec: EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22
+[2026-12-08T17:54:44.674+00:00] <<< proc_exec: EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22 ok in 0.012s rows=9
+[2026-12-08T17:54:44.693+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'ADAM MALIK'
+[2026-12-08T17:54:44.726+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'ADAM MALIK' ok in 0.033s rows=0
+[2026-12-08T17:54:44.726+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AGUNG MULYONO'
+[2026-12-08T17:54:44.732+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AGUNG MULYONO' ok in 0.006s rows=0
+[2026-12-08T17:54:44.732+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH'
+[2026-12-08T17:54:44.734+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH' ok in 0.002s rows=1
+[2026-12-08T17:54:44.734+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AJI PANGESTU'
+[2026-12-08T17:54:44.735+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AJI PANGESTU' ok in 0.001s rows=0
+[2026-12-08T17:54:44.735+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'ANI NURAINI'
+[2026-12-08T17:54:44.736+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'ANI NURAINI' ok in 0.001s rows=2
+[2026-12-08T17:54:44.736+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'BOBI RINALDO'
+[2026-12-08T17:54:44.737+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'BOBI RINALDO' ok in 0.001s rows=1
+[2026-12-08T17:54:44.737+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'BUNGA MALIKA'
+[2026-12-08T17:54:44.738+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'BUNGA MALIKA' ok in 0.001s rows=1
+[2026-12-08T17:54:44.738+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'CINTYA GABRIELA'
+[2026-12-08T17:54:44.739+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'CINTYA GABRIELA' ok in 0.001s rows=0
+[2026-12-08T17:54:44.739+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'DIMAS PRASETYO'
+[2026-12-08T17:54:44.740+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'DIMAS PRASETYO' ok in 0.001s rows=1
+[2026-12-08T17:54:44.740+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'KHANSA AUDYA'
+[2026-12-08T17:54:44.740+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'KHANSA AUDYA' ok in 0.001s rows=1
+[2026-12-08T17:54:44.740+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'LISA WULANDARI'
+[2026-12-08T17:54:44.741+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'LISA WULANDARI' ok in 0.001s rows=1
+[2026-12-08T17:54:44.741+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'LUTFI AULIA'
+[2026-12-08T17:54:44.742+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'LUTFI AULIA' ok in 0.001s rows=1
+[2026-12-08T17:54:44.742+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'MALIKA CANTIKA'
+[2026-12-08T17:54:44.743+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'MALIKA CANTIKA' ok in 0.001s rows=1
+[2026-12-08T17:54:44.743+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'MARIO ROBERT'
+[2026-12-08T17:54:44.744+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'MARIO ROBERT' ok in 0.001s rows=1
+[2026-12-08T17:54:44.744+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RATNA SARIASIH'
+[2026-12-08T17:54:44.744+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RATNA SARIASIH' ok in 0.001s rows=1
+[2026-12-08T17:54:44.744+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIA ADDINI'
+[2026-12-08T17:54:44.745+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIA ADDINI' ok in 0.001s rows=1
+[2026-12-08T17:54:44.745+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIAN WIBOWO'
+[2026-12-08T17:54:44.746+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIAN WIBOWO' ok in 0.001s rows=1
+[2026-12-08T17:54:44.746+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIO WIJAYA'
+[2026-12-08T17:54:44.747+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIO WIJAYA' ok in 0.001s rows=1
+[2026-12-08T17:54:44.747+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'SHELLY JUWITA'
+[2026-12-08T17:54:44.748+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'SHELLY JUWITA' ok in 0.001s rows=2
+[2026-12-08T17:54:44.748+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI'
+[2026-12-08T17:54:44.748+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI' ok in 0.001s rows=1
 {
   "engine": "Microsoft SQL Server 2022 (RTM-CU27-GDR) (KB5129300) - 16.0.4315.2 (X64)",
   "tables": {
@@ -118,4 +118,4 @@ Changed database context to 'DWH'.
   },
   "rejects": 3
 }
-finished=2026-12-08T17:46:42Z record=recon/oracle/output/oracle_run.json
+finished=2026-12-08T17:54:44Z record=recon/oracle/output/oracle_run.json
