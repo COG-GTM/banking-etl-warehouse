@@ -269,7 +269,7 @@
         facts([
           ['Workspace', host ? el('a', { href: host, target: '_blank', rel: 'noopener noreferrer', text: new URL(host).host }) : (dbx.workspace_host || '—'), 'dbx-host'],
           ['Runs', String(runs.length)],
-          ['Succeeded', runs.filter(function (r) { return /^(SUCCESS|SUCCEEDED)$/i.test(r.status || ''); }).length + '/' + runs.length]
+          ['Succeeded', runs.filter(function (r) { return /^(SUCCESS|SUCCEEDED|OK)$/i.test(r.status || ''); }).length + '/' + runs.length]
         ].concat(dbx.row_counts && typeof dbx.row_counts === 'object' ? [['Rows', el('span', {}, rowsBreakdown(dbx.row_counts)), 'dbx-row-counts']] : [])),
         miniTable('dbx-runs', ['Task', 'Run', 'Started', 'Duration', 'Status'], runs.map(function (r) {
           var href = safeUrl(r.run_url);
