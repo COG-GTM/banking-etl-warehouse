@@ -111,12 +111,12 @@ test('full checksum is reachable from the keyboard', async ({ page }, testInfo) 
   await expect(chip).toBeInViewport();
   await expect(page.getByTestId('matrix-focus')).toBeInViewport({ ratio: 1 });
   const lowChip = page.locator('[data-testid="matrix-row"][data-name="sp_balance_per_customer"] [data-testid="matrix-cell"]').first();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await lowChip.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().bottom - window.innerHeight + 10));
   await lowChip.focus();
   const [c, f] = [await lowChip.boundingBox(), await page.getByTestId('matrix-focus').boundingBox()];
   expect(c.y + c.height).toBeLessThanOrEqual(f.y);
   await expect(page.getByTestId('matrix-focus')).toHaveText(/source [0-9a-f]{64}\s+target [0-9a-f]{64}/);
-  await chip.blur();
+  await lowChip.blur();
   await expect(page.getByTestId('matrix-focus')).toBeHidden();
 });
 
