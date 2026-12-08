@@ -50,7 +50,8 @@ def build_gold(spark, scratch):
     dim_account = b["account"].select(
         to_int("account_id").alias("AccountID"), to_int("customer_id").alias("CustomerID"),
         F.col("account_type").alias("AccountType"), to_money("balance").alias("Balance"),
-        F.expr("to_date(try_to_timestamp(date_opened, 'yyyy-MM-dd HH:mm:ss'))").alias("DateOpened"),
+        F.expr("to_date(coalesce(try_cast(trim(date_opened) AS TIMESTAMP), "
+               "try_to_timestamp(trim(date_opened), 'yyyy-MM-dd HH:mm:ss')))").alias("DateOpened"),
         F.col("status").alias("Status")).dropDuplicates(["AccountID"])
     city = b["city"].select(to_int("city_id").alias("city_k"), F.col("city_name").alias("CityName"),
                             to_int("state_id").alias("state_k"))
@@ -66,7 +67,8 @@ def build_gold(spark, scratch):
     for order, (src, fmt) in enumerate(FACT_SOURCES):
         df = b[src].select(
             to_int("transaction_id").alias("TransactionID"), to_int("account_id").alias("AccountID"),
-            F.expr(f"try_to_timestamp(transaction_date, '{fmt}')").alias("TransactionDate"),
+            F.expr(f"coalesce(try_cast(trim(transaction_date) AS TIMESTAMP), "
+                   f"try_to_timestamp(trim(transaction_date), '{fmt}'))").alias("TransactionDate"),
             to_money("amount").alias("Amount"), F.col("transaction_type").alias("TransactionType"),
             to_int("branch_id").alias("BranchID"), F.lit(order).alias("_order"))
         union = df if union is None else union.unionByName(df)
