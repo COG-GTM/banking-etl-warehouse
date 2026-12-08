@@ -168,6 +168,7 @@ def test_run_writes_gold_silver_and_rejects(spark, mode):
         spark.sql("CREATE SCHEMA IF NOT EXISTS spark_catalog.t_pfx_bronze")
         bronze.write.format("delta").mode("overwrite").saveAsTable("spark_catalog.t_pfx_bronze.account")
         gold_table, rejects_table = "spark_catalog.t_pfx_gold.dim_account", "spark_catalog.t_pfx_silver.account_rejects"
+        silver_table = "spark_catalog.t_pfx_silver.account"
     else:
         prefix, scratch = None, "t_scr_mba_4026"
         spark.sql(f"CREATE SCHEMA IF NOT EXISTS spark_catalog.{scratch}")
@@ -176,6 +177,7 @@ def test_run_writes_gold_silver_and_rejects(spark, mode):
             f"spark_catalog.{scratch}.gold_dim_account",
             f"spark_catalog.{scratch}.silver_account_rejects",
         )
+        silver_table = f"spark_catalog.{scratch}.silver_account"
 
     for _ in range(2):  # idempotent full refresh
         counts = job.run(spark, prefix, catalog="spark_catalog", scratch_schema=scratch)
@@ -186,3 +188,8 @@ def test_run_writes_gold_silver_and_rejects(spark, mode):
     assert not gold.schema["AccountID"].nullable
     assert _checksum([tuple(r) for r in gold.collect()]) == SQLSERVER_DIM_ACCOUNT_CHECKSUM
     assert spark.table(rejects_table).first()["reject_reason"] == "account_id_not_int"
+
+    silver = spark.table(silver_table)
+    assert silver.columns == [*job.GOLD_COLUMNS, "_source", "_ingested_at"]
+    assert silver.count() == 21
+    assert silver.where("_source = 'sample.dbo.account'").count() == 21
