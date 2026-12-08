@@ -44,7 +44,7 @@ Row string = canonical columns joined with `|` in DDL order. Row hash = lowercas
 Table checksum = SHA-256 of the row hashes sorted ascending and joined with `\n`. Column hash = same, over the single canonical column.
 
 ## Sources (foundation, MBA-4024)
-Extracts of `data_sources/sample.bak` (SQL Server 2022, `recon/oracle/run_oracle.sh extract`) live in `data_sources/extracted/<table>.csv`: header row, UTF-8, `,`-separated, RFC 4180 quoting, value = exact source text: DATE → `yyyy-MM-dd`, DATETIME → `yyyy-MM-dd HH:mm:ss.SSS`, DATETIME2 → `yyyy-MM-dd HH:mm:ss.fffffff` (both `CONVERT(varchar, x, 121)`), everything else `CAST(col AS VARCHAR(MAX))`, SQL NULL → empty field (the source has no NULLs and no empty strings). Types are also in `data_sources/extracted/_source_types.json`.
+Extracts of `data_sources/sample.bak` (SQL Server 2022, `recon/oracle/run_oracle.sh extract`) live in `data_sources/extracted/<table>.csv`: header row, UTF-8, `,`-separated, RFC 4180 quoting, value = exact source text: DATE → `yyyy-MM-dd`, DATETIME → `yyyy-MM-dd HH:mm:ss.SSS`, DATETIME2 → `yyyy-MM-dd HH:mm:ss.fffffff` (both `CONVERT(varchar, x, 121)`; the source DATETIME2(0) columns are cast to DATETIME2(7) first so the text always has 7 fractional digits), everything else `CAST(col AS VARCHAR(MAX))`, SQL NULL → empty field (the source has no NULLs and no empty strings). Types are also in `data_sources/extracted/_source_types.json`.
 
 | Table | Rows | Source columns (SQL Server type) |
 |---|---|---|

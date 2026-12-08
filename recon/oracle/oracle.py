@@ -158,11 +158,14 @@ def restore_step(oracle, record):
 
 def extract_text(column, sql_type):
     """Exact source text per CONTRACT.md: DATE yyyy-MM-dd; DATETIME/DATETIME2 CONVERT(varchar, x, 121), i.e.
-    yyyy-MM-dd HH:mm:ss.SSS for DATETIME and yyyy-MM-dd HH:mm:ss.fffffff for DATETIME2(7); else CAST."""
+    yyyy-MM-dd HH:mm:ss.SSS for DATETIME and yyyy-MM-dd HH:mm:ss.fffffff for DATETIME2 (widened losslessly to
+    DATETIME2(7) first: the source columns are DATETIME2(0), which 121 alone would print without a fraction); else CAST."""
     if sql_type == "DATE":
         return f"CONVERT(VARCHAR(10), [{column}], 23)"
-    if sql_type in ("DATETIME", "DATETIME2", "SMALLDATETIME"):
-        return f"CONVERT(VARCHAR(27), [{column}], 121)"
+    if sql_type == "DATETIME2":
+        return f"CONVERT(VARCHAR(27), CAST([{column}] AS DATETIME2(7)), 121)"
+    if sql_type in ("DATETIME", "SMALLDATETIME"):
+        return f"CONVERT(VARCHAR(23), [{column}], 121)"
     return f"CAST([{column}] AS VARCHAR(MAX))"
 
 
