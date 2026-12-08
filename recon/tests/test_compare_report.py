@@ -248,6 +248,7 @@ def test_untrusted_run_url_replaced_and_local_run_labelled(source):
     local = dict(_target(source), local_run={"warehouse": "local Delta (tmp)"}, databricks_run_id=None)
     doc = compare.reconcile(local, source=source)
     assert "stand-in" in report.render_html(doc) and doc["target_engine"]["local_run"]
+    assert doc["databricks"]["execution"] == compare.LOCAL_EXECUTION
 
 
 def test_databricks_block_keeps_fetched_run_url_without_host():
