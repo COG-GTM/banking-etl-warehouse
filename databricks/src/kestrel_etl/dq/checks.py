@@ -191,7 +191,7 @@ def check_fact_accounting(gold, bronze):
 
     # FK keys come from the gold dims when present, else bronze, as in load_fact_transaction.run.
     refs = {f"gold.{dim} or bronze.{src}": gold[dim].select(key) if gold.get(dim) is not None
-            else bronze[src].select(F.expr(lft._int_sql(src_key))) if bronze.get(src) is not None else None
+            else bronze[src].select(F.expr(lft._int_sql(src_key)).alias(src_key)) if bronze.get(src) is not None else None
             for dim, key, src, src_key in (("dim_account", "AccountID", "account", "account_id"),
                                            ("dim_branch", "BranchID", "branch", "branch_id"))}
     absent = _absent(name, table, refs)
