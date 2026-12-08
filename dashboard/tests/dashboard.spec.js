@@ -181,7 +181,10 @@ test('fits a 400px phone screen without sideways scrolling', async ({ page }, te
   await low.focus();
   const popBottom = await low.evaluate((n) => {
     const s = getComputedStyle(n, '::after');
-    return n.closest('.side').getBoundingClientRect().top + parseFloat(s.top) + parseFloat(s.height);
+    const side = n.closest('.side');
+    return side.getBoundingClientRect().top + side.clientTop + parseFloat(s.top) +
+      parseFloat(s.height) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) +
+      parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
   });
   expect(popBottom).toBeLessThanOrEqual(page.viewportSize().height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
