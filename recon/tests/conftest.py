@@ -14,9 +14,9 @@ from spark_fixture import spark  # noqa: E402,F401
 
 @pytest.fixture(scope="session")
 def mssql():
-    """Live SQL Server 2022 (recon/oracle_fallback.py --start-container). Skipped when not reachable."""
+    """Live SQL Server 2022 on $KESTREL_MSSQL_PORT (default 14332, see recon/README.md). Skipped when not reachable."""
     if not os.environ.get("MSSQL_SA_PASSWORD"):
-        pytest.skip("MSSQL_SA_PASSWORD not set: start SQL Server 2022 with recon/oracle_fallback.py --start-container")
+        pytest.skip("MSSQL_SA_PASSWORD not set: start SQL Server 2022 as in recon/README.md")
     import tsql
 
     try:

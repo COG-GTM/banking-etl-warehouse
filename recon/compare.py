@@ -1,7 +1,8 @@
 """Compare the SQL Server oracle (BEFORE) with the Databricks gold layer (AFTER) using the CONTRACT.md canonical hash.
 
-Source side: recon/oracle/output/<name>.json (one file per gold object, see recon/README.md) is re-hashed in Python
-and asserted equal to the hashes SQL Server computed itself with HASHBYTES('SHA2_256') (tsql_metrics.json).
+Source side: the foundation's T-SQL oracle export recon/oracle/output/<DimBranch|...|sp_DailyTransaction>.json
+(recon/oracle/README.md) is re-hashed in Python and asserted equal to the checksums it carries, including the one
+SQL Server computed itself with HASHBYTES('SHA2_256') (`tsql_hashbytes`).
 Target side: the JSON printed by databricks/entrypoints/recon.py (or `kestrel_etl.recon.run`).
 
     python recon/compare.py --databricks-json recon/sample/databricks_recon.json
@@ -36,28 +37,28 @@ def _load_json(path):
         return json.load(fh)
 
 
-def load_source(oracle_dir=ORACLE_DIR, require_tsql=True):
-    """{name: metrics} for every reconciled object, Python-hashed and checked against the T-SQL hashes."""
-    tsql_path = os.path.join(oracle_dir, "tsql_metrics.json")
-    tsql = _load_json(tsql_path)["tables"] if os.path.exists(tsql_path) else {}
+def load_source(oracle_dir=ORACLE_DIR):
+    """{name: metrics} for every reconciled object, Python-hashed and checked against the oracle's T-SQL hashes."""
     out = {}
     for spec in SPECS:
-        path = os.path.join(oracle_dir, f"{spec.name}.json")
+        path = os.path.join(oracle_dir, spec.source.split()[0].split(".")[-1] + ".json")
         if not os.path.exists(path):
             continue
         export = _load_json(path)
-        by_norm = {norm(k): k for k in (export["rows"][0] if export["rows"] else {})}
+        by_norm = {norm(c["name"]): c["name"] for c in export["columns"]}
         cols = [by_norm.get(norm(c), c) for c in spec.column_names]
         metrics = table_metrics([[r.get(c) for c in cols] for r in export["rows"]], spec)
-        metrics["source_object"] = export.get("source_object", spec.source)
-        ref = tsql.get(spec.name)
-        if ref is None and require_tsql:
-            raise SourceEnginesDisagree(f"{spec.name}: no T-SQL HASHBYTES metrics in {tsql_path}")
-        if ref is not None:
-            for field in ("row_count", "checksum", "columns"):
-                if ref[field] != metrics[field]:
-                    raise SourceEnginesDisagree(f"{spec.name}.{field}: python={metrics[field]!r} t-sql={ref[field]!r}")
-            metrics["tsql_verified"] = True
+        metrics["source_object"] = export.get("source") or spec.source
+        tsql = export.get("tsql_hashbytes") or {}
+        expected = {"row_count": export.get("row_count"), "checksum": export.get("table_checksum"),
+                    "tsql_hashbytes": tsql.get("table_checksum"),
+                    "columns": {c: export.get("column_checksums", {}).get(oc) for c, oc in zip(spec.column_names, cols)}}
+        got = {"row_count": metrics["row_count"], "checksum": metrics["checksum"],
+               "tsql_hashbytes": metrics["checksum"], "columns": metrics["columns"]}
+        for field in expected:
+            if expected[field] != got[field]:
+                raise SourceEnginesDisagree(f"{spec.name}.{field}: python={got[field]!r} oracle={expected[field]!r}")
+        metrics["tsql_verified"] = True
         out[spec.name] = metrics
     return out
 
@@ -140,16 +141,21 @@ def compare_table(spec, src, tgt):
 
 
 def legacy_block(oracle_dir=ORACLE_DIR):
-    """BEFORE panel: SQL Server container run (oracle_run.json from the foundation harness or oracle_fallback.py)."""
+    """BEFORE panel: the foundation's SQL Server container run record (recon/oracle/output/oracle_run.json)."""
     path = os.path.join(oracle_dir, "oracle_run.json")
     run = _load_json(path) if os.path.exists(path) else {}
+    container = run.get("container") or {}
     return {
-        "engine": run.get("engine", LEGACY_ENGINE),
-        "version": run.get("version"),
-        "container_id": run.get("container_id"),
+        "engine": LEGACY_ENGINE,
+        "version": run.get("engine"),
+        "container_id": (container.get("id") or "")[:12] or None,
+        "container_name": container.get("name"),
+        "status": run.get("status"),
         "started_at": run.get("started_at"),
-        "finished_at": run.get("finished_at"),
-        "steps": run.get("steps", []),
+        "finished_at": run.get("ended_at"),
+        "steps": [{"name": st.get("name"), "kind": st.get("kind"), "status": st.get("status"),
+                   "started_at": st.get("started_at"), "finished_at": st.get("ended_at"),
+                   "duration_s": st.get("duration_s"), "rows": st.get("rows")} for st in run.get("steps", [])],
     }
 
 

@@ -11,7 +11,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(_here), "src"))
 from pyspark.sql import SparkSession  # noqa: E402
 
 from kestrel_etl import recon  # noqa: E402
-from kestrel_etl.config import CATALOG  # noqa: E402
 
 BEGIN, END = "KESTREL_RECON_JSON_BEGIN", "KESTREL_RECON_JSON_END"
 
@@ -19,7 +18,7 @@ BEGIN, END = "KESTREL_RECON_JSON_BEGIN", "KESTREL_RECON_JSON_END"
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--prefix", default=None)
-    p.add_argument("--catalog", default=CATALOG)
+    p.add_argument("--catalog", default=None, help="default $KESTREL_CATALOG or migration_demo")
     p.add_argument("--gold-schema", default=None, help="override <prefix>gold (e.g. a scratch schema)")
     p.add_argument("--recon-schema", default=None, help="override <prefix>recon (e.g. a scratch schema)")
     p.add_argument("--run-id", default=None, help="pass {{job.run_id}}")

@@ -26,9 +26,9 @@ def test_source_python_equals_tsql(source):
 def test_source_rejects_tsql_disagreement(tmp_path):
     for f in compare.os.listdir(compare.ORACLE_DIR):
         (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
-    m = json.loads((tmp_path / "tsql_metrics.json").read_text())
-    m["tables"]["dim_branch"]["checksum"] = "0" * 64
-    (tmp_path / "tsql_metrics.json").write_text(json.dumps(m))
+    m = json.loads((tmp_path / "DimBranch.json").read_text())
+    m["tsql_hashbytes"]["table_checksum"] = "0" * 64
+    (tmp_path / "DimBranch.json").write_text(json.dumps(m))
     with pytest.raises(compare.SourceEnginesDisagree):
         compare.load_source(str(tmp_path))
 
@@ -42,6 +42,7 @@ def test_reconcile_pass(source):
     assert doc["databricks_run_ids"] == ["111", "987654321"]
     assert doc["databricks"]["runs"][0]["run_url"] == "https://dbc-x.cloud.databricks.com/jobs/runs/111"
     assert doc["legacy"]["engine"].startswith("SQL Server 2022") and doc["legacy"]["steps"]
+    assert doc["legacy"]["container_id"] and doc["legacy"]["finished_at"]
     t = doc["tables"][0]
     assert set(t) >= {"name", "kind", "source_rows", "target_rows", "source_checksum", "target_checksum", "status",
                       "columns", "diffs"}

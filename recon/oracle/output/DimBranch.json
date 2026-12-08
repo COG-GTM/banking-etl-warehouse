@@ -1,0 +1,63 @@
+{
+  "name": "DimBranch",
+  "source": "DWH.dbo.DimBranch",
+  "columns": [
+    {
+      "name": "BranchID",
+      "type": "INT"
+    },
+    {
+      "name": "BranchName",
+      "type": "VARCHAR(100)"
+    },
+    {
+      "name": "BranchLocation",
+      "type": "VARCHAR(255)"
+    }
+  ],
+  "row_count": 5,
+  "rows": [
+    {
+      "BranchID": 1,
+      "BranchName": "KC Jakarta",
+      "BranchLocation": "Jl. Gatot Subroto No 13"
+    },
+    {
+      "BranchID": 2,
+      "BranchName": "KC Bogor",
+      "BranchLocation": "Jl. Padjajaran No 43"
+    },
+    {
+      "BranchID": 3,
+      "BranchName": "KC Depok",
+      "BranchLocation": "Jl. Raya Sawangan No 34"
+    },
+    {
+      "BranchID": 4,
+      "BranchName": "KC Tangerang",
+      "BranchLocation": "Jl. Cisauk No 50"
+    },
+    {
+      "BranchID": 5,
+      "BranchName": "KC Bekas",
+      "BranchLocation": "Jl. Ahmad Yani No 23"
+    }
+  ],
+  "table_checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+  "column_checksums": {
+    "BranchID": "228597088508b914a25a0845203cbf47aa658d087d1bdfb72c7f1cb2b0d334f7",
+    "BranchName": "9a24cc400e881b0110ac889629045da4b0cebcf1bca98cf9acfc2a7288e7ea03",
+    "BranchLocation": "2ba6ea0478226c8ae68a5cf1158607ffdddb2000041dd089f27cc20eca731b08"
+  },
+  "row_hashes": [
+    "32493ffb8d4a6170a090bafa758dd11635dac2811724acab468242d69eee7354",
+    "617db62447b68dafdfadc6f761744f19ae3ddd24ff3161125b56985c97c87926",
+    "a22d262cd110596cc83085ae8ca5c7a0d2fb5dca353cc69e8639663a90d0a950",
+    "a2fc37e55599120c4c48beaeb6b6191b157778e044dd7a63857732206b0e1f82",
+    "fa708b12b0f6c78c94c264caba70de21a18b45fe1e22d32311a92b77cca68ac2"
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+    "matches_python_canonicalizer": true
+  }
+}

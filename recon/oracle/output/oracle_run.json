@@ -1,109 +1,400 @@
 {
- "engine": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)",
- "version": "Microsoft SQL Server 2022 (RTM-CU27-GDR) (KB5129300) - 16.0.4315.2 (X64)",
- "container_name": "kestrel-mssql-recon",
- "container_id": "b9fa627c7665",
- "started_at": "2026-12-08T17:36:53.335+00:00",
- "finished_at": "2026-12-08T17:36:55.012+00:00",
- "producer": "recon/oracle_fallback.py",
- "steps": [
-  {
-   "name": "RESTORE DATABASE sample FROM data_sources/sample.bak",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:53.381+00:00",
-   "finished_at": "2026-12-08T17:36:54.215+00:00",
-   "duration_s": 0.834
+  "command": "all",
+  "container": {
+    "name": "kestrel_oracle_mssql",
+    "image": "mcr.microsoft.com/mssql/server:2022-latest",
+    "id": "9f6f16715a9e99087038464a51cffd9799b91b8baa47473a03a12a3d1258cb2a",
+    "image_id": "sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd",
+    "created": "2026-12-08T17:54:34.457100988Z"
   },
-  {
-   "name": "sql_scripts/01_create_tables.sql (DWH star schema)",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.245+00:00",
-   "finished_at": "2026-12-08T17:36:54.420+00:00",
-   "duration_s": 0.174
-  },
-  {
-   "name": "02_create_procedures.sql: CREATE PROCEDURE sp_DailyTransaction",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.434+00:00",
-   "finished_at": "2026-12-08T17:36:54.437+00:00",
-   "duration_s": 0.003
-  },
-  {
-   "name": "02_create_procedures.sql: CREATE PROCEDURE sp_BalancePerCustomer",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.437+00:00",
-   "finished_at": "2026-12-08T17:36:54.439+00:00",
-   "duration_s": 0.002
-  },
-  {
-   "name": "stage data_sources/transaction_excel.xlsx -> dbo.stg_transaction_excel",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.605+00:00",
-   "finished_at": "2026-12-08T17:36:54.626+00:00",
-   "duration_s": 0.021,
-   "rows": 7
-  },
-  {
-   "name": "stage data_sources/transaction_csv.csv -> dbo.stg_transaction_csv",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.628+00:00",
-   "finished_at": "2026-12-08T17:36:54.666+00:00",
-   "duration_s": 0.038,
-   "rows": 12
-  },
-  {
-   "name": "Talend Load_DimBranch (T-SQL equivalent)",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.666+00:00",
-   "finished_at": "2026-12-08T17:36:54.673+00:00",
-   "duration_s": 0.007,
-   "rows": 5
-  },
-  {
-   "name": "Talend Load_DimAccount (T-SQL equivalent)",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.673+00:00",
-   "finished_at": "2026-12-08T17:36:54.677+00:00",
-   "duration_s": 0.005,
-   "rows": 21
-  },
-  {
-   "name": "Talend Load_DimCustomer (T-SQL equivalent)",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.678+00:00",
-   "finished_at": "2026-12-08T17:36:54.682+00:00",
-   "duration_s": 0.004,
-   "rows": 20
-  },
-  {
-   "name": "Talend Load_FactTransaction (T-SQL equivalent)",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.682+00:00",
-   "finished_at": "2026-12-08T17:36:54.713+00:00",
-   "duration_s": 0.031,
-   "rows": 22
-  },
-  {
-   "name": "EXEC dbo.sp_DailyTransaction @start_date='1900-01-01', @end_date='9999-12-31'",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.881+00:00",
-   "finished_at": "2026-12-08T17:36:54.898+00:00",
-   "duration_s": 0.017,
-   "rows": 9
-  },
-  {
-   "name": "EXEC dbo.sp_BalancePerCustomer @customer_name=''",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.911+00:00",
-   "finished_at": "2026-12-08T17:36:54.935+00:00",
-   "duration_s": 0.025,
-   "rows": 18
-  },
-  {
-   "name": "export tables + proc results to recon/oracle/output/*.json, T-SQL HASHBYTES metrics",
-   "status": "succeeded",
-   "started_at": "2026-12-08T17:36:54.721+00:00",
-   "finished_at": "2026-12-08T17:36:54.976+00:00"
-  }
- ]
+  "started_at": "2026-12-08T17:54:34.862+00:00",
+  "ended_at": "2026-12-08T17:54:44.833+00:00",
+  "status": "succeeded",
+  "steps": [
+    {
+      "name": "wait for SQL Server",
+      "kind": "startup",
+      "started_at": "2026-12-08T17:54:34.863+00:00",
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:40.937+00:00",
+      "duration_s": 6.075
+    },
+    {
+      "name": "restore sample.bak",
+      "kind": "restore",
+      "started_at": "2026-12-08T17:54:40.937+00:00",
+      "rows": {
+        "customer": 20,
+        "city": 52,
+        "state": 9,
+        "account": 21,
+        "branch": 5,
+        "transaction_db": 10
+      },
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:41.916+00:00",
+      "duration_s": 0.978
+    },
+    {
+      "name": "extract customer -> data_sources/extracted/customer.csv",
+      "kind": "extract",
+      "started_at": "2026-12-08T17:54:41.964+00:00",
+      "rows": 20,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:41.964+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "extract city -> data_sources/extracted/city.csv",
+      "kind": "extract",
+      "started_at": "2026-12-08T17:54:41.976+00:00",
+      "rows": 52,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:41.977+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "extract state -> data_sources/extracted/state.csv",
+      "kind": "extract",
+      "started_at": "2026-12-08T17:54:41.995+00:00",
+      "rows": 9,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:41.996+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "extract account -> data_sources/extracted/account.csv",
+      "kind": "extract",
+      "started_at": "2026-12-08T17:54:42.012+00:00",
+      "rows": 21,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:42.013+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "extract branch -> data_sources/extracted/branch.csv",
+      "kind": "extract",
+      "started_at": "2026-12-08T17:54:42.028+00:00",
+      "rows": 5,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:42.028+00:00",
+      "duration_s": 0.0
+    },
+    {
+      "name": "extract transaction_db -> data_sources/extracted/transaction_db.csv",
+      "kind": "extract",
+      "started_at": "2026-12-08T17:54:42.042+00:00",
+      "rows": 10,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:42.044+00:00",
+      "duration_s": 0.002
+    },
+    {
+      "name": "restore sample.bak",
+      "kind": "restore",
+      "started_at": "2026-12-08T17:54:42.045+00:00",
+      "rows": {
+        "customer": 20,
+        "city": 52,
+        "state": 9,
+        "account": 21,
+        "branch": 5,
+        "transaction_db": 10
+      },
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:43.038+00:00",
+      "duration_s": 0.993
+    },
+    {
+      "name": "sql_scripts/01_create_tables.sql (as-is)",
+      "kind": "create_tables",
+      "started_at": "2026-12-08T17:54:43.053+00:00",
+      "rows": {
+        "DimBranch": 0,
+        "DimAccount": 0,
+        "DimCustomer": 0,
+        "FactTransaction": 0
+      },
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:43.467+00:00",
+      "duration_s": 0.414
+    },
+    {
+      "name": "recon/oracle/sql/00_stage.sql",
+      "kind": "stage",
+      "started_at": "2026-12-08T17:54:43.467+00:00",
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:43.742+00:00",
+      "duration_s": 0.275
+    },
+    {
+      "name": "stage transaction_csv.csv + transaction_excel.xlsx",
+      "kind": "stage",
+      "started_at": "2026-12-08T17:54:43.742+00:00",
+      "rows": {
+        "transaction_csv_raw": 12,
+        "transaction_excel": 7
+      },
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:43.792+00:00",
+      "duration_s": 0.05
+    },
+    {
+      "name": "Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch",
+      "kind": "talend_load",
+      "started_at": "2026-12-08T17:54:43.793+00:00",
+      "rows": 5,
+      "rejected": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.000+00:00",
+      "duration_s": 0.207
+    },
+    {
+      "name": "Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount",
+      "kind": "talend_load",
+      "started_at": "2026-12-08T17:54:44.001+00:00",
+      "rows": 21,
+      "rejected": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.166+00:00",
+      "duration_s": 0.166
+    },
+    {
+      "name": "Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer",
+      "kind": "talend_load",
+      "started_at": "2026-12-08T17:54:44.167+00:00",
+      "rows": 20,
+      "rejected": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.269+00:00",
+      "duration_s": 0.103
+    },
+    {
+      "name": "Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction",
+      "kind": "talend_load",
+      "started_at": "2026-12-08T17:54:44.269+00:00",
+      "rows": 22,
+      "rejected": 3,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.426+00:00",
+      "duration_s": 0.156
+    },
+    {
+      "name": "CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql)",
+      "kind": "proc_batch",
+      "started_at": "2026-12-08T17:54:44.434+00:00",
+      "object_id": 1061578820,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.439+00:00",
+      "duration_s": 0.005
+    },
+    {
+      "name": "CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql)",
+      "kind": "proc_batch",
+      "started_at": "2026-12-08T17:54:44.439+00:00",
+      "object_id": 1077578877,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.447+00:00",
+      "duration_s": 0.008
+    },
+    {
+      "name": "canonical hash fixtures (Python vs HASHBYTES)",
+      "kind": "canonical_fixtures",
+      "started_at": "2026-12-08T17:54:44.447+00:00",
+      "rows": 8,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.461+00:00",
+      "duration_s": 0.014
+    },
+    {
+      "name": "EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.662+00:00",
+      "rows": 9,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.674+00:00",
+      "duration_s": 0.012
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'ADAM MALIK'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.693+00:00",
+      "rows": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.726+00:00",
+      "duration_s": 0.033
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'AGUNG MULYONO'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.726+00:00",
+      "rows": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.732+00:00",
+      "duration_s": 0.006
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.732+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.734+00:00",
+      "duration_s": 0.002
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'AJI PANGESTU'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.734+00:00",
+      "rows": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.735+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'ANI NURAINI'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.735+00:00",
+      "rows": 2,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.736+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'BOBI RINALDO'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.736+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.737+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'BUNGA MALIKA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.737+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.738+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'CINTYA GABRIELA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.738+00:00",
+      "rows": 0,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.739+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'DIMAS PRASETYO'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.739+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.740+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'KHANSA AUDYA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.740+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.740+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'LISA WULANDARI'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.740+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.741+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'LUTFI AULIA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.741+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.742+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'MALIKA CANTIKA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.742+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.743+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'MARIO ROBERT'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.743+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.744+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'RATNA SARIASIH'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.744+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.744+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'RIA ADDINI'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.744+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.745+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'RIAN WIBOWO'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.745+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.746+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'RIO WIJAYA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.746+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.747+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'SHELLY JUWITA'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.747+00:00",
+      "rows": 2,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.748+00:00",
+      "duration_s": 0.001
+    },
+    {
+      "name": "EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI'",
+      "kind": "proc_exec",
+      "started_at": "2026-12-08T17:54:44.748+00:00",
+      "rows": 1,
+      "status": "ok",
+      "ended_at": "2026-12-08T17:54:44.748+00:00",
+      "duration_s": 0.001
+    }
+  ],
+  "engine": "Microsoft SQL Server 2022 (RTM-CU27-GDR) (KB5129300) - 16.0.4315.2 (X64)"
 }

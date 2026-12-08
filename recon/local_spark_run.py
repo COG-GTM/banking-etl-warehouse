@@ -41,7 +41,7 @@ def local_spark(warehouse):
 def load_gold(spark, gold_schema, oracle_dir, perturb=False):
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS spark_catalog.{gold_schema}")
     for spec in SPECS:
-        with open(os.path.join(oracle_dir, f"{spec.name}.json"), encoding="utf-8") as fh:
+        with open(os.path.join(oracle_dir, spec.source.split()[0].split(".")[-1] + ".json"), encoding="utf-8") as fh:
             rows = json.load(fh)["rows"]
         raw = spark.createDataFrame([[None if r[c] is None else str(r[c]) for c in spec.column_names] for r in rows],
                                     ", ".join(f"`{c}` STRING" for c in spec.column_names))

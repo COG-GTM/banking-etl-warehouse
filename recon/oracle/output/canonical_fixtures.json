@@ -1,0 +1,159 @@
+{
+  "name": "canonical_fixtures",
+  "note": "T-SQL literals in recon/oracle/oracle.py FIXTURE_ROWS; values below are as stored by SQL Server (DATETIME rounds to .000/.003/.007, MONEY to 4 decimals)",
+  "inserted_literals": [
+    "(1, 'a|b', '2024-01-01 10:00:00.003', 1500000, '2024-01-01')",
+    "(2, 'line1' + CHAR(10) + 'line2', '2024-01-01 10:00:00.007', 0.5, '2024-02-29')",
+    "(3, 'line1\\nline2', '2024-01-01 23:59:59.997', -1.25, NULL)",
+    "(4, 'C:\\path\\N', NULL, 0, '1999-12-31')",
+    "(5, NULL, '2024-01-01 00:00:00.000', NULL, '2024-01-01')",
+    "(6, '\\N', '2024-01-01 10:00:00.002', 100.12345, '2024-01-01')",
+    "(7, 'cr' + CHAR(13) + 'lf' + CHAR(10) + ' trailing  ', '2024-01-01 10:00:00.005', 7, '2024-01-01')",
+    "(8, '', '2024-01-01 10:00:00.999', 12.3456, '2024-01-01')"
+  ],
+  "columns": [
+    {
+      "name": "id",
+      "type": "INT"
+    },
+    {
+      "name": "s",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "d",
+      "type": "DATETIME"
+    },
+    {
+      "name": "m",
+      "type": "MONEY"
+    },
+    {
+      "name": "dt",
+      "type": "DATE"
+    }
+  ],
+  "row_count": 8,
+  "rows": [
+    {
+      "id": 1,
+      "s": "a|b",
+      "d": "2024-01-01 10:00:00.003",
+      "m": "1500000.0000",
+      "dt": "2024-01-01"
+    },
+    {
+      "id": 2,
+      "s": "line1\nline2",
+      "d": "2024-01-01 10:00:00.007",
+      "m": "0.5000",
+      "dt": "2024-02-29"
+    },
+    {
+      "id": 3,
+      "s": "line1\\nline2",
+      "d": "2024-01-01 23:59:59.997",
+      "m": "-1.2500",
+      "dt": null
+    },
+    {
+      "id": 4,
+      "s": "C:\\path\\N",
+      "d": null,
+      "m": "0.0000",
+      "dt": "1999-12-31"
+    },
+    {
+      "id": 5,
+      "s": null,
+      "d": "2024-01-01 00:00:00.000",
+      "m": null,
+      "dt": "2024-01-01"
+    },
+    {
+      "id": 6,
+      "s": "\\N",
+      "d": "2024-01-01 10:00:00.003",
+      "m": "100.1235",
+      "dt": "2024-01-01"
+    },
+    {
+      "id": 7,
+      "s": "cr\rlf\n trailing  ",
+      "d": "2024-01-01 10:00:00.007",
+      "m": "7.0000",
+      "dt": "2024-01-01"
+    },
+    {
+      "id": 8,
+      "s": "",
+      "d": "2024-01-01 10:00:01.000",
+      "m": "12.3456",
+      "dt": "2024-01-01"
+    }
+  ],
+  "table_checksum": "4fdf74c7ea4be6881bf7dbdd36ca2267193f95495843303b49f8fbf04580a78a",
+  "column_checksums": {
+    "id": "b1a7716bc8bc6e90c0025b15a960841520eea3f667f0cc2a14650d360aa966d6",
+    "s": "efa4f1f0cf90f4d09fc0bec247f1d8a131a763412b1c76e7385ed0055ef3049b",
+    "d": "3b630cf98163f0f7455dbbcae10792c02cd63f7533ca44b4a151d3a1c55ba4b7",
+    "m": "0bc4c0cd6909681a7a45a1131307cfdba975a0aa409eb56869babb08b3b5a1e1",
+    "dt": "f868265bfff530b67bb9f96169ae33a268ba7edc948ddab9cf54715af1d1f22a"
+  },
+  "row_hashes": [
+    "11feab8a70a5bf9217a29cd887491c58cadd43b3655ef6dad31e25aa41e0108f",
+    "2e5f633ec63c799f6369b586d56415ff0f3df2861dcbe459a983b488cf40a10f",
+    "41561d840dfefc16cc1f4ef4835ab9b7928ba77c4583968a9b089bd6dbfb3658",
+    "435e4b8d52f495fb13361931d6aa3798809633296c8f6cbd590b00077467cfe9",
+    "5c4d9af69865d2f1ac63cdea4ce3ede09a6b8f223d605a1525cbb3ef786c5a56",
+    "b25aaf64bf93828819f500bcc51badbde2c80a4b54addd5988c6506c12f3fa84",
+    "b8cad1f0cb5360f045257252711f4755eac6b040752935068a5376f8bf15d176",
+    "b9f457c69764a5180ae69888114fc3828ac800a16b59b37af1ba146aebc4394a"
+  ],
+  "canonical_rows": [
+    {
+      "id": 1,
+      "row_string": "1|a\\|b|2024-01-01 10:00:00.003|1500000.0000|2024-01-01",
+      "row_hash": "5c4d9af69865d2f1ac63cdea4ce3ede09a6b8f223d605a1525cbb3ef786c5a56"
+    },
+    {
+      "id": 2,
+      "row_string": "2|line1\\nline2|2024-01-01 10:00:00.007|0.5000|2024-02-29",
+      "row_hash": "11feab8a70a5bf9217a29cd887491c58cadd43b3655ef6dad31e25aa41e0108f"
+    },
+    {
+      "id": 3,
+      "row_string": "3|line1\\\\nline2|2024-01-01 23:59:59.997|-1.2500|\\N",
+      "row_hash": "2e5f633ec63c799f6369b586d56415ff0f3df2861dcbe459a983b488cf40a10f"
+    },
+    {
+      "id": 4,
+      "row_string": "4|C:\\\\path\\\\N|\\N|0.0000|1999-12-31",
+      "row_hash": "b9f457c69764a5180ae69888114fc3828ac800a16b59b37af1ba146aebc4394a"
+    },
+    {
+      "id": 5,
+      "row_string": "5|\\N|2024-01-01 00:00:00.000|\\N|2024-01-01",
+      "row_hash": "435e4b8d52f495fb13361931d6aa3798809633296c8f6cbd590b00077467cfe9"
+    },
+    {
+      "id": 6,
+      "row_string": "6|\\\\N|2024-01-01 10:00:00.003|100.1235|2024-01-01",
+      "row_hash": "41561d840dfefc16cc1f4ef4835ab9b7928ba77c4583968a9b089bd6dbfb3658"
+    },
+    {
+      "id": 7,
+      "row_string": "7|cr\\rlf\\n trailing  |2024-01-01 10:00:00.007|7.0000|2024-01-01",
+      "row_hash": "b8cad1f0cb5360f045257252711f4755eac6b040752935068a5376f8bf15d176"
+    },
+    {
+      "id": 8,
+      "row_string": "8||2024-01-01 10:00:01.000|12.3456|2024-01-01",
+      "row_hash": "b25aaf64bf93828819f500bcc51badbde2c80a4b54addd5988c6506c12f3fa84"
+    }
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "4fdf74c7ea4be6881bf7dbdd36ca2267193f95495843303b49f8fbf04580a78a",
+    "matches_python_canonicalizer": true
+  }
+}

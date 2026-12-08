@@ -1,12 +1,28 @@
 """Spark canonical hash == pure-Python reference (CONTRACT.md 'Canonical row hash')."""
 import hashlib
 import json
+import os
+
+import pytest
 
 from tricky_values import EXPECTED, ROWS, SPEC
 
 from kestrel_etl import recon
 from kestrel_etl.recon import canonical, hashing
 from kestrel_etl.recon.spec import SPECS_BY_NAME
+
+
+@pytest.fixture(scope="module")
+def spark():
+    """Get-or-create: other test modules stop their own sessions, so don't reuse a session-scoped one."""
+    from kestrel_etl import utils
+
+    had_catalog = "KESTREL_CATALOG" in os.environ
+    session = utils.get_spark("local")
+    if not had_catalog:
+        os.environ.pop("KESTREL_CATALOG", None)  # get_spark sets it; other modules assert the default catalog
+    return session
+
 
 DDL = "id INT, amount DECIMAL(19,4), ts TIMESTAMP, d DATE, s STRING"
 

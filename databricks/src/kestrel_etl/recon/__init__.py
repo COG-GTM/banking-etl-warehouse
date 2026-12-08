@@ -3,7 +3,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-from ..config import CATALOG, resolve_prefix
+from ..config import resolve_catalog, resolve_prefix
 from .spec import SPECS
 
 MAX_JSON_BYTES = 900_000
@@ -11,10 +11,11 @@ TZ_KEY = "spark.sql.session.timeZone"
 _IDENT = re.compile(r"^[A-Za-z0-9_]+$")
 
 
-def run(spark, prefix=None, catalog=CATALOG, gold_schema=None, recon_schema=None,
+def run(spark, prefix=None, catalog=None, gold_schema=None, recon_schema=None,
         databricks_run_id=None, write=True, row_limit=500, specs=SPECS):
     """Hash every reconciled gold object, write `<recon_schema>.recon_results`, return the JSON-able result."""
     prefix = resolve_prefix(prefix)
+    catalog = resolve_catalog(catalog)
     gold_schema = gold_schema or f"{prefix}gold"
     recon_schema = recon_schema or f"{prefix}recon"
     for ident in (catalog, gold_schema, recon_schema):

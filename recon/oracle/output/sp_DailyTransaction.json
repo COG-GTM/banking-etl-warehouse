@@ -1,0 +1,90 @@
+{
+  "name": "sp_DailyTransaction",
+  "parameters": {
+    "start_date": "2022-01-01",
+    "end_date": "2024-01-22"
+  },
+  "columns": [
+    {
+      "name": "Date",
+      "type": "DATE"
+    },
+    {
+      "name": "TotalTransactions",
+      "type": "INT"
+    },
+    {
+      "name": "TotalAmount",
+      "type": "MONEY"
+    }
+  ],
+  "row_count": 9,
+  "rows": [
+    {
+      "Date": "2022-01-01",
+      "TotalTransactions": 2,
+      "TotalAmount": "1100000.0000"
+    },
+    {
+      "Date": "2022-01-11",
+      "TotalTransactions": 2,
+      "TotalAmount": "11000000.0000"
+    },
+    {
+      "Date": "2022-02-21",
+      "TotalTransactions": 3,
+      "TotalAmount": "350000.0000"
+    },
+    {
+      "Date": "2022-03-05",
+      "TotalTransactions": 1,
+      "TotalAmount": "5000000.0000"
+    },
+    {
+      "Date": "2022-03-15",
+      "TotalTransactions": 1,
+      "TotalAmount": "300000.0000"
+    },
+    {
+      "Date": "2022-03-24",
+      "TotalTransactions": 1,
+      "TotalAmount": "2000000.0000"
+    },
+    {
+      "Date": "2024-01-20",
+      "TotalTransactions": 3,
+      "TotalAmount": "2000000.0000"
+    },
+    {
+      "Date": "2024-01-21",
+      "TotalTransactions": 2,
+      "TotalAmount": "2000000.0000"
+    },
+    {
+      "Date": "2024-01-22",
+      "TotalTransactions": 7,
+      "TotalAmount": "4380000.0000"
+    }
+  ],
+  "table_checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+  "column_checksums": {
+    "Date": "2af194e1995949a7a36401fac07b69b9441172639cf998495216a588d6d34d8f",
+    "TotalTransactions": "7a409976fa65360ef5a6314dffc16323ea0b399de6bf0e84af8fb9d017b45bb0",
+    "TotalAmount": "77de828f452f1d76be34570a00b2c2ddb9078f0e57a6d26cb43074419923ea96"
+  },
+  "row_hashes": [
+    "1f4ba8302cadf68232d942d9ff7671fd03137b20523d740803bfec346ab9779f",
+    "250ace8bce9284ad5cdd189ce2645746f69a5534714360e0ec1a582564a47369",
+    "26c789bbb2ed88c50189657b8f8c05ab75b08f46ff30ecf01d172f36c2336547",
+    "5499ffcda7feee035b527e69eaedf203f3f8de44417c542bf81aa03e29e4537f",
+    "55bca981ba14345761cf33accd8ccbef4a4e9398b241c6fcc93e4519a14b8b00",
+    "69e362218548963cc5648f353a1a41dc4c73a1547201a74d81bb05f99f4bdb16",
+    "c7fd23f3c62d3e4143575ead35d3716eef400d301fc84468b92b708ac01a297c",
+    "cf5439dadf23cb8d70ff6c00fd62feb3c9aa68ee298443bf92a7bdd4bfe58536",
+    "f3397dc0133833636e2ba90c2d3ee6ed6b55820276b61f1a6ea9f3dec2b00dc5"
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+    "matches_python_canonicalizer": true
+  }
+}

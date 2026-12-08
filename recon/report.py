@@ -58,8 +58,8 @@ def _h(value, short=False):
 
 def _legacy_panel(legacy):
     steps = "".join(
-        f"<tr><td>{escape(s['name'])}</td><td>{_badge('match' if s.get('status') == 'succeeded' else 'mismatch')}</td>"
-        f"<td class='num'>{escape(str(s.get('rows', '')))}</td><td class='num'>{escape(str(s.get('duration_s', '')))}</td></tr>"
+        f"<tr><td>{escape(str(s.get('name')))}</td><td>{_badge('match' if s.get('status') in ('ok', 'succeeded') else 'mismatch')}</td>"
+        f"<td class='num'>{escape(str(sum(s['rows'].values()) if isinstance(s.get('rows'), dict) else s.get('rows') or ''))}</td><td class='num'>{escape(str(s.get('duration_s', '')))}</td></tr>"
         for s in legacy.get("steps", []))
     return f"""<section class="panel legacy"><h2>BEFORE — Legacy: {escape(legacy['engine'])}</h2><div class="body"><dl>
 <dt>Version</dt><dd>{escape(legacy.get('version') or '—')}</dd><dt>Container</dt><dd class="mono">
