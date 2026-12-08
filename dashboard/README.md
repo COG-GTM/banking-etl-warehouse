@@ -21,7 +21,9 @@ cd dashboard
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-`--bind 127.0.0.1` keeps a live report off the network; drop it only if you mean to share the page.
+`--bind 127.0.0.1` keeps a live report off the network. `http.server` has no authentication: anyone who can
+reach the port can download `reconciliation.json`, so only drop the bind for the bundled samples, or put the
+page behind an authenticated server.
 
 Then open:
 
