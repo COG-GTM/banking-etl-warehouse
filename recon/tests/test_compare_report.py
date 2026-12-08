@@ -85,3 +85,40 @@ def test_report_html_self_contained_and_branded(source, tmp_path):
         assert needle in html
     assert "<script src" not in html and "<link" not in html and "http://" not in html
     assert json.load(open(json_path))["overall_status"] == "pass"
+
+
+def test_column_hash_mismatch_fails_table(source):
+    tgt = _target(source)
+    tgt["tables"][0]["columns"][next(iter(tgt["tables"][0]["columns"]))] = "f" * 64
+    t = compare.reconcile(tgt, source=source)["tables"][0]
+    assert t["checksum_match"] and t["status"] == "mismatch"
+
+
+def test_missing_target_column_is_not_a_match(source):
+    tgt = _target(source)
+    tgt["tables"][1]["columns"][next(iter(tgt["tables"][1]["columns"]))] = None
+    doc = compare.reconcile(tgt, source=source)
+    assert doc["tables"][1]["status"] == "mismatch" and doc["overall_status"] == "fail"
+
+
+def test_missing_target_keeps_spark_error(source):
+    tgt = _target(source)
+    tgt["tables"][2] = {"name": tgt["tables"][2]["name"], "status": "missing", "error": "TABLE_OR_VIEW_NOT_FOUND x"}
+    assert "TABLE_OR_VIEW_NOT_FOUND x" in compare.reconcile(tgt, source=source)["tables"][2]["diffs"]["reason"]
+
+
+def test_load_target_robust_markers_and_run_output(source):
+    tgt = _target(source)
+    tgt["tables"][0]["rows"] = {"1": "x KESTREL_RECON_JSON_END y"}
+    stdout = f"noise\n{compare.BEGIN}\n{json.dumps(tgt)}\n{compare.END}\nrecon summary: {{}}\n"
+    assert compare.load_target(stdout) == tgt
+    assert compare.load_target(json.dumps({"logs": stdout, "metadata": {}})) == tgt
+
+
+def test_report_escapes_untrusted_values(source):
+    tgt = _target(source)
+    tgt["tables"][0]["row_count"] = "<script>alert(1)</script>"
+    doc = compare.reconcile(tgt, source=source, runs=[
+        {"run_id": "<img src=x>", "run_url": "javascript:alert(1)", "duration_s": "<b>", "status": "SUCCESS"}])
+    html = report.render_html(doc)
+    assert "<script>alert" not in html and "<img src=x>" not in html and "javascript:" not in html and "<b><" not in html

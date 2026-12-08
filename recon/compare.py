@@ -68,8 +68,13 @@ def load_target(path_or_text):
     if os.path.exists(path_or_text):
         with open(path_or_text, encoding="utf-8") as fh:
             text = fh.read()
-    m = re.search(re.escape(BEGIN) + r"\s*(.*?)\s*" + re.escape(END), text, flags=re.S)
-    return json.loads(m.group(1) if m else text)
+    m = re.search(re.escape(BEGIN) + r"\s*(.*?)\s*^" + re.escape(END) + r"\s*$", text, flags=re.S | re.M)
+    if m:
+        return json.loads(m.group(1))
+    doc = json.loads(text)
+    if "logs" in doc and "tables" not in doc:  # raw `databricks jobs get-run-output` response
+        return load_target(doc["logs"])
+    return doc
 
 
 def row_diffs(src_rows, tgt_rows, limit=MAX_DIFF_KEYS):
@@ -92,6 +97,7 @@ def compare_table(spec, src, tgt):
     """One reconciliation.json `tables[]` entry."""
     src = src or {}
     tgt_ok = bool(tgt) and tgt.get("status", "ok") == "ok"
+    tgt_error = None if tgt_ok else (tgt or {}).get("error") or "object absent from the Databricks recon JSON"
     tgt = tgt if tgt_ok else {}
     columns = []
     for name in spec.column_names:
@@ -100,7 +106,8 @@ def compare_table(spec, src, tgt):
                         "status": "match" if s and s == t else ("missing" if not s or not t else "mismatch")})
     if not src or not tgt_ok:
         status = "missing"
-    elif src["row_count"] == tgt["row_count"] and src["checksum"] == tgt["checksum"]:
+    elif (src["row_count"] == tgt["row_count"] and src["checksum"] == tgt["checksum"]
+          and all(c["status"] == "match" for c in columns)):
         status = "match"
     else:
         status = "mismatch"
@@ -114,15 +121,14 @@ def compare_table(spec, src, tgt):
         "source_checksum": src.get("checksum"),
         "target_checksum": tgt.get("checksum"),
         "row_count_match": bool(src) and tgt_ok and src["row_count"] == tgt["row_count"],
-        "checksum_match": status == "match",
+        "checksum_match": bool(src) and tgt_ok and src["checksum"] == tgt["checksum"],
         "tsql_verified": src.get("tsql_verified", False),
         "status": status,
         "columns": columns,
         "diffs": row_diffs(src.get("rows"), tgt.get("rows")) if status == "mismatch" else {},
     }
     if status == "missing":
-        entry["diffs"] = {"available": False, "reason": "not found on " + (
-            "source" if not src else f"target ({tgt.get('error') or 'absent from Databricks recon JSON'})")}
+        entry["diffs"] = {"available": False, "reason": "not found on " + ("source" if not src else f"target ({tgt_error})")}
     return entry
 
 
@@ -193,7 +199,7 @@ def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), co
     dbx = databricks_block(host if host is not None else os.environ.get("DATABRICKS_HOST"), runs)
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "commit_sha": commit_sha or git_sha(),
+        "commit_sha": commit_sha or target.get("commit_sha") or git_sha(),
         "databricks_run_ids": [r["run_id"] for r in dbx["runs"] if r["run_id"].isdigit()],
         "overall_status": "pass" if statuses == {"match"} else ("fail" if "mismatch" in statuses else "incomplete"),
         "summary": {s: sum(t["status"] == s for t in tables) for s in ("match", "mismatch", "missing")},
@@ -212,11 +218,13 @@ def main(argv=None):
     p.add_argument("--fetch-run", action="append", default=[], help="Databricks run id to describe via the CLI")
     p.add_argument("--host", default=None, help="workspace host (default $DATABRICKS_HOST)")
     p.add_argument("--out", default=None, help="write reconciliation.json here")
+    p.add_argument("--commit-sha", default=None, help="SHA of the code that produced the Databricks run")
     args = p.parse_args(argv)
     runs = _load_json(args.runs) if args.runs else []
     for rid in args.fetch_run:
         runs.extend(fetch_run(rid))
-    doc = reconcile(load_target(args.databricks_json), oracle_dir=args.oracle_dir, host=args.host, runs=runs)
+    doc = reconcile(load_target(args.databricks_json), oracle_dir=args.oracle_dir, host=args.host, runs=runs,
+                    commit_sha=args.commit_sha)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(doc, fh, indent=1)

@@ -47,7 +47,8 @@ def table_metrics(df, spec, row_limit=500):
     result = {
         "row_count": int(agg["row_count"]),
         "checksum": agg["checksum"],
-        "columns": {name: agg[f"h_{n}"] for name, n in zip(spec.column_names, names)},
+        "columns": {name: agg[f"h_{n}"] if resolved[name] is not None else None
+                    for name, n in zip(spec.column_names, names)},
         "target_columns": {
             name: ({"name": f.name, "type": f.dataType.simpleString()} if f is not None else None)
             for name, f in resolved.items()

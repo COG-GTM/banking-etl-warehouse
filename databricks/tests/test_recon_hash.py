@@ -44,6 +44,12 @@ def test_spark_resolves_snake_case_and_empty_table(spark):
     assert got["target_columns"]["amount"]["name"] == "Amount"
 
 
+def test_spark_missing_column_has_no_hash(spark):
+    df = spark.createDataFrame([(1, None, None, None)], "ID INT, TS TIMESTAMP, D DATE, S STRING")
+    got = hashing.table_metrics(df, SPEC)
+    assert got["columns"]["amount"] is None and got["target_columns"]["amount"] is None
+
+
 def test_run_writes_recon_results_and_flags_missing(spark):
     prefix = "kestrel_test_"
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS spark_catalog.{prefix}gold")

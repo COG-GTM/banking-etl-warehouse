@@ -24,10 +24,13 @@ def main(argv=None):
     p.add_argument("--recon-schema", default=None, help="override <prefix>recon (e.g. a scratch schema)")
     p.add_argument("--run-id", default=None, help="pass {{job.run_id}}")
     p.add_argument("--no-write", action="store_true")
+    p.add_argument("--commit-sha", default=None, help="git SHA of the deployed recon code")
     args, _ = p.parse_known_args(argv)
     spark = SparkSession.builder.getOrCreate()
     result = recon.run(spark, prefix=args.prefix, catalog=args.catalog, gold_schema=args.gold_schema,
                        recon_schema=args.recon_schema, databricks_run_id=args.run_id, write=not args.no_write)
+    if args.commit_sha:
+        result["commit_sha"] = args.commit_sha
     print(BEGIN)
     print(json.dumps(result, separators=(",", ":")))
     print(END)
