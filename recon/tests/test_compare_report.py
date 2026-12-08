@@ -124,6 +124,18 @@ def test_target_column_type_change_fails_table(source):
     assert "Databricks type string, contract type INT" in report.render_html(compare.reconcile(target, source=source))
 
 
+def test_decimal_scale_change_fails_table(source):
+    target = _target(source)
+    fact = next(t for t in target["tables"] if t["name"] == "fact_transaction")
+    fact["target_columns"] = {"Amount": {"name": "amount", "type": "decimal(19,0)"}}
+    t = next(t for t in compare.reconcile(target, source=source)["tables"] if t["name"] == "fact_transaction")
+    assert t["checksum_match"] and t["status"] == "mismatch"
+    assert t["type_mismatches"] == [{"name": "Amount", "expected": "DECIMAL", "target_type": "decimal(19,0)"}]
+    fact["target_columns"] = {"Amount": {"name": "amount", "type": "decimal(29,4)"}}
+    assert next(t for t in compare.reconcile(target, source=source)["tables"]
+                if t["name"] == "fact_transaction")["status"] == "match"
+
+
 def test_source_rejects_stale_exports_after_failed_replay(tmp_path):
     for f in compare.os.listdir(compare.ORACLE_DIR):
         (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())

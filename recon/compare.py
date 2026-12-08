@@ -178,7 +178,8 @@ def compare_table(spec, src, tgt):
     for name, ctype in spec.columns:
         s, t = src.get("columns", {}).get(name), tgt.get("columns", {}).get(name)
         target_type = ((tgt.get("target_columns") or {}).get(name) or {}).get("type")
-        type_ok = target_type is None or target_type.split("(")[0] in SPARK_TYPES[ctype]
+        type_ok = target_type is None or (target_type.split("(")[0] in SPARK_TYPES[ctype] and (
+            ctype != DECIMAL or re.fullmatch(r"decimal\(\d+, ?4\)", target_type)))  # contract: MONEY = scale 4
         if not type_ok:
             type_mismatches.append({"name": name, "expected": ctype, "target_type": target_type})
         columns.append({"name": name, "source_hash": s, "target_hash": t,
