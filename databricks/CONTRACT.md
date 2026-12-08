@@ -44,16 +44,16 @@ Row string = canonical columns joined with `|` in DDL order. Row hash = lowercas
 Table checksum = SHA-256 of the row hashes sorted ascending and joined with `\n`. Column hash = same, over the single canonical column.
 
 ## Sources (foundation, MBA-4024)
-Extracts of `data_sources/sample.bak` (SQL Server 2022, `recon/oracle/run_oracle.sh extract`) live in `data_sources/extracted/<table>.csv`: header row, UTF-8, `,`-separated, RFC 4180 quoting, value = exact source text: DATE → `yyyy-MM-dd`, DATETIME/DATETIME2 → `yyyy-MM-dd HH:mm:ss.SSS` (`CONVERT(..., 121)`; all source values are whole seconds), everything else `CAST(col AS VARCHAR(MAX))`, SQL NULL → empty field (the source has no NULLs and no empty strings). Types are also in `data_sources/extracted/_source_types.json`.
+Extracts of `data_sources/sample.bak` (SQL Server 2022, `recon/oracle/run_oracle.sh extract`) live in `data_sources/extracted/<table>.csv`: header row, UTF-8, `,`-separated, RFC 4180 quoting, value = exact source text: DATE → `yyyy-MM-dd`, DATETIME → `yyyy-MM-dd HH:mm:ss.SSS`, DATETIME2 → `yyyy-MM-dd HH:mm:ss.fffffff` (both `CONVERT(varchar, x, 121)`), everything else `CAST(col AS VARCHAR(MAX))`, SQL NULL → empty field (the source has no NULLs and no empty strings). Types are also in `data_sources/extracted/_source_types.json`.
 
 | Table | Rows | Source columns (SQL Server type) |
 |---|---|---|
 | `customer` | 20 | `customer_id` INT, `customer_name` VARCHAR(50), `address` VARCHAR(MAX), `city_id` INT, `age` VARCHAR(3), `gender` VARCHAR(10), `email` VARCHAR(50) |
 | `city` | 52 | `city_id` INT, `city_name` VARCHAR(50), `state_id` INT |
 | `state` | 9 | `state_id` INT, `state_name` VARCHAR(50) |
-| `account` | 21 | `account_id` INT, `customer_id` INT, `account_type` VARCHAR(10), `balance` INT, `date_opened` DATETIME2 (text `yyyy-MM-dd HH:mm:ss.SSS`), `status` VARCHAR(10) |
+| `account` | 21 | `account_id` INT, `customer_id` INT, `account_type` VARCHAR(10), `balance` INT, `date_opened` DATETIME2 (text `yyyy-MM-dd HH:mm:ss.fffffff`), `status` VARCHAR(10) |
 | `branch` | 5 | `branch_id` INT, `branch_name` VARCHAR(50), `branch_location` VARCHAR(50) |
-| `transaction_db` | 10 | `transaction_id` INT, `account_id` INT, `transaction_date` DATETIME2 (text `yyyy-MM-dd HH:mm:ss.SSS`), `amount` INT, `transaction_type` VARCHAR(50), `branch_id` INT |
+| `transaction_db` | 10 | `transaction_id` INT, `account_id` INT, `transaction_date` DATETIME2 (text `yyyy-MM-dd HH:mm:ss.fffffff`), `amount` INT, `transaction_type` VARCHAR(50), `branch_id` INT |
 | `transaction_csv` | 12 | `data_sources/transaction_csv.csv` as-is: `transaction_id`, `account_id`, `transaction_date` (`dd-MM-yyyy HH:mm:ss`), `amount`, `transaction_type`, `branch_id` |
 | `transaction_excel` | 7 | `data_sources/transaction_excel.xlsx` `Sheet1`, header row 1; typed cells → text: integers as digits, date/time cells `yyyy-MM-dd HH:mm:ss` (never Excel serials) |
 

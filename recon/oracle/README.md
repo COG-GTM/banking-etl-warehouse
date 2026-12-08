@@ -12,7 +12,7 @@ Needs Docker and Python 3 (a venv with `pymssql`/`openpyxl` is created in `recon
 ## Steps (each one is timed in `output/oracle_run.json`)
 1. **startup** – start the container and wait for `SELECT 1`.
 2. **restore** – `RESTORE DATABASE sample FROM DISK='/repo/data_sources/sample.bak' WITH MOVE ...`.
-3. **extract** (extract/all) – each source table → `data_sources/extracted/<table>.csv`, DATE as `yyyy-MM-dd`, DATETIME/DATETIME2 as `yyyy-MM-dd HH:mm:ss.SSS`, everything else `CAST(col AS VARCHAR(MAX))`; ordered by primary key.
+3. **extract** (extract/all) – each source table → `data_sources/extracted/<table>.csv`, DATE as `yyyy-MM-dd`, DATETIME as `yyyy-MM-dd HH:mm:ss.SSS`, DATETIME2 as `yyyy-MM-dd HH:mm:ss.fffffff` (`CONVERT(varchar, x, 121)`), everything else `CAST(col AS VARCHAR(MAX))`; ordered by primary key.
 4. **create_tables** – `sql_scripts/01_create_tables.sql` unchanged (creates `DWH` and the star schema with its PK/FK constraints).
 5. **stage** – `sql/00_stage.sql` creates `talend_stage`; `transaction_csv.csv` is bulk loaded as text (`FIRSTROW=2`) and `transaction_excel.xlsx` is read with openpyxl from typed cells (header row skipped).
 6. **talend_load** – one script per Talend job (`sql/1*_load_*.sql`), rows and rejects recorded.
