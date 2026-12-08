@@ -80,7 +80,7 @@
       if (t.source_checksum != null && t.source_checksum === t.target_checksum) checksumOk++;
       (t.columns || []).forEach(function (c) {
         colTotal++;
-        if (isMatch(c.status)) colOk++;
+        if (/^(match|type_mismatch)$/i.test(c.status || '')) colOk++;
       });
     });
     var reconciled = tables.filter(function (t) { return isMatch(t.status); }).length;
@@ -124,7 +124,7 @@
       var rowsDiffer = !missing && t.source_rows !== t.target_rows;
       var sumDiffer = !missing && t.source_checksum !== t.target_checksum;
       var cols = t.columns || [];
-      var colOk = cols.filter(function (c) { return isMatch(c.status); }).length;
+      var colOk = cols.filter(function (c) { return /^(match|type_mismatch)$/i.test(c.status || ''); }).length;
       var foot = [colOk + ' of ' + cols.length + ' column hashes match'];
       if (!ok) {
         foot.push(' · ');
@@ -294,8 +294,8 @@
     var body = el('tbody');
     tables.forEach(function (t) {
       var cols = t.columns || [];
-      var okCount = cols.filter(function (c) { return isMatch(c.status); }).length;
-      var badCount = cols.filter(function (c) { return !isMatch(c.status) && !/^missing$/i.test(c.status || ''); }).length;
+      var okCount = cols.filter(function (c) { return /^(match|type_mismatch)$/i.test(c.status || ''); }).length;
+      var badCount = cols.filter(function (c) { return !/^(match|type_mismatch|missing)$/i.test(c.status || ''); }).length;
       var chips = el('div', { class: 'chips' });
       cols.forEach(function (c) {
         var ok = isMatch(c.status);

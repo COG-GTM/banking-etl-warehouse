@@ -250,6 +250,8 @@ test('type-only column differences and report-checkout commits are labelled', as
   const diff = page.locator('[data-testid="diff"][data-name="dim_account"]');
   await expect(diff).toContainText('Columns whose type differs (values equal): ' + t.columns[1].name + '.');
   await expect(diff).not.toContainText('Columns with different values');
+  await expect(page.getByTestId('kpi-columns-value')).toHaveText('30/30');
+  await expect(page.locator('[data-testid="matrix-row"][data-name="dim_account"] [data-testid="matrix-count"]')).toHaveText('6/6');
   await expect(page.locator('#footer')).toContainText('Commit (report checkout): ');
   expect(errors).toEqual([]);
 
