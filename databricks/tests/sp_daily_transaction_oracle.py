@@ -71,9 +71,9 @@ def sqlcmd(container, password, script, database="master"):
     finally:
         os.unlink(f.name)
     out = subprocess.run(
-        ["docker", "exec", container, SQLCMD, "-C", "-b", "-S", "localhost", "-U", "sa", "-P", password,
+        ["docker", "exec", "-e", "SQLCMDPASSWORD", container, SQLCMD, "-C", "-b", "-S", "localhost", "-U", "sa",
          "-d", database, "-h", "-1", "-W", "-s", "|", "-i", "/tmp/kestrel_oracle.sql"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, env={**os.environ, "SQLCMDPASSWORD": password},
     )
     if out.returncode:
         raise RuntimeError(f"sqlcmd failed ({out.returncode}):\n{out.stdout}\n{out.stderr}")
