@@ -100,8 +100,10 @@ def test_transform_matches_sqlserver_dim_account(spark):
 
 
 def test_canonical_escapes_strings_per_contract():
-    assert _canonical(None) != _canonical("\\N")
-    assert _canonical("a\nb") != _canonical("a\\nb")
+    assert _canonical(None) == "\\N" and _canonical("\\N") == "\\\\N"
+    assert _canonical("a\nb") == "a\\nb"
+    assert _canonical("a\\nb") == "a\\\\nb"
+    assert _canonical("a\rb") == "a\\rb"
     assert _canonical("a|b") == "a\\|b"
 
 
@@ -171,8 +173,16 @@ def test_run_writes_gold_silver_and_rejects(spark, mode):
         SAMPLE_ACCOUNT + [("x1", "1", "saving", "10", "2020-01-01", "active")], BRONZE_SCHEMA
     )
     bronze = bronze.withColumn("_source", F.lit("sample.dbo.account")).withColumn("_ingested_at", F.current_timestamp())
-    older = bronze.withColumn("_ingested_at", F.expr("_ingested_at - INTERVAL 1 DAY"))
-    bronze = bronze.unionByName(older)  # retained older snapshot must not count or load
+    older = (
+        bronze.withColumn("_ingested_at", F.expr("_ingested_at - INTERVAL 1 DAY"))
+        .withColumn("status", F.lit("closed"))
+        .unionByName(
+            spark.createDataFrame([("99", "1", "saving", "10", "2019-01-01 00:00:00.000", "active")], BRONZE_SCHEMA)
+            .withColumn("_source", F.lit("sample.dbo.account"))
+            .withColumn("_ingested_at", F.expr("current_timestamp() - INTERVAL 1 DAY"))
+        )
+    )
+    bronze = bronze.unionByName(older)  # a retained, different older snapshot must not count or load
     if mode == "prefix":
         prefix, scratch = "t_pfx_", None
         spark.sql("CREATE SCHEMA IF NOT EXISTS spark_catalog.t_pfx_bronze")
