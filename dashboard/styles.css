@@ -147,5 +147,5 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 
 .sample-tag { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 4px; background: #FFF4D6; color: #7A5600; border: 1px solid #E8C96A; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .chip:focus { outline: 2px solid var(--green); outline-offset: 1px; }
-.matrix-focus { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--dark); color: #fff; white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.matrix-focus { position: sticky; bottom: 12px; z-index: 5; box-shadow: 0 4px 16px rgba(18,63,54,.25); margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--dark); color: #fff; white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .side.dbx .tip:focus::after { left: auto; right: 0; }

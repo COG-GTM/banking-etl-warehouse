@@ -105,6 +105,11 @@ test('full checksum is reachable from the keyboard', async ({ page }, testInfo) 
   await chip.focus();
   await expect(page.getByTestId('matrix-focus')).toBeVisible();
   await expect(page.getByTestId('matrix-focus')).toContainText('dim_branch · BranchID');
+  await page.setViewportSize({ width: 1360, height: 500 });
+  await chip.blur();
+  await chip.focus();
+  await expect(chip).toBeInViewport();
+  await expect(page.getByTestId('matrix-focus')).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('matrix-focus')).toHaveText(/source [0-9a-f]{64}\s+target [0-9a-f]{64}/);
   await chip.blur();
   await expect(page.getByTestId('matrix-focus')).toBeHidden();
