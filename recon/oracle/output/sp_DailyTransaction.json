@@ -82,5 +82,9 @@
     "c7fd23f3c62d3e4143575ead35d3716eef400d301fc84468b92b708ac01a297c",
     "cf5439dadf23cb8d70ff6c00fd62feb3c9aa68ee298443bf92a7bdd4bfe58536",
     "f3397dc0133833636e2ba90c2d3ee6ed6b55820276b61f1a6ea9f3dec2b00dc5"
-  ]
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+    "matches_python_canonicalizer": true
+  }
 }

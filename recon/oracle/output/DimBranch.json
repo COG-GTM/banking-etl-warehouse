@@ -55,5 +55,9 @@
     "a22d262cd110596cc83085ae8ca5c7a0d2fb5dca353cc69e8639663a90d0a950",
     "a2fc37e55599120c4c48beaeb6b6191b157778e044dd7a63857732206b0e1f82",
     "fa708b12b0f6c78c94c264caba70de21a18b45fe1e22d32311a92b77cca68ac2"
-  ]
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+    "matches_python_canonicalizer": true
+  }
 }

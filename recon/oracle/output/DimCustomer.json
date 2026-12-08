@@ -270,5 +270,9 @@
     "da9289b7a38d204664e70d0e3a01dd6431e6e83d0b534a7d2dd86b53ed29f71f",
     "e06c9cdde455de1ee1d2dd72a52c8ee2b4351a9c981cdad7b7dd4341ef5e8b89",
     "e18f951b7fc9ec5b6f9ebc69e96e9a59dc8a152b9f31e08ce4e8b7d6248b59b0"
-  ]
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+    "matches_python_canonicalizer": true
+  }
 }

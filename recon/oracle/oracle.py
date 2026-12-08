@@ -221,18 +221,70 @@ def procedure_batches():
     return procs
 
 
+STRING_ESCAPES = (("\\", "\\\\"), ("|", "\\|"), ("\n", "\\n"), ("\r", "\\r"))
+
+
 def canonical(value, sql_type):
+    """Canonical text per CONTRACT.md 'Canonical row hash'."""
     if value is None:
         return "\\N"
     if sql_type in ("MONEY", "DECIMAL", "NUMERIC", "SMALLMONEY"):
         return f"{decimal.Decimal(value):.4f}"
     if sql_type == "DATE":
         return value.strftime("%Y-%m-%d")
-    if sql_type.startswith("DATETIME"):
-        return value.strftime("%Y-%m-%d %H:%M:%S")
+    if sql_type.startswith("DATETIME") or sql_type == "SMALLDATETIME":
+        return value.strftime("%Y-%m-%d %H:%M:%S.") + f"{round(value.microsecond / 1000):03d}"
     if isinstance(value, bool):
         return str(int(value))
+    if isinstance(value, str):
+        for a, b in STRING_ESCAPES:
+            value = value.replace(a, b)
+        return value
     return str(value)
+
+
+def tsql_canonical(column, sql_type):
+    """T-SQL expression producing the same canonical text as canonical() (used for the HASHBYTES cross-check)."""
+    c = f"[{column}]"
+    if sql_type in ("MONEY", "DECIMAL", "NUMERIC", "SMALLMONEY"):
+        expr = f"CONVERT(VARCHAR(48), CAST({c} AS DECIMAL(38, 4)))"
+    elif sql_type == "DATE":
+        expr = f"CONVERT(CHAR(10), {c}, 23)"
+    elif sql_type.startswith("DATETIME") or sql_type == "SMALLDATETIME":
+        expr = f"CONVERT(CHAR(23), CAST({c} AS DATETIME2(3)), 121)"
+    elif sql_type in ("INT", "BIGINT", "SMALLINT", "TINYINT", "BIT"):
+        expr = f"CONVERT(VARCHAR(20), {c})"
+    else:
+        expr = (f"REPLACE(REPLACE(REPLACE(REPLACE(CAST({c} AS NVARCHAR(MAX)), N'\\', N'\\\\'), N'|', N'\\|'), "
+                f"NCHAR(10), N'\\n'), NCHAR(13), N'\\r')")
+    return f"ISNULL(CAST({expr} AS NVARCHAR(MAX)), N'\\N')"
+
+
+def tsql_hashes(cur, relation, columns):
+    """(sorted row hashes, table checksum) computed inside SQL Server with HASHBYTES('SHA2_256') over UTF-8 text."""
+    utf8 = "Latin1_General_100_BIN2_UTF8"
+    row = " + N'|' + ".join(tsql_canonical(c, t) for c, t in columns)
+    cur.execute(f"""
+        SELECT LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256',
+               CAST(({row}) COLLATE {utf8} AS VARCHAR(MAX))), 2)) AS h
+        INTO #row_hashes FROM {relation}""")
+    cur.execute("SELECT h FROM #row_hashes ORDER BY h")
+    hashes = [r[0] for r in cur.fetchall()]
+    cur.execute(f"""
+        SELECT LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256',
+               CAST(STRING_AGG(CAST(h AS VARCHAR(MAX)), CHAR(10)) WITHIN GROUP (ORDER BY h) AS VARCHAR(MAX))), 2))
+        FROM #row_hashes""")
+    checksum = cur.fetchone()[0]
+    cur.execute("DROP TABLE #row_hashes")
+    return hashes, checksum
+
+
+def tsql_crosscheck(cur, relation, columns, doc):
+    hashes, checksum = tsql_hashes(cur, relation, columns)
+    match = hashes == doc["row_hashes"] and checksum == doc["table_checksum"]
+    doc["tsql_hashbytes"] = {"table_checksum": checksum, "matches_python_canonicalizer": match}
+    if not match:
+        raise AssertionError(f"HASHBYTES cross-check failed for {relation}")
 
 
 def json_value(value, sql_type):
@@ -241,9 +293,7 @@ def json_value(value, sql_type):
     if isinstance(value, decimal.Decimal):
         return f"{value:.4f}"
     if isinstance(value, dt.datetime):
-        if value.microsecond:
-            return value.isoformat(sep=" ")
-        return value.strftime("%Y-%m-%d %H:%M:%S")
+        return canonical(value, "DATETIME")
     if isinstance(value, dt.date):
         return value.isoformat()
     return value
@@ -275,6 +325,12 @@ def first_result_set_types(cur, sql):
                 "ORDER BY column_ordinal", (sql,))
     return [(n, re.sub(r"\(.*\)", "", t).upper() if not t.lower().startswith("varchar") else t.upper())
             for n, t in cur.fetchall()]
+
+
+def raw_result_types(cur, sql):
+    cur.execute("SELECT system_type_name FROM sys.dm_exec_describe_first_result_set(%s, NULL, 0) "
+                "ORDER BY column_ordinal", (sql,))
+    return [r[0] for r in cur.fetchall()]
 
 
 def write_json(name, doc):
@@ -322,7 +378,9 @@ def replay(oracle, record):
             cols = column_types(cur, "DWH", table)
             cur.execute(f"SELECT * FROM dbo.[{table}] ORDER BY [{cols[0][0]}]")
             rows = cur.fetchall()
-            write_json(table, result_doc(table, cols, rows, source="DWH.dbo." + table))
+            doc = result_doc(table, cols, rows, source="DWH.dbo." + table)
+            tsql_crosscheck(cur, f"dbo.[{table}]", cols, doc)
+            write_json(table, doc)
             summary["tables"][table] = len(rows)
 
         cur.execute("SELECT MIN(CAST(TransactionDate AS DATE)), MAX(CAST(TransactionDate AS DATE)) FROM dbo.FactTransaction")
@@ -333,9 +391,14 @@ def replay(oracle, record):
             cur.execute("EXEC dbo.sp_DailyTransaction @start_date = %s, @end_date = %s", (start, end))
             daily_rows = cur.fetchall()
             st["rows"] = len(daily_rows)
-        write_json("sp_DailyTransaction", result_doc(
-            "sp_DailyTransaction", daily_cols, daily_rows,
-            parameters={"start_date": str(start), "end_date": str(end)}))
+        daily_doc = result_doc("sp_DailyTransaction", daily_cols, daily_rows,
+                               parameters={"start_date": str(start), "end_date": str(end)})
+        cur.execute("CREATE TABLE #daily (" + ", ".join(
+            f"[{c}] {t}" for (c, _), t in zip(daily_cols, raw_result_types(cur, daily_sql))) + ")")
+        cur.execute("INSERT INTO #daily EXEC dbo.sp_DailyTransaction @start_date = %s, @end_date = %s", (start, end))
+        tsql_crosscheck(cur, "#daily", daily_cols, daily_doc)
+        cur.execute("DROP TABLE #daily")
+        write_json("sp_DailyTransaction", daily_doc)
         summary["procedures"]["sp_DailyTransaction"] = {"start_date": str(start), "end_date": str(end),
                                                         "row_count": len(daily_rows)}
 
@@ -355,6 +418,13 @@ def replay(oracle, record):
         bal = result_doc("sp_BalancePerCustomer", bal_cols, all_rows,
                          note="union of one call per distinct DimCustomer.CustomerName; rows within a call sorted")
         bal["calls"] = calls
+        bal_sql = f"EXEC dbo.sp_BalancePerCustomer @customer_name = '{names[0]}'"
+        cur.execute("CREATE TABLE #bal (" + ", ".join(
+            f"[{c}] {t}" for (c, _), t in zip(bal_cols, raw_result_types(cur, bal_sql))) + ")")
+        for n in names:
+            cur.execute("INSERT INTO #bal EXEC dbo.sp_BalancePerCustomer @customer_name = %s", (n,))
+        tsql_crosscheck(cur, "#bal", bal_cols, bal)
+        cur.execute("DROP TABLE #bal")
         write_json("sp_BalancePerCustomer", bal)
         summary["procedures"]["sp_BalancePerCustomer"] = {"calls": len(names), "row_count": len(all_rows)}
 

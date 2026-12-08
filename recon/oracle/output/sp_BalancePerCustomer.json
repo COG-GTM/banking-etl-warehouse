@@ -442,5 +442,9 @@
       ],
       "table_checksum": "78fcfecd51abaa1f4548cc946162fdf357d4abd7dd7bc6ec99fd7ade8ddd69da"
     }
-  ]
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+    "matches_python_canonicalizer": true
+  }
 }
