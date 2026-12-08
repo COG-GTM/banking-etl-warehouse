@@ -155,6 +155,15 @@ def restore_step(oracle, record):
         st["rows"] = table_counts(oracle, "sample", SOURCE_TABLES)
 
 
+def extract_text(column, sql_type):
+    """Exact source text per CONTRACT.md: DATE yyyy-MM-dd, DATETIME family yyyy-MM-dd HH:mm:ss.SSS, else CAST."""
+    if sql_type == "DATE":
+        return f"CONVERT(CHAR(10), [{column}], 23)"
+    if sql_type in ("DATETIME", "DATETIME2", "SMALLDATETIME"):
+        return f"CONVERT(CHAR(23), CAST([{column}] AS DATETIME2(3)), 121)"
+    return f"CAST([{column}] AS VARCHAR(MAX))"
+
+
 def extract(oracle, record):
     restore_step(oracle, record)
     EXTRACTED.mkdir(parents=True, exist_ok=True)
@@ -165,7 +174,7 @@ def extract(oracle, record):
             cols = column_types(cur, "sample", table)
             types[table] = cols
             pk = cols[0][0]
-            select = ", ".join(f"CAST([{c}] AS VARCHAR(MAX)) AS [{c}]" for c, _ in cols)
+            select = ", ".join(f"{extract_text(c, t)} AS [{c}]" for c, t in cols)
             cur.execute(f"SELECT {select} FROM dbo.[{table}] AS src ORDER BY src.[{pk}]")
             with record.step(f"extract {table} -> data_sources/extracted/{table}.csv", "extract") as st:
                 rows = cur.fetchall()
@@ -338,6 +347,37 @@ def write_json(name, doc):
     (OUT / f"{name}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+FIXTURE_COLUMNS = [("id", "INT"), ("s", "VARCHAR(50)"), ("d", "DATETIME"), ("m", "MONEY"), ("dt", "DATE")]
+FIXTURE_ROWS = [  # T-SQL literals; covers DATETIME rounding and every string escape case
+    "(1, 'a|b', '2024-01-01 10:00:00.003', 1500000, '2024-01-01')",
+    "(2, 'line1' + CHAR(10) + 'line2', '2024-01-01 10:00:00.007', 0.5, '2024-02-29')",
+    "(3, 'line1\\nline2', '2024-01-01 23:59:59.997', -1.25, NULL)",
+    "(4, 'C:\\path\\N', NULL, 0, '1999-12-31')",
+    "(5, NULL, '2024-01-01 00:00:00.000', NULL, '2024-01-01')",
+    "(6, '\\N', '2024-01-01 10:00:00.002', 100.12345, '2024-01-01')",
+    "(7, 'cr' + CHAR(13) + 'lf' + CHAR(10) + ' trailing  ', '2024-01-01 10:00:00.005', 7, '2024-01-01')",
+    "(8, '', '2024-01-01 10:00:00.999', 12.3456, '2024-01-01')",
+]
+
+
+def canonical_fixtures(cur):
+    """Shared parity fixture: SQL Server-stored values, their canonical row strings and hashes (both engines)."""
+    cur.execute("CREATE TABLE #fx (" + ", ".join(f"[{c}] {t}" for c, t in FIXTURE_COLUMNS) + ")")
+    cur.execute("INSERT INTO #fx VALUES " + ", ".join(FIXTURE_ROWS))
+    cur.execute("SELECT * FROM #fx ORDER BY id")
+    rows = cur.fetchall()
+    types = [t for _, t in FIXTURE_COLUMNS]
+    doc = result_doc("canonical_fixtures", FIXTURE_COLUMNS, rows,
+                     note="T-SQL literals in recon/oracle/oracle.py FIXTURE_ROWS; values below are as stored by SQL Server "
+                          "(DATETIME rounds to .000/.003/.007, MONEY to 4 decimals)",
+                     inserted_literals=FIXTURE_ROWS)
+    doc["canonical_rows"] = [{"id": r[0], "row_string": "|".join(canonical(v, t) for v, t in zip(r, types)),
+                              "row_hash": sha("|".join(canonical(v, t) for v, t in zip(r, types)))} for r in rows]
+    tsql_crosscheck(cur, "#fx", FIXTURE_COLUMNS, doc)
+    cur.execute("DROP TABLE #fx")
+    return doc
+
+
 def replay(oracle, record):
     restore_step(oracle, record)
     with oracle.connect() as conn:
@@ -373,6 +413,11 @@ def replay(oracle, record):
                 cur.execute(body)
                 cur.execute("SELECT OBJECT_ID(%s, 'P')", (f"dbo.{name}",))
                 st["object_id"] = cur.fetchone()[0]
+
+        with record.step("canonical hash fixtures (Python vs HASHBYTES)", "canonical_fixtures") as st:
+            fx = canonical_fixtures(cur)
+            write_json("canonical_fixtures", fx)
+            st["rows"] = fx["row_count"]
 
         for table in DWH_TABLES:
             cols = column_types(cur, "DWH", table)
