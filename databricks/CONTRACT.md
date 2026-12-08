@@ -32,6 +32,6 @@ Gold column types: INT → INT, MONEY → DECIMAL(19,4), DATE → DATE, DATETIME
 - `dashboard/` (repo root) — Kestrel-branded reconciliation dashboard
 
 ## Canonical row hash (both engines must produce identical strings)
-Per column, canonical text: NULL → `\N`; INT → decimal digits; DECIMAL/MONEY → fixed 4 decimals (`1500000.0000`); DATE → `yyyy-MM-dd`; TIMESTAMP/DATETIME → `yyyy-MM-dd HH:mm:ss` (seconds precision); STRING → value as-is (no trim).
+Per column, canonical text: NULL → `\N`; INT → decimal digits; DECIMAL/MONEY → fixed 4 decimals (`1500000.0000`); DATE → `yyyy-MM-dd`; TIMESTAMP/DATETIME → `yyyy-MM-dd HH:mm:ss.SSS` (milliseconds, wall-clock value with no timezone conversion: run Spark with `spark.sql.session.timeZone=UTC`); STRING → value as-is (no trim) with `\` → `\\`, `|` → `\|`, LF → `\n`, CR → `\r` escaped, so a literal `\N` or `|` can't collide with NULL or the delimiter.
 Row string = canonical columns joined with `|` in DDL order. Row hash = lowercase hex SHA-256 of the UTF-8 row string.
 Table checksum = SHA-256 of the row hashes sorted ascending and joined with `\n`. Column hash = same, over the single canonical column.
