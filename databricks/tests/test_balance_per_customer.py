@@ -1,56 +1,66 @@
 """Local tests for the sp_BalancePerCustomer port, checked against SQL Server 2022 oracle output."""
 import json
 import os
-import sys
 import time
 from decimal import Decimal
 
 import pytest
 
+import balance_per_customer_fixture as fx
+from kestrel_etl.procs import balance_per_customer as proc
+from parity.balance_per_customer_sqlserver import checksum
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(os.path.dirname(HERE), "src"), HERE]
-
-import balance_per_customer_fixture as fx  # noqa: E402
-from kestrel_etl.procs import balance_per_customer as proc  # noqa: E402
-
-SCHEMA = "kestrel_test_mba_4030_gold"
+GOLD = "spark_catalog.kestrel_test_mba_4030_gold"
+ORACLE_GOLD = "spark_catalog.kestrel_test_mba_4030_oracle_gold"
 with open(os.path.join(HERE, "parity", "balance_per_customer_expected.json"), encoding="utf-8") as _h:
     EXPECTED = json.load(_h)
+with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "recon", "oracle", "output",
+                       "sp_BalancePerCustomer.json"), encoding="utf-8") as _h:
+    RECON_ORACLE = json.load(_h)
 
 
 @pytest.fixture(scope="module")
-def spark():
-    session = fx.local_spark()
-    fx.write_gold(session, SCHEMA, fx.gold_rows())
-    yield session
-    session.stop()
+def gold(spark):
+    fx.write_gold(spark, GOLD, fx.edge_tables())
+    return GOLD
 
 
-def _run(spark, name):
-    return proc.run(spark, customer_name=name, catalog="spark_catalog", gold_schema=SCHEMA)
+def _run(spark, name, gold_schema=GOLD):
+    return proc.run(spark, customer_name=name, gold_schema=gold_schema, materialise_outputs=False)
 
 
 @pytest.mark.parametrize("case", EXPECTED["params"], ids=lambda c: repr(c["param"])[:40])
-def test_run_matches_sqlserver(spark, case):
+def test_run_matches_sqlserver(spark, gold, case):
     assert fx.canonical_rows(_run(spark, case["param"]).collect()) == sorted(case["rows"])
 
 
 def test_oracle_covers_case_variants_and_partial_matches():
     hits = {c["param"]: len(c["rows"]) for c in EXPECTED["params"]}
-    assert hits["Kestrel Tester"] == hits["kestrel tester"] > 0
+    assert hits["Kestrel Tester"] == hits["kestrel tester"] == hits["Ｋestrel Tester"] > 0
     assert hits["estrel T"] >= hits["Kestrel Tester"] and hits["KESTREL"] > hits["Kestrel Tester"]
     assert hits[None] == 0 and hits["zzz"] == 0
 
 
-def test_report_matches_sqlserver(spark):
-    counts = proc.materialise(spark, catalog="spark_catalog", gold_schema=SCHEMA, create_function=False)
-    report = spark.table(f"{SCHEMA}.{proc.REPORT_TABLE}")
+def test_report_matches_sqlserver(spark, gold):
+    assert proc.run(spark, gold_schema=GOLD, register_function=False).count() == 0  # pipeline call: NULL lookup
+    report = spark.table(f"{GOLD}.{proc.REPORT_TABLE}")
     assert report.columns == ["ParamCustomerName", *proc.OUTPUT_COLUMNS]
-    assert counts[proc.REPORT_TABLE] == len(EXPECTED["report"])
     assert fx.canonical_rows(report.collect()) == sorted(EXPECTED["report"])
 
 
-def test_output_schema(spark):
+def test_report_matches_recon_oracle(spark):
+    fx.write_gold(spark, ORACLE_GOLD, fx.oracle_tables())
+    counts = proc.materialise(spark, gold_schema=ORACLE_GOLD, register_function=False)
+    rows = spark.table(f"{ORACLE_GOLD}.{proc.REPORT_TABLE}").collect()
+    assert counts[proc.REPORT_TABLE] == RECON_ORACLE["row_count"]
+    assert checksum([r[1:] for r in rows]) == RECON_ORACLE["table_checksum"]
+    for call in RECON_ORACLE["calls"]:
+        got = _run(spark, call["parameters"]["customer_name"], ORACLE_GOLD).collect()
+        assert checksum(got) == call["table_checksum"], call["parameters"]
+
+
+def test_output_schema(spark, gold):
     df = _run(spark, "Kestrel")
     assert tuple(df.columns) == proc.OUTPUT_COLUMNS
     types = {f.name: f.dataType.simpleString() for f in df.schema.fields}
@@ -58,14 +68,13 @@ def test_output_schema(spark):
                      "InitialBalance": "decimal(19,4)", "CurrentBalance": "decimal(19,4)"}
 
 
-def test_balance_arithmetic(spark):
-    rows = {(r.AccountType, r.InitialBalance): r.CurrentBalance
-            for r in _run(spark, "Wren Holloway").collect()}
+def test_balance_arithmetic(spark, gold):
+    rows = {(r.AccountType, r.InitialBalance): r.CurrentBalance for r in _run(spark, "Wren Holloway").collect()}
     assert rows[("saving", Decimal("1500000.0000"))] == Decimal("1600000.0000")
     assert rows[("checking", Decimal("2500.1234"))] == Decimal("2600.1232")
 
 
-def test_many_percent_parameter_is_fast(spark):
+def test_many_percent_parameter_is_fast(spark, gold):
     start = time.monotonic()
     assert _run(spark, "%a" * 50).count() == 0
     assert _run(spark, "%" * 100).count() > 0
@@ -80,17 +89,33 @@ def test_collation_equality(spark, left, right, equal):
     assert spark.sql(f"SELECT {proc.equals_ci_sql(left, right)}").first()[0] is equal
 
 
+@pytest.mark.parametrize("text,converted", [("Ｋestrel", "Kestrel"), ("łódź", "lódz"), ("中", "?"),
+                                            ("K😀x", "K??x"), ("Œuvre€", "Œuvre€"), (None, None)])
+def test_varchar_conversion(spark, text, converted):
+    """Values observed from SQL Server 2022: CAST(N'...' AS VARCHAR(20))."""
+    assert spark.sql(f"SELECT {proc.varchar_sql(':t')}", args={"t": text}).first()[0] == converted
+
+
+def test_gold_schema_resolution(monkeypatch):
+    monkeypatch.setenv("KESTREL_CATALOG", "migration_demo")
+    assert proc.gold_schema_name("kestrel_fs_1796750899_") == "migration_demo.kestrel_fs_1796750899_gold"
+    assert proc.gold_schema_name(catalog="other_cat", gold_schema="s1") == "other_cat.s1"
+    for bad in ("a`b", "x.y.z", "cat.sch` WHERE 1=1"):
+        with pytest.raises(ValueError):
+            proc.gold_schema_name(gold_schema=bad)
+
+
 def test_function_ddl_shape():
-    ddl = proc.function_ddl("migration_demo", "kestrel_fs_1796750899_gold")
-    assert ddl.startswith("CREATE OR REPLACE FUNCTION `migration_demo`.`kestrel_fs_1796750899_gold`."
-                          "`sp_balance_per_customer`(customer_name STRING)")
+    ddl = proc.function_ddl("migration_demo.kestrel_fs_1796750899_gold")
+    assert ddl.startswith("CREATE OR REPLACE FUNCTION migration_demo.kestrel_fs_1796750899_gold."
+                          "sp_balance_per_customer(customer_name STRING)")
     assert "RETURNS TABLE (CustomerName STRING, AccountType STRING, InitialBalance DECIMAL(19,4), " \
            "CurrentBalance DECIMAL(19,4))" in ddl
     assert "sp_balance_per_customer.customer_name" in ddl and ":customer_name" not in ddl
 
 
-def test_function_body_runs_as_plain_sql(spark):
-    body = proc.function_ddl("spark_catalog", SCHEMA).split("\nRETURN ", 1)[1]
+def test_function_body_runs_as_plain_sql(spark, gold):
+    body = proc.function_ddl(GOLD).split("\nRETURN ", 1)[1]
     query = body.replace("sp_balance_per_customer.customer_name", "'kestrel tester'")
     expected = next(c["rows"] for c in EXPECTED["params"] if c["param"] == "kestrel tester")
     assert fx.canonical_rows(spark.sql(query).collect()) == sorted(expected)

@@ -8,19 +8,21 @@ SQL_Latin1_General_CP1_CI_AS) and proves the Databricks port returns identical r
 2. fuzz: ``name LIKE '%' + p + '%'``, bare ``name LIKE p`` and ``name = p`` on random
    Windows-1252 strings (wildcards, brackets, ranges, accents, case, trailing spaces);
 3. procedure parity on two datasets loaded identically into SQL Server and local Spark:
-   ``edge`` (tests/balance_per_customer_fixture.py) and ``sample`` (data_sources/sample.bak +
-   transaction_csv.csv + transaction_excel.xlsx), comparing ``EXEC sp_BalancePerCustomer`` with
-   ``run()`` per parameter and a cursor over every distinct CustomerName with
-   ``rpt_balance_per_customer``, using the CONTRACT.md canonical row hash.
+   ``edge`` (tests/balance_per_customer_fixture.py) and ``oracle`` (the Talend-replayed gold in
+   recon/oracle/output), comparing ``EXEC sp_BalancePerCustomer`` with ``run()`` per parameter
+   (including NVARCHAR parameters that SQL Server best-fits to VARCHAR(100)) and a cursor over
+   every ``SELECT DISTINCT CustomerName`` value with ``rpt_balance_per_customer``, using the
+   CONTRACT.md canonical row hash; the ``oracle`` report must also equal the foundation's
+   recon/oracle/output/sp_BalancePerCustomer.json table checksum;
+4. the committed NVARCHAR -> VARCHAR best-fit table equals SQL Server's ``CAST(NCHAR(n) AS VARCHAR(1))``.
 
 Writes tests/parity/balance_per_customer_expected.json (edge dataset oracle output used by the
 local pytest suite) and tests/parity/balance_per_customer_report.{json,md}.
 
-Usage (container named mssql2022, SA password in $MSSQL_SA_PASSWORD):
-  python databricks/tests/parity/balance_per_customer_sqlserver.py --container mssql2022
+Usage (SQL Server on localhost:1433, SA password in $MSSQL_SA_PASSWORD):
+  python databricks/tests/parity/balance_per_customer_sqlserver.py
 """
 import argparse
-import csv
 import datetime as dt
 import hashlib
 import json
@@ -28,6 +30,7 @@ import os
 import random
 import re
 import subprocess
+import tempfile
 import sys
 from decimal import Decimal
 
@@ -37,15 +40,18 @@ REPO = os.path.dirname(os.path.dirname(TESTS))
 sys.path[:0] = [os.path.join(os.path.dirname(TESTS), "src"), TESTS]
 
 import balance_per_customer_fixture as fx  # noqa: E402
+from kestrel_etl import utils  # noqa: E402
 from kestrel_etl.procs import balance_per_customer as proc  # noqa: E402
+from kestrel_etl.procs.balance_per_customer_cp1252 import BEST_FIT_FROM, BEST_FIT_TO  # noqa: E402
 
 COLLATION = "SQL_Latin1_General_CP1_CI_AS"
-SAMPLE_PARAMS = [
+ORACLE_PARAMS = [
     "Shelly", "shelly", "SHELLY JUWITA", "juwita", "Malik", "MALIKA", "malika c", "a", "A", "rio ",
     "Rio W", "wijaya ", "an", "[A-C]%", "_i_", "[^a-z]", "Ratna Sariasih", "ratna  sariasih", "", None,
-    "nobody",
+    "nobody", "ＳＨＥＬＬＹ", "Ŝhelly", "Bōbi",
 ]
 FUZZ_ALPHABET = list("aAáÁbBcCeEéÉzZ-^[]%_ '\\ßÿŸæÆ!,0")
+FUZZ_PATTERN_EXTRA = list("ＡａĀāŁłŒ‘’Ⓐ中😀")  # pattern-only: SQL Server converts them to VARCHAR
 
 
 # ---------------------------------------------------------------- canonical hash (CONTRACT.md)
@@ -58,7 +64,7 @@ def canonical(value):
     if isinstance(value, Decimal):
         return f"{value.quantize(Decimal('0.0001')):f}"
     if isinstance(value, dt.datetime):
-        return value.strftime("%Y-%m-%d %H:%M:%S.") + f"{value.microsecond // 1000:03d}"
+        return value.strftime("%Y-%m-%d %H:%M:%S.") + f"{round(value.microsecond / 1000):03d}"
     if isinstance(value, dt.date):
         return value.strftime("%Y-%m-%d")
     if isinstance(value, str):
@@ -78,7 +84,8 @@ def checksum(rows):
 def connect(args, database="master"):
     import pymssql
 
-    return pymssql.connect(args.host, args.user, args.password, database, port=args.port, autocommit=True)
+    return pymssql.connect(args.host, args.user, os.environ["MSSQL_SA_PASSWORD"], database, port=args.port,
+                           autocommit=True)
 
 
 def script_batches(path):
@@ -114,10 +121,9 @@ def build_dwh(args, database, tables):
             marks = ", ".join(["%s"] * len(rows[0]))
             cur.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
     read_back = {}
-    for table, key in (("DimCustomer", "dim_customer"), ("DimAccount", "dim_account"),
-                       ("FactTransaction", "fact_transaction")):
+    for table in fx.GOLD_TABLES:
         cur.execute(f"SELECT * FROM {table}")
-        read_back[key] = [tuple(r) for r in cur.fetchall()]
+        read_back[table] = [tuple(r) for r in cur.fetchall()]
     return conn, read_back
 
 
@@ -134,22 +140,26 @@ SET NOCOUNT ON;
 CREATE TABLE #rpt (Seq INT IDENTITY, ParamCustomerName VARCHAR(100), CustomerName VARCHAR(100),
                    AccountType VARCHAR(50), InitialBalance MONEY, CurrentBalance MONEY);
 DECLARE @n VARCHAR(100);
--- binary-distinct names: BIN2 still pads trailing spaces, so DATALENGTH keeps 'x' and 'x ' apart
+-- one value per SELECT DISTINCT CustomerName group (collation-equal), shortest then binary-smallest spelling
 DECLARE names CURSOR LOCAL FAST_FORWARD FOR
-    SELECT DISTINCT CustomerName COLLATE Latin1_General_BIN2, DATALENGTH(CustomerName)
-    FROM DimCustomer WHERE CustomerName IS NOT NULL;
-DECLARE @len INT;
-OPEN names; FETCH NEXT FROM names INTO @n, @len;
+    SELECT CustomerName FROM (
+        SELECT CustomerName, ROW_NUMBER() OVER (PARTITION BY CustomerName ORDER BY DATALENGTH(CustomerName),
+               CAST(CustomerName AS NVARCHAR(100)) COLLATE Latin1_General_BIN2) AS rn
+        FROM DimCustomer WHERE CustomerName IS NOT NULL) g
+    WHERE rn = 1;
+OPEN names; FETCH NEXT FROM names INTO @n;
 WHILE @@FETCH_STATUS = 0
 BEGIN
     INSERT INTO #rpt (CustomerName, AccountType, InitialBalance, CurrentBalance) EXEC sp_BalancePerCustomer @n;
     UPDATE #rpt SET ParamCustomerName = @n WHERE ParamCustomerName IS NULL;
-    FETCH NEXT FROM names INTO @n, @len;
+    FETCH NEXT FROM names INTO @n;
 END;
 CLOSE names; DEALLOCATE names;
 SELECT ParamCustomerName, CustomerName, AccountType, InitialBalance, CurrentBalance FROM #rpt;
 DROP TABLE #rpt;""")
-    return [tuple(r) for r in cur.fetchall()]
+    rows = [tuple(r) for r in cur.fetchall()]
+    cur.execute("SELECT COUNT(*) FROM (SELECT DISTINCT CustomerName FROM DimCustomer WHERE CustomerName IS NOT NULL) d")
+    return rows, cur.fetchone()[0]
 
 
 def sqlserver_ranks(args):
@@ -161,77 +171,32 @@ SELECT n, DENSE_RANK() OVER (ORDER BY CAST(CHAR(n) AS VARCHAR(1)) COLLATE {COLLA
 
 
 # ---------------------------------------------------------------- datasets
-def edge_tables():
-    rows = fx.gold_rows()
-    return {"DimBranch": [(1, "Kestrel Central", "Kestrel City")], "DimCustomer": rows["dim_customer"],
-            "DimAccount": rows["dim_account"], "FactTransaction": rows["fact_transaction"]}
-
-
-def ensure_sample_db(args):
+def sqlserver_best_fit(args):
+    """{code point: VARCHAR char} for every BMP code point outside Windows-1252 that does not become '?'."""
     with connect(args) as conn:
         cur = conn.cursor()
-        cur.execute("SELECT DB_ID('sample')")
-        if cur.fetchone()[0] is not None:
-            return
-        if not args.container:
-            raise SystemExit("database 'sample' missing: pass --container to restore data_sources/sample.bak")
-        subprocess.run(["docker", "cp", os.path.join(REPO, "data_sources", "sample.bak"),
-                        f"{args.container}:/tmp/sample.bak"], check=True)
-        cur.execute("RESTORE DATABASE sample FROM DISK='/tmp/sample.bak' WITH "
-                    "MOVE 'sample' TO '/var/opt/mssql/data/sample.mdf', "
-                    "MOVE 'sample_log' TO '/var/opt/mssql/data/sample_log.ldf'")
-        while cur.nextset():
-            pass
-
-
-def sample_tables(args):
-    """Straight load of the raw sources into the DWH star schema (same rows reach both engines)."""
-    import openpyxl
-
-    ensure_sample_db(args)
-    with connect(args, "sample") as conn:
-        cur = conn.cursor()
-        cur.execute("SELECT branch_id, branch_name, branch_location FROM branch")
-        branches = [tuple(r) for r in cur.fetchall()]
-        cur.execute("""SELECT c.customer_id, c.customer_name, c.address, ci.city_name, s.state_name,
-                              TRY_CAST(c.age AS INT), c.gender, c.email
-                       FROM customer c LEFT JOIN city ci ON ci.city_id = c.city_id
-                       LEFT JOIN state s ON s.state_id = ci.state_id""")
-        customers = [tuple(r) for r in cur.fetchall()]
-        cur.execute("SELECT account_id, customer_id, account_type, CAST(balance AS MONEY), "
-                    "CAST(date_opened AS DATE), status FROM account")
-        accounts = [tuple(r) for r in cur.fetchall()]
-        cur.execute("SELECT transaction_id, account_id, CAST(transaction_date AS DATETIME), "
-                    "CAST(amount AS MONEY), transaction_type, branch_id FROM transaction_db")
-        facts = {r[0]: tuple(r) for r in cur.fetchall()}
-    with open(os.path.join(REPO, "data_sources", "transaction_csv.csv"), newline="") as handle:
-        for r in csv.DictReader(handle):
-            facts.setdefault(int(r["transaction_id"]), (
-                int(r["transaction_id"]), int(r["account_id"]),
-                dt.datetime.strptime(r["transaction_date"], "%d-%m-%Y %H:%M:%S"), Decimal(r["amount"]),
-                r["transaction_type"], int(r["branch_id"])))
-    sheet = openpyxl.load_workbook(os.path.join(REPO, "data_sources", "transaction_excel.xlsx")).active
-    for r in list(sheet.iter_rows(values_only=True))[1:]:
-        facts.setdefault(int(r[0]), (int(r[0]), int(r[1]), r[2], Decimal(r[3]), r[4], int(r[5])))
-    return {"DimBranch": branches, "DimCustomer": customers, "DimAccount": accounts,
-            "FactTransaction": [facts[k] for k in sorted(facts)]}
+        cur.execute("""WITH n AS (SELECT TOP 65535 ROW_NUMBER() OVER (ORDER BY (SELECT 1)) n
+                                  FROM sys.all_objects a CROSS JOIN sys.all_objects b)
+                       SELECT n, ASCII(CAST(NCHAR(n) AS VARCHAR(1))) FROM n WHERE n < 55296 OR n > 57343""")
+        rows = cur.fetchall()
+    cp1252 = {proc.cp1252_char(b) for b in range(256)}
+    return {n: proc.cp1252_char(b) for n, b in rows if chr(n) not in cp1252 and b != ord("?")}
 
 
 # ---------------------------------------------------------------- Spark side
-def spark_dataset(spark, schema, read_back):
-    fx.write_gold(spark, schema, read_back)
+def spark_dataset(spark, gold, read_back):
+    fx.write_gold(spark, gold, read_back)
     return {
-        "proc": lambda p: [tuple(r) for r in proc.run(spark, customer_name=p, catalog="spark_catalog",
-                                                      gold_schema=schema).collect()],
-        "report": lambda: (proc.materialise(spark, catalog="spark_catalog", gold_schema=schema,
-                                            create_function=False),
-                           [tuple(r) for r in spark.table(f"{schema}.{proc.REPORT_TABLE}").collect()])[1],
+        "proc": lambda p: [tuple(r) for r in proc.run(spark, customer_name=p, gold_schema=gold,
+                                                      materialise_outputs=False).collect()],
+        "report": lambda: (proc.materialise(spark, gold_schema=gold, register_function=False),
+                           [tuple(r) for r in spark.table(f"{gold}.{proc.REPORT_TABLE}").collect()])[1],
     }
 
 
 def compare_dataset(name, args, spark, tables, params):
     conn, read_back = build_dwh(args, f"KestrelDWH_MBA4030_{name}", tables)
-    dbx = spark_dataset(spark, f"kestrel_parity_mba_4030_{name}", read_back)
+    dbx = spark_dataset(spark, f"spark_catalog.kestrel_parity_mba_4030_{name}", read_back)
     results = []
     for p in params:
         sql_rows, dbx_rows = exec_proc(conn, p), dbx["proc"](p)
@@ -239,11 +204,17 @@ def compare_dataset(name, args, spark, tables, params):
                         "sqlserver_checksum": checksum(sql_rows), "databricks_checksum": checksum(dbx_rows),
                         "match": checksum(sql_rows) == checksum(dbx_rows),
                         "_sql_rows": sql_rows})
-    sql_rpt, dbx_rpt = exec_report(conn), dbx["report"]()
+    (sql_rpt, distinct_names), dbx_rpt = exec_report(conn), dbx["report"]()
     report = {"sqlserver_rows": len(sql_rpt), "databricks_rows": len(dbx_rpt),
+              "distinct_customer_names": distinct_names,
               "distinct_params": len({r[0] for r in sql_rpt}),
               "sqlserver_checksum": checksum(sql_rpt), "databricks_checksum": checksum(dbx_rpt),
               "match": checksum(sql_rpt) == checksum(dbx_rpt), "_sql_rows": sql_rpt}
+    if name == "oracle":
+        with open(os.path.join(REPO, "recon", "oracle", "output", "sp_BalancePerCustomer.json"), encoding="utf-8") as h:
+            report["recon_oracle_checksum"] = json.load(h)["table_checksum"]
+        report["databricks_proc_columns_checksum"] = checksum([r[1:] for r in dbx_rpt])
+        report["match"] = report["match"] and report["recon_oracle_checksum"] == report["databricks_proc_columns_checksum"]
     conn.close()
     return {"dataset": name, "row_counts": {k: len(v) for k, v in read_back.items()},
             "params": results, "report": report}
@@ -256,10 +227,13 @@ def fuzz(args, spark, n, seed):
     for i in range(n):
         s = word(8) + " " * rng.choice([0, 0, 0, 1, 2])
         p = word(6)
+        if rng.random() < 0.2:
+            p += rng.choice(FUZZ_PATTERN_EXTRA)
         if rng.random() < 0.5 and s:  # bias towards patterns that can match
             a = rng.randint(0, len(s))
             p = s[a:a + rng.randint(0, 4)]
-            p = "".join(rng.choice(["_", "[" + c + "]", "[^" + c + "]", c.swapcase(), c, "%", c + "-z]["])
+            p = "".join(rng.choice(["_", "[" + c + "]", "[^" + c + "]", c.swapcase(), c, "%", c + "-z][",
+                                    chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c])
                         if rng.random() < 0.3 else c for c in p)
         cases.append((i, s, p))
     with connect(args) as conn:
@@ -275,7 +249,7 @@ def fuzz(args, spark, n, seed):
         "i",
         f"coalesce({proc.like_sql('s', 'p')}, false)",
         f"coalesce({proc.fold_sql('s')} RLIKE {proc.like_regex_sql('p', wrap_percent=False)}, false)",
-        f"coalesce({proc.equals_ci_sql('s', 'p')}, false)").collect()}
+        f"coalesce({proc.equals_ci_sql('s', proc.varchar_sql('p'))}, false)").collect()}
     mismatches = [{"name": s, "pattern": p, "sqlserver": oracle[i], "databricks": got[i]}
                   for i, s, p in cases if oracle[i] != got[i]]
     matched = [sum(oracle[i][k] for i in oracle) for k in range(3)]
@@ -306,6 +280,7 @@ def write_outputs(summary, edge):
         f"- SQL Server: `{summary['sqlserver_version']}`, collation `{COLLATION}`",
         f"- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `{summary['git_sha']}`",
         f"- Collation rank table matches SQL Server: **{summary['ranks_match']}**",
+        f"- NVARCHAR -> VARCHAR best-fit table matches SQL Server: **{summary['best_fit_match']}**",
         f"- LIKE / `=` fuzz: **{summary['fuzz']['cases']} cases, {summary['fuzz']['mismatch_count']} mismatches** "
         f"(seed {summary['fuzz']['seed']}; SQL Server true counts {summary['fuzz']['sqlserver_true_counts']})", "",
     ]
@@ -321,9 +296,13 @@ def write_outputs(summary, edge):
             lines.append(f"| {shown} | {r['sqlserver_rows']} | {r['databricks_rows']} | "
                          f"{'yes' if r['match'] else '**NO**'} |")
         rp = ds["report"]
-        lines += ["", f"`rpt_balance_per_customer`: {rp['distinct_params']} distinct names, SQL Server "
+        lines += ["", f"`rpt_balance_per_customer`: {rp['distinct_customer_names']} `SELECT DISTINCT CustomerName` values "
+                  f"({rp['distinct_params']} with rows), SQL Server "
                   f"{rp['sqlserver_rows']} rows / Databricks {rp['databricks_rows']} rows, checksum "
                   f"`{rp['sqlserver_checksum'][:16]}…` vs `{rp['databricks_checksum'][:16]}…`", ""]
+        if "recon_oracle_checksum" in rp:
+            lines += [f"Proc columns vs recon/oracle/output/sp_BalancePerCustomer.json: `{rp['recon_oracle_checksum'][:16]}…` "
+                      f"vs `{rp['databricks_proc_columns_checksum'][:16]}…`", ""]
     with open(os.path.join(HERE, "balance_per_customer_report.md"), "w", encoding="utf-8") as h:
         h.write("\n".join(lines))
 
@@ -333,8 +312,6 @@ def main():
     parser.add_argument("--host", default=os.environ.get("MSSQL_HOST", "localhost"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("MSSQL_PORT", "1433")))
     parser.add_argument("--user", default=os.environ.get("MSSQL_USER", "sa"))
-    parser.add_argument("--password", default=os.environ.get("MSSQL_SA_PASSWORD"))
-    parser.add_argument("--container", default=None, help="docker container name, to restore sample.bak")
     parser.add_argument("--fuzz-cases", type=int, default=5000)
     parser.add_argument("--seed", type=int, default=4030)
     args = parser.parse_args()
@@ -346,25 +323,27 @@ def main():
         version, server_collation = cur.fetchone()
     assert server_collation == COLLATION, server_collation
     ranks = sqlserver_ranks(args)
-    spark = fx.local_spark("kestrel-mba-4030-parity")
+    best_fit = sqlserver_best_fit(args)
+    spark = utils.get_spark("local", warehouse_dir=tempfile.mkdtemp(prefix="kestrel_mba_4030_"))
     summary = {
         "sqlserver_version": f"SQL Server 2022 {version}",
         "git_sha": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
                                   text=True).stdout.strip(),
         "ranks_match": ranks == proc._RANKS,
+        "best_fit_match": best_fit == dict(zip(map(ord, BEST_FIT_FROM), BEST_FIT_TO)),
         "fuzz": fuzz(args, spark, args.fuzz_cases, args.seed),
-        "datasets": [compare_dataset("edge", args, spark, edge_tables(), fx.PARAMS),
-                     compare_dataset("sample", args, spark, sample_tables(args), SAMPLE_PARAMS)],
+        "datasets": [compare_dataset("edge", args, spark, fx.edge_tables(), fx.PARAMS),
+                     compare_dataset("oracle", args, spark, fx.oracle_tables(), ORACLE_PARAMS)],
     }
     edge = json.loads(json.dumps(summary["datasets"][0], default=str))
     edge["params"] = [dict(r, _sql_rows=o["_sql_rows"]) for r, o in zip(edge["params"], summary["datasets"][0]["params"])]
     edge["report"]["_sql_rows"] = summary["datasets"][0]["report"]["_sql_rows"]
     write_outputs(summary, edge)
     spark.stop()
-    ok = (summary["ranks_match"] and summary["fuzz"]["mismatch_count"] == 0
+    ok = (summary["ranks_match"] and summary["best_fit_match"] and summary["fuzz"]["mismatch_count"] == 0
           and all(r["match"] for ds in summary["datasets"] for r in ds["params"])
           and all(ds["report"]["match"] for ds in summary["datasets"]))
-    print(json.dumps({"ok": ok, "ranks_match": summary["ranks_match"],
+    print(json.dumps({"ok": ok, "ranks_match": summary["ranks_match"], "best_fit_match": summary["best_fit_match"],
                       "fuzz_mismatches": summary["fuzz"]["mismatch_count"],
                       "fuzz_examples": summary["fuzz"]["mismatches"][:10],
                       "datasets": [{"dataset": ds["dataset"],

@@ -13,15 +13,22 @@ to reproduce that collation:
   ``[]`` matches nothing, ``[^]`` matches any character, an unclosed ``[`` never matches), all
   other characters literal (T-SQL has no default escape character); trailing spaces of the
   matched name are ignored, trailing spaces of the parameter are significant;
-* ``@customer_name`` is truncated to 100 characters like a ``VARCHAR(100)`` parameter and a NULL
+* ``@customer_name`` is converted like a ``VARCHAR(100)`` parameter: Windows best-fit mapping of
+  non-1252 characters (``Ｋ`` -> ``K``, unmappable -> ``?``), truncation to 100 characters; a NULL
   parameter returns no rows;
-* ``Status = 'active'`` and ``TransactionType = 'Deposit'`` ignore case and trailing spaces only.
+* ``Status = 'active'`` and ``TransactionType = 'Deposit'`` ignore case and trailing spaces only;
+* ``rpt_balance_per_customer`` calls the procedure once per ``SELECT DISTINCT CustomerName`` value, i.e.
+  per collation-equal group (case and trailing spaces ignored, like recon/oracle); the group's
+  ``ParamCustomerName`` is its shortest, then binary-smallest, spelling.
 
 The same SQL text backs ``run`` (DataFrame), ``rpt_balance_per_customer`` and the Unity Catalog
 SQL table function ``sp_balance_per_customer``.
 """
 
-from kestrel_etl.config import CATALOG, resolve_prefix
+import re
+
+from kestrel_etl import config
+from kestrel_etl.procs.balance_per_customer_cp1252 import BEST_FIT_FROM, BEST_FIT_TO
 
 OUTPUT_COLUMNS = ("CustomerName", "AccountType", "InitialBalance", "CurrentBalance")
 REPORT_TABLE = "rpt_balance_per_customer"
@@ -65,6 +72,18 @@ _FOLD_TO = _sql_unicode_literal("".join(chr(_PUA_BASE + r) for r in _RANKS))
 _FOLDED_SPACE = _sql_unicode_literal(chr(_PUA_BASE + _RANKS[ord(" ") - 1]))
 
 
+_IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
+_CP1252_CLASS = "[^\\x{0}-\\x{7f}\\x{a0}-\\x{ff}" + "".join(
+    f"\\x{{{ord(cp1252_char(b)):x}}}" for b in range(0x80, 0xA0)) + "]"
+
+
+def varchar_sql(expr):
+    """``CAST(expr AS VARCHAR)`` from NVARCHAR on SQL Server 2022 (code page 1252, Windows best fit)."""
+    best_fit = f"translate({expr}, {_sql_unicode_literal(BEST_FIT_FROM)}, {_sql_unicode_literal(BEST_FIT_TO)})"
+    supplementary = f"regexp_replace({best_fit}, {_sql_unicode_literal('[\\x{10000}-\\x{10FFFF}]')}, '??')"
+    return f"regexp_replace({supplementary}, {_sql_unicode_literal(_CP1252_CLASS)}, '?')"
+
+
 def fold_sql(expr):
     return f"translate({expr}, {_FOLD_FROM}, {_FOLD_TO})"
 
@@ -77,7 +96,8 @@ def equals_ci_sql(left_expr, right_expr):
 def like_regex_sql(param_expr, wrap_percent=True):
     """Regex (over folded text) equivalent to ``LIKE '%' + CAST(param AS VARCHAR(100)) + '%'``
     (or to a bare ``LIKE param`` when ``wrap_percent`` is False)."""
-    pattern = f"concat('%', substr({param_expr}, 1, {PARAM_MAX_LENGTH}), '%')" if wrap_percent else param_expr
+    param = f"substr({varchar_sql(param_expr)}, 1, {PARAM_MAX_LENGTH})"
+    pattern = f"concat('%', {param}, '%')" if wrap_percent else param
     tokens = f"regexp_extract_all({pattern}, '(?s)\\\\[[^\\\\]]*\\\\]|\\\\[.*|.', 0)"
     set_body = "substr(tok, 2, length(tok) - 2)"
     negated = f"startswith({set_body}, '^')"
@@ -118,18 +138,24 @@ def like_sql(name_expr, param_expr):
     return f"({fold_sql(name_expr)} RLIKE {like_regex_sql(param_expr)})"
 
 
-def _gold(catalog, gold_schema, name):
-    return f"`{catalog}`.`{gold_schema}`.`{name}`"
+def gold_schema_name(prefix=None, gold_schema=None, catalog=None):
+    """``<catalog>.<prefix>gold`` (or ``[catalog.]gold_schema`` for scratch runs), validated for unquoted SQL."""
+    parts = gold_schema.split(".") if gold_schema else [f"{config.resolve_prefix(prefix)}gold"]
+    if len(parts) == 1:
+        parts.insert(0, config.resolve_catalog(catalog))
+    if len(parts) != 2 or not all(_IDENTIFIER.fullmatch(part) for part in parts):
+        raise ValueError(f"invalid gold schema {'.'.join(parts)!r}: use [catalog.]schema with letters, digits, _")
+    return ".".join(parts)
 
 
-def _balances_sql(catalog, gold_schema):
+def _balances_sql(gold):
     is_deposit = equals_ci_sql("TransactionType", "'Deposit'")
     is_active = equals_ci_sql("a.Status", "'active'")
     signed_amount = f"CASE WHEN {is_deposit} THEN Amount ELSE -Amount END"
     return f"""
     WITH TransactionSummary AS (
         SELECT AccountID, SUM({signed_amount}) AS TotalTransactionAmount
-        FROM {_gold(catalog, gold_schema, 'fact_transaction')}
+        FROM {gold}.fact_transaction
         GROUP BY AccountID
     ),
     ActiveBalances AS (
@@ -138,17 +164,17 @@ def _balances_sql(catalog, gold_schema):
             a.AccountType,
             CAST(a.Balance AS DECIMAL(19,4)) AS InitialBalance,
             CAST(a.Balance + coalesce(ts.TotalTransactionAmount, 0) AS DECIMAL(19,4)) AS CurrentBalance
-        FROM {_gold(catalog, gold_schema, 'dim_customer')} c
-        JOIN {_gold(catalog, gold_schema, 'dim_account')} a ON c.CustomerID = a.CustomerID
+        FROM {gold}.dim_customer c
+        JOIN {gold}.dim_account a ON c.CustomerID = a.CustomerID
         LEFT JOIN TransactionSummary ts ON a.AccountID = ts.AccountID
         WHERE {is_active}
     )"""
 
 
-def proc_sql(catalog, gold_schema, param_expr):
+def proc_sql(gold, param_expr):
     """SELECT returning the procedure result set for one ``param_expr`` (SQL expression)."""
     return (
-        _balances_sql(catalog, gold_schema)
+        _balances_sql(gold)
         + f"""
     SELECT CustomerName, AccountType, InitialBalance, CurrentBalance
     FROM ActiveBalances
@@ -156,16 +182,17 @@ def proc_sql(catalog, gold_schema, param_expr):
     )
 
 
-def report_sql(catalog, gold_schema):
-    """Union of the procedure output for every distinct (binary) DimCustomer.CustomerName."""
+def report_sql(gold):
+    """Union of the procedure output for every ``SELECT DISTINCT CustomerName`` (collation-equal) value."""
     return (
-        _balances_sql(catalog, gold_schema)
+        _balances_sql(gold)
         + f""",
     Params AS (
         SELECT ParamCustomerName, {like_regex_sql('ParamCustomerName')} AS NamePattern
-        FROM (SELECT DISTINCT CustomerName AS ParamCustomerName
-              FROM {_gold(catalog, gold_schema, 'dim_customer')}
-              WHERE CustomerName IS NOT NULL)
+        FROM (SELECT min_by(CustomerName, struct(length(CustomerName), CustomerName)) AS ParamCustomerName
+              FROM {gold}.dim_customer
+              WHERE CustomerName IS NOT NULL
+              GROUP BY {fold_sql('rtrim(CustomerName)')})
     )
     SELECT p.ParamCustomerName, b.CustomerName, b.AccountType, b.InitialBalance, b.CurrentBalance
     FROM Params p
@@ -173,33 +200,32 @@ def report_sql(catalog, gold_schema):
     )
 
 
-def function_ddl(catalog, gold_schema):
-    return f"""CREATE OR REPLACE FUNCTION {_gold(catalog, gold_schema, FUNCTION_NAME)}(customer_name STRING)
+def function_ddl(gold):
+    return f"""CREATE OR REPLACE FUNCTION {gold}.{FUNCTION_NAME}(customer_name STRING)
 RETURNS TABLE (CustomerName STRING, AccountType STRING, InitialBalance DECIMAL(19,4), CurrentBalance DECIMAL(19,4))
 COMMENT 'Kestrel Bank port of sp_BalancePerCustomer (SQL_Latin1_General_CP1_CI_AS LIKE semantics)'
-RETURN {proc_sql(catalog, gold_schema, f'{FUNCTION_NAME}.customer_name')}"""
+RETURN {proc_sql(gold, f'{FUNCTION_NAME}.customer_name')}"""
 
 
-def _gold_schema(prefix, gold_schema):
-    return gold_schema or f"{resolve_prefix(prefix)}gold"
+def run(spark, prefix=None, customer_name=None, gold_schema=None, catalog=None, materialise_outputs=True,
+        register_function=True):
+    """Result set of ``EXEC sp_BalancePerCustomer @customer_name`` (None behaves like NULL: no rows).
+
+    Like the other proc ports it first materialises ``rpt_balance_per_customer`` and (re)creates the UC
+    table function (``materialise``); pass ``materialise_outputs=False`` for a lookup only.
+    """
+    gold = gold_schema_name(prefix, gold_schema, catalog)
+    if materialise_outputs:
+        materialise(spark, gold_schema=gold, register_function=register_function)
+    return spark.sql(proc_sql(gold, "CAST(:customer_name AS STRING)"), args={"customer_name": customer_name})
 
 
-def run(spark, prefix=None, customer_name=None, *, catalog=CATALOG, gold_schema=None):
-    """Result set of ``EXEC sp_BalancePerCustomer @customer_name`` (None behaves like NULL: no rows)."""
-    query = proc_sql(catalog, _gold_schema(prefix, gold_schema), "CAST(:customer_name AS STRING)")
-    return spark.sql(query, args={"customer_name": customer_name})
-
-
-def materialise(spark, prefix=None, *, catalog=CATALOG, gold_schema=None, create_function=True):
-    """Write ``<prefix>gold.rpt_balance_per_customer`` and (on Unity Catalog) the table function."""
-    schema = _gold_schema(prefix, gold_schema)
-    report = spark.sql(report_sql(catalog, schema))
-    report.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(
-        _gold(catalog, schema, REPORT_TABLE)
-    )
-    if create_function:
-        spark.sql(function_ddl(catalog, schema))
-    return {
-        REPORT_TABLE: spark.table(_gold(catalog, schema, REPORT_TABLE)).count(),
-        "function": _gold(catalog, schema, FUNCTION_NAME) if create_function else None,
-    }
+def materialise(spark, prefix=None, gold_schema=None, catalog=None, register_function=True):
+    """Write ``<gold>.rpt_balance_per_customer`` and (Unity Catalog only) the table function."""
+    gold = gold_schema_name(prefix, gold_schema, catalog)
+    spark.sql(report_sql(gold)).write.format("delta").mode("overwrite").option(
+        "overwriteSchema", "true").saveAsTable(f"{gold}.{REPORT_TABLE}")
+    if register_function:
+        spark.sql(function_ddl(gold))
+    return {REPORT_TABLE: spark.table(f"{gold}.{REPORT_TABLE}").count(),
+            "function": f"{gold}.{FUNCTION_NAME}" if register_function else None}

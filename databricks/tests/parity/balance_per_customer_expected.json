@@ -1338,6 +1338,166 @@
      "23.0000"
     ]
    ]
+  },
+  {
+   "param": "Ｋestrel Tester",
+   "rows": [
+    [
+     "Kestrel Tester",
+     "saving",
+     "1000.0000",
+     "1125.0000"
+    ],
+    [
+     "Kestrel Tester",
+     "checking",
+     "50.0000",
+     "30.0000"
+    ],
+    [
+     "KESTREL TESTER",
+     "saving",
+     "200.0000",
+     "200.0000"
+    ],
+    [
+     "Kestrel Tester",
+     "checking",
+     "15.5000",
+     "15.5000"
+    ],
+    [
+     "Kestrel Tester ",
+     "saving",
+     "17.0000",
+     "17.0000"
+    ]
+   ]
+  },
+  {
+   "param": "Kestrel😀",
+   "rows": []
+  },
+  {
+   "param": "Ŀestrel",
+   "rows": []
+  },
+  {
+   "param": "Ⓚestrel",
+   "rows": []
+  },
+  {
+   "param": "[Ｋ]estrel",
+   "rows": [
+    [
+     "Kestrel Tester",
+     "saving",
+     "1000.0000",
+     "1125.0000"
+    ],
+    [
+     "Kestrel Tester",
+     "checking",
+     "50.0000",
+     "30.0000"
+    ],
+    [
+     "KESTREL TESTER",
+     "saving",
+     "200.0000",
+     "200.0000"
+    ],
+    [
+     "Kestrel%Tester",
+     "saving",
+     "600.0000",
+     "599.7500"
+    ],
+    [
+     "Kestrel[1]Tester",
+     "saving",
+     null,
+     null
+    ],
+    [
+     "Æsir Kestrel",
+     "saving",
+     "900.0000",
+     "900.0000"
+    ],
+    [
+     " Kestrel Lead",
+     "saving",
+     "10.0000",
+     "10.0000"
+    ],
+    [
+     "Kestrel\\\\Ops",
+     "saving",
+     "11.0000",
+     "11.0000"
+    ],
+    [
+     "O'Kestrel",
+     "checking",
+     "13.0000",
+     "13.0000"
+    ],
+    [
+     "Kestrel Tester",
+     "checking",
+     "15.5000",
+     "15.5000"
+    ],
+    [
+     "Kestrel-Ops",
+     null,
+     "16.0000",
+     "16.0000"
+    ],
+    [
+     "Kestrel Tester ",
+     "saving",
+     "17.0000",
+     "17.0000"
+    ],
+    [
+     "Ÿves Kestrel",
+     "saving",
+     "18.0000",
+     "18.0000"
+    ],
+    [
+     "ÿves kestrel",
+     "saving",
+     "19.0000",
+     "19.0000"
+    ],
+    [
+     "Kestrel^Ops",
+     "saving",
+     "20.0000",
+     "20.0000"
+    ],
+    [
+     "Kestrel_Tester",
+     "checking",
+     "21.0000",
+     "0.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
+    ]
+   ]
   }
  ],
  "report": [
@@ -1349,39 +1509,18 @@
    "10.0000"
   ],
   [
-   "KESTREL TESTER",
-   "Kestrel Tester",
+   "Ÿves Kestrel",
+   "Ÿves Kestrel",
    "saving",
-   "1000.0000",
-   "1125.0000"
+   "18.0000",
+   "18.0000"
   ],
   [
-   "KESTREL TESTER",
-   "Kestrel Tester",
-   "checking",
-   "50.0000",
-   "30.0000"
-  ],
-  [
-   "KESTREL TESTER",
-   "KESTREL TESTER",
+   "Æsir Kestrel",
+   "Æsir Kestrel",
    "saving",
-   "200.0000",
-   "200.0000"
-  ],
-  [
-   "KESTREL TESTER",
-   "Kestrel Tester",
-   "checking",
-   "15.5000",
-   "15.5000"
-  ],
-  [
-   "KESTREL TESTER",
-   "Kestrel Tester ",
-   "saving",
-   "17.0000",
-   "17.0000"
+   "900.0000",
+   "900.0000"
   ],
   [
    "Kestrel\\nPipe\\|Ops",
@@ -1391,46 +1530,46 @@
    "22.0000"
   ],
   [
-   "Kestrel Tester",
+   "KESTREL TESTER",
    "Kestrel Tester",
    "saving",
    "1000.0000",
    "1125.0000"
   ],
   [
-   "Kestrel Tester",
+   "KESTREL TESTER",
    "Kestrel Tester",
    "checking",
    "50.0000",
    "30.0000"
   ],
   [
-   "Kestrel Tester",
+   "KESTREL TESTER",
    "KESTREL TESTER",
    "saving",
    "200.0000",
    "200.0000"
   ],
   [
-   "Kestrel Tester",
+   "KESTREL TESTER",
    "Kestrel Tester",
    "checking",
    "15.5000",
    "15.5000"
   ],
   [
-   "Kestrel Tester",
+   "KESTREL TESTER",
    "Kestrel Tester ",
    "saving",
    "17.0000",
    "17.0000"
   ],
   [
-   "Kestrel Tester ",
-   "Kestrel Tester ",
+   "Késtrel Tester",
+   "Késtrel Tester",
    "saving",
-   "17.0000",
-   "17.0000"
+   "700.0000",
+   "700.0000"
   ],
   [
    "Kestrel%Tester",
@@ -1496,18 +1635,18 @@
    "16.0000"
   ],
   [
-   "Kestrel\\\\Ops",
-   "Kestrel\\\\Ops",
-   "saving",
-   "11.0000",
-   "11.0000"
-  ],
-  [
    "Kestrel\\\\nPipe\\|Ops",
    "Kestrel\\\\nPipe\\|Ops",
    "saving",
    "23.0000",
    "23.0000"
+  ],
+  [
+   "Kestrel\\\\Ops",
+   "Kestrel\\\\Ops",
+   "saving",
+   "11.0000",
+   "11.0000"
   ],
   [
    "Kestrel^Ops",
@@ -1566,13 +1705,6 @@
    "0.0000"
   ],
   [
-   "Késtrel Tester",
-   "Késtrel Tester",
-   "saving",
-   "700.0000",
-   "700.0000"
-  ],
-  [
    "O'Kestrel",
    "O'Kestrel",
    "checking",
@@ -1592,34 +1724,6 @@
    "checking",
    "2500.1234",
    "2600.1232"
-  ],
-  [
-   "wren holloway",
-   "Wren Holloway",
-   "saving",
-   "1500000.0000",
-   "1600000.0000"
-  ],
-  [
-   "wren holloway",
-   "wren holloway",
-   "checking",
-   "2500.1234",
-   "2600.1232"
-  ],
-  [
-   "Ÿves Kestrel",
-   "Ÿves Kestrel",
-   "saving",
-   "18.0000",
-   "18.0000"
-  ],
-  [
-   "Æsir Kestrel",
-   "Æsir Kestrel",
-   "saving",
-   "900.0000",
-   "900.0000"
   ],
   [
    "ÿves kestrel",

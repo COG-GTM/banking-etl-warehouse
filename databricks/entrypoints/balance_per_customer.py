@@ -1,11 +1,12 @@
 """spark_python_task: materialise rpt_balance_per_customer + UC function sp_balance_per_customer.
 
-Parameters: --prefix <run prefix> [--catalog migration_demo] [--gold-schema <schema>]
+Parameters: [--prefix <run prefix>] [--catalog <catalog>] [--gold-schema [catalog.]<schema>]
             [--customer-name <name> ...] [--skip-function] [--seed-edge-fixture]
 
---seed-edge-fixture writes the fictional edge-case gold rows (tests/balance_per_customer_fixture.py)
-into --gold-schema (a scratch schema) first and checks every result against the SQL Server 2022
-oracle output committed in tests/parity/balance_per_customer_expected.json.
+--customer-name prints only row counts and the canonical checksum of each lookup (no balances in logs).
+--seed-edge-fixture writes the fictional edge-case gold rows (tests/balance_per_customer_fixture.py) into
+this ticket's scratch schema <prefix>scr_mba_4030 first and checks the report, run() and the UC function
+against the SQL Server 2022 oracle output committed in tests/parity/balance_per_customer_expected.json.
 """
 import argparse
 import inspect
@@ -18,52 +19,49 @@ sys.path[:0] = [os.path.join(os.path.dirname(_HERE), "src"), os.path.join(os.pat
 
 from pyspark.sql import SparkSession  # noqa: E402
 
-from kestrel_etl.config import CATALOG  # noqa: E402
+from kestrel_etl import config  # noqa: E402
 from kestrel_etl.procs import balance_per_customer as proc  # noqa: E402
+
+SCRATCH_SCHEMA_SUFFIX = "scr_mba_4030"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--prefix", default=None)
-    parser.add_argument("--catalog", default=CATALOG)
+    parser.add_argument("--catalog", default=None)
     parser.add_argument("--gold-schema", default=None)
     parser.add_argument("--customer-name", action="append", default=[])
     parser.add_argument("--skip-function", action="store_true")
     parser.add_argument("--seed-edge-fixture", action="store_true")
     args = parser.parse_args(argv)
 
+    gold = proc.gold_schema_name(args.prefix, args.gold_schema, args.catalog)
     spark = SparkSession.builder.getOrCreate()
     if args.seed_edge_fixture:
         import balance_per_customer_fixture as fx
 
-        if not args.gold_schema or not args.gold_schema.split("_")[-3:-2] == ["scr"]:
-            raise SystemExit("--seed-edge-fixture writes gold tables: pass a scratch --gold-schema")
-        fx.write_gold(spark, args.gold_schema, fx.gold_rows(), catalog=args.catalog)
-    result = proc.materialise(
-        spark, args.prefix, catalog=args.catalog, gold_schema=args.gold_schema,
-        create_function=not args.skip_function,
-    )
-    result["samples"] = {
-        name: [r.asDict() for r in proc.run(
-            spark, args.prefix, name, catalog=args.catalog, gold_schema=args.gold_schema
-        ).collect()]
-        for name in args.customer_name
-    }
+        if gold.split(".")[1] != config.resolve_prefix(args.prefix) + SCRATCH_SCHEMA_SUFFIX:
+            raise SystemExit(f"--seed-edge-fixture overwrites gold tables: only allowed in <prefix>{SCRATCH_SCHEMA_SUFFIX}")
+        fx.write_gold(spark, gold, fx.edge_tables())
+    result = proc.materialise(spark, gold_schema=gold, register_function=not args.skip_function)
+    if args.customer_name:
+        from parity.balance_per_customer_sqlserver import checksum
+
+        lookups = {name: proc.run(spark, customer_name=name, gold_schema=gold, materialise_outputs=False).collect()
+                   for name in args.customer_name}
+        result["lookups"] = {name: {"rows": len(rows), "checksum": checksum(rows)} for name, rows in lookups.items()}
     if args.seed_edge_fixture:
         result["oracle_parity"] = fx.oracle_parity(
-            lambda p: proc.run(spark, args.prefix, p, catalog=args.catalog, gold_schema=args.gold_schema).collect(),
-            spark.table(f"`{args.catalog}`.`{args.gold_schema}`.`{proc.REPORT_TABLE}`").collect(),
+            lambda p: proc.run(spark, customer_name=p, gold_schema=gold, materialise_outputs=False).collect(),
+            spark.table(f"{gold}.{proc.REPORT_TABLE}").collect(),
         )
-        if args.skip_function is False:
+        if not args.skip_function:
             result["oracle_parity_function"] = fx.oracle_parity(
-                lambda p: spark.sql(
-                    f"SELECT * FROM `{args.catalog}`.`{args.gold_schema}`.`{proc.FUNCTION_NAME}`(:p)", args={"p": p}
-                ).collect(),
-                None,
+                lambda p: spark.sql(f"SELECT * FROM {gold}.{proc.FUNCTION_NAME}(:p)", args={"p": p}).collect(), None
             )
     print(json.dumps(result, default=str, indent=2))
     if args.seed_edge_fixture and not all(
-        v is None or v["ok"] for v in (result["oracle_parity"], result.get("oracle_parity_function"))
+        v["ok"] for v in (result["oracle_parity"], result.get("oracle_parity_function", {"ok": True}))
     ):
         raise SystemExit("rpt_balance_per_customer / sp_balance_per_customer differ from the SQL Server oracle")
     return result

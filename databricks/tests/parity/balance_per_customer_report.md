@@ -1,13 +1,14 @@
 # Kestrel Bank — sp_BalancePerCustomer parity (SQL Server 2022 vs Databricks port)
 
 - SQL Server: `SQL Server 2022 16.0.4315.2`, collation `SQL_Latin1_General_CP1_CI_AS`
-- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `1f24598`
+- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `b4908a2`
 - Collation rank table matches SQL Server: **True**
-- LIKE / `=` fuzz: **5000 cases, 0 mismatches** (seed 4030; SQL Server true counts {'like_wrapped': 2595, 'like_bare': 389, 'equals': 263})
+- NVARCHAR -> VARCHAR best-fit table matches SQL Server: **True**
+- LIKE / `=` fuzz: **5000 cases, 0 mismatches** (seed 4030; SQL Server true counts {'like_wrapped': 2456, 'like_bare': 375, 'equals': 262})
 
-## Dataset `edge` — 49/49 parameters identical, report identical
+## Dataset `edge` — 54/54 parameters identical, report identical
 
-Gold rows: {'dim_customer': 22, 'dim_account': 28, 'fact_transaction': 16}
+Gold rows: {'DimBranch': 1, 'DimCustomer': 22, 'DimAccount': 28, 'FactTransaction': 16}
 
 | @customer_name | SQL Server rows | Databricks rows | match |
 |---|---|---|---|
@@ -61,12 +62,17 @@ Gold rows: {'dim_customer': 22, 'dim_account': 28, 'fact_transaction': 16}
 | `Kestrel\n` | 1 | 1 | yes |
 | `Kestrel_Pipe` | 1 | 1 | yes |
 | `\|Ops` | 2 | 2 | yes |
+| `Ｋestrel␠Tester` | 5 | 5 | yes |
+| `Kestrel😀` | 0 | 0 | yes |
+| `Ŀestrel` | 0 | 0 | yes |
+| `Ⓚestrel` | 0 | 0 | yes |
+| `[Ｋ]estrel` | 18 | 18 | yes |
 
-`rpt_balance_per_customer`: 18 distinct names, SQL Server 41 rows / Databricks 41 rows, checksum `fc40e84b13293594…` vs `fc40e84b13293594…`
+`rpt_balance_per_customer`: 16 `SELECT DISTINCT CustomerName` values (15 with rows), SQL Server 33 rows / Databricks 33 rows, checksum `9f8a0bc9323f7b01…` vs `9f8a0bc9323f7b01…`
 
-## Dataset `sample` — 21/21 parameters identical, report identical
+## Dataset `oracle` — 24/24 parameters identical, report identical
 
-Gold rows: {'dim_customer': 20, 'dim_account': 21, 'fact_transaction': 25}
+Gold rows: {'DimBranch': 5, 'DimCustomer': 20, 'DimAccount': 21, 'FactTransaction': 22}
 
 | @customer_name | SQL Server rows | Databricks rows | match |
 |---|---|---|---|
@@ -91,5 +97,10 @@ Gold rows: {'dim_customer': 20, 'dim_account': 21, 'fact_transaction': 25}
 | `` | 18 | 18 | yes |
 | NULL | 0 | 0 | yes |
 | `nobody` | 0 | 0 | yes |
+| `ＳＨＥＬＬＹ` | 2 | 2 | yes |
+| `Ŝhelly` | 2 | 2 | yes |
+| `Bōbi` | 1 | 1 | yes |
 
-`rpt_balance_per_customer`: 16 distinct names, SQL Server 18 rows / Databricks 18 rows, checksum `a1db8a24d1ae5120…` vs `a1db8a24d1ae5120…`
+`rpt_balance_per_customer`: 20 `SELECT DISTINCT CustomerName` values (16 with rows), SQL Server 18 rows / Databricks 18 rows, checksum `70e9af2c2bddeb07…` vs `70e9af2c2bddeb07…`
+
+Proc columns vs recon/oracle/output/sp_BalancePerCustomer.json: `31c881ac411bd31e…` vs `31c881ac411bd31e…`
