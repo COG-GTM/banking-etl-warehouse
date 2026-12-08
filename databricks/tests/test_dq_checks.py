@@ -161,6 +161,31 @@ def test_fact_accounting_warns_when_gap_is_fk_rejections(spark):
     assert fact["status"] == "FAIL" and fact["details"]["unexplained_missing_keys"] == [5]
 
 
+def test_fact_accounting_judges_the_kept_copy_and_allows_null_refs(spark):
+    gold, bronze = clean_rows()
+    bronze["transaction_csv"] += [("2", "77", "02-01-2024 09:00:00", "5000", "Withdrawal", "2"),  # orphan later dup
+                                  ("6", None, "06-01-2024 09:00:00", "1", "Deposit", "1")]      # NULL account is loadable
+    gold["fact_transaction"] = [r for r in gold["fact_transaction"] if r[0] != 2]
+    fact = by_name(checks.evaluate(*frames(spark, gold, bronze)))["row_accounting_fact_transaction"]
+    assert fact["status"] == "FAIL" and fact["details"]["unexplained_missing_keys"] == [2, 6]
+
+    gold, bronze = clean_rows()
+    bronze["transaction_db"].append(("7", "77", "2024-01-07 09:00:00", "1", "Deposit", "1"))   # kept copy is orphan
+    bronze["transaction_csv"].append(("7", "1", "07-01-2024 09:00:00", "1", "Deposit", "1"))
+    fact = by_name(checks.evaluate(*frames(spark, gold, bronze)))["row_accounting_fact_transaction"]
+    assert fact["status"] == "WARN" and fact["details"]["fk_rejected_keys"] == [7]
+
+
+def test_row_accounting_counts_duplicate_gold_rows(spark):
+    gold, bronze = clean_rows()
+    gold["fact_transaction"].append(gold["fact_transaction"][0])
+    gold["dim_branch"].append(gold["dim_branch"][0])
+    results = by_name(checks.evaluate(*frames(spark, gold, bronze)))
+    for name in ("row_accounting_fact_transaction", "row_accounting_dim_branch"):
+        assert results[name]["status"] == "FAIL" and results[name]["failing_rows"] == 1
+        assert results[name]["details"]["duplicate_or_null_key_rows"] == 1
+
+
 def test_bronze_append_history_and_bad_keys_do_not_inflate_expected(spark):
     gold, bronze = clean_rows()
     bronze["transaction_csv"] += bronze["transaction_csv"] + [("n/a", "1", "x", "1", "Deposit", "1")]
