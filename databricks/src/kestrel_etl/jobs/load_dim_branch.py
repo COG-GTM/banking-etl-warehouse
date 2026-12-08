@@ -7,6 +7,8 @@ skipped. Here those rows are written to a quarantine table with a reason instead
 
 bronze.branch (STRING) -> silver.branch (typed) -> gold.dim_branch (BranchID, BranchName, BranchLocation).
 """
+import re
+
 from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
@@ -22,6 +24,9 @@ QUARANTINE_COLUMNS = ("branch_id", "branch_name", "branch_location", "_source", 
 
 def tables(prefix=None, scratch_schema=None):
     """Fully qualified table names; a scratch schema holds every layer with layer-prefixed names."""
+    for name in (config.resolve_prefix(prefix), scratch_schema or "x"):
+        if not re.fullmatch(r"[A-Za-z0-9_]+", name):
+            raise ValueError(f"invalid schema name part: {name!r}")
     if scratch_schema:
         base = f"{config.CATALOG}.{scratch_schema}"
         return {

@@ -60,6 +60,8 @@ def main(argv=None):
     parser.add_argument("--seed-csv", default=None)
     args = parser.parse_args(argv)
     prefix = config.resolve_prefix(args.prefix)
+    if not re.fullmatch(r"[A-Za-z0-9_]+", prefix):
+        parser.error("--prefix may only contain letters, digits and underscores")
     if args.seed_csv and not args.scratch_schema:
         parser.error("--seed-csv requires --scratch-schema (shared bronze is owned by the foundation job)")
     if args.scratch_schema and not re.fullmatch(rf"{re.escape(prefix)}scr_[a-z0-9_]+", args.scratch_schema):

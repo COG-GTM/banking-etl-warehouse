@@ -162,6 +162,10 @@ def test_table_names_follow_contract():
         "gold": "migration_demo.p_gold.dim_branch",
     }
     assert load_dim_branch.tables("p_", "p_scr_mba_4025")["gold"] == "migration_demo.p_scr_mba_4025.dim_branch"
+    with pytest.raises(ValueError):
+        load_dim_branch.tables("p_; DROP SCHEMA x")
+    with pytest.raises(ValueError):
+        load_dim_branch.tables("p_", "p_scr_x.evil")
 
 
 def test_entrypoint_seeds_scratch_schema_and_runs(spark, tmp_path, monkeypatch, capsys):
@@ -186,6 +190,7 @@ def test_entrypoint_seeds_scratch_schema_and_runs(spark, tmp_path, monkeypatch, 
         ["--prefix", "p_", "--seed-csv", "/tmp/x.csv"],
         ["--prefix", "p_", "--scratch-schema", "p_scr_other;drop"],
         ["--prefix", "p_", "--scratch-schema", "p_gold"],
+        ["--prefix", "p_bronze; DROP SCHEMA x --", "--scratch-schema", "p_scr_mba_4025"],
     ],
 )
 def test_entrypoint_rejects_unsafe_targets(argv):
