@@ -6,10 +6,10 @@ OUT=${1:?out dir}; REPO=$(cd "$(dirname "$0")/../../.." && pwd); C=kestrel-dq-se
 # Password travels via inherited env vars (`-e NAME`), never on a command line.
 export MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD:-Kestrel_Seed_$RANDOM$RANDOM!}; export SQLCMDPASSWORD=$MSSQL_SA_PASSWORD
 mkdir -p "$OUT"
-trap 'docker rm -f "$C" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$C" -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD \
   -v "$REPO/data_sources:/data:ro" mcr.microsoft.com/mssql/server:2022-latest >/dev/null
-SQL="docker exec -e SQLCMDPASSWORD $C /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -W"
+trap 'docker rm -f "$C" >/dev/null 2>&1 || true' EXIT
+SQL="docker exec -e SQLCMDPASSWORD $C /opt/mssql-tools18/bin/sqlcmd -b -C -S localhost -U sa -W"
 until $SQL -Q "SELECT 1" >/dev/null 2>&1; do sleep 3; done
 $SQL -Q "RESTORE DATABASE sample FROM DISK='/data/sample.bak' WITH MOVE 'sample' TO '/var/opt/mssql/data/sample.mdf', MOVE 'sample_log' TO '/var/opt/mssql/data/sample_log.ldf'" >/dev/null
 for t in customer city state account branch transaction_db; do
