@@ -31,7 +31,7 @@ Then open:
 
 | URL | Shows |
 |---|---|
-| http://localhost:8000/ | `./reconciliation.json` next to `index.html` (copy the engine's output here) |
+| http://localhost:8000/ | `./reconciliation.json` next to `index.html` (copy the engine's output here; it is git-ignored) |
 | http://localhost:8000/?data=sample/reconciliation.json | all-match sample (6/6 reconciled) |
 | http://localhost:8000/?data=sample/reconciliation-diff.json | one-mismatch sample (5/6, `fact_transaction.TransactionDate` drill-down) |
 
