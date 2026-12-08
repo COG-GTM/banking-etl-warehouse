@@ -199,8 +199,8 @@ def load_flat_files(oracle):
     with oracle.connect("talend_stage") as conn:
         cur = conn.cursor()
         cur.execute(f"""
-            BULK INSERT dbo.transaction_csv_raw FROM '{CONTAINER_REPO}/data_sources/transaction_csv.csv'
-            WITH (FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a')""")
+            BULK INSERT dbo.transaction_csv_load FROM '{CONTAINER_REPO}/data_sources/transaction_csv.csv'
+            WITH (FIRSTROW = 2, FIELDTERMINATOR = ',', ROWTERMINATOR = '0x0a', MAXERRORS = 0)""")
         wb = openpyxl.load_workbook(REPO / "data_sources" / "transaction_excel.xlsx", data_only=True)
         ws = wb["Sheet1"]
         rows = []
@@ -479,7 +479,7 @@ def replay(oracle, record):
         summary["procedures"]["sp_BalancePerCustomer"] = {"calls": len(names), "row_count": len(all_rows)}
 
         cur.execute("SELECT job, target_table, key_value, error_number, error_message FROM talend_stage.dbo.talend_rejects "
-                    "ORDER BY job, CAST(key_value AS INT)")
+                    "ORDER BY job, TRY_CAST(key_value AS INT), key_value")
         rejects = [dict(zip(["job", "target_table", "key_value", "error_number", "error_message"], r))
                    for r in cur.fetchall()]
         write_json("talend_rejects", {"name": "talend_rejects", "row_count": len(rejects), "rows": rejects})
