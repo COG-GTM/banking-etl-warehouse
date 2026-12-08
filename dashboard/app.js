@@ -3,10 +3,13 @@
 
   var params = new URLSearchParams(window.location.search);
   var dataUrl = params.get('data') || './reconciliation.json';
+  var dataHref = null;
+  try { dataHref = new URL(dataUrl, window.location.href); } catch (e) { /* reported below */ }
 
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) {
+      if (attrs[k] == null) return;
       if (k === 'text') node.textContent = attrs[k];
       else if (k === 'class') node.className = attrs[k];
       else node.setAttribute(k, attrs[k]);
@@ -24,7 +27,8 @@
   function shortHash(h) {
     if (h == null || h === '') return el('span', { class: 'hash', text: '—' });
     var s = String(h);
-    return el('span', { class: 'hash', title: s, text: s.length > 16 ? s.slice(0, 12) + '…' : s });
+    if (s.length <= 16) return el('span', { class: 'hash', text: s });
+    return el('span', { class: 'hash tip', tabindex: '0', title: s, 'aria-label': s, 'data-tip': s, text: s.slice(0, 12) + '…' });
   }
 
   function isMatch(status) {
@@ -57,7 +61,7 @@
     banner.textContent = '';
     var headline = ok + '/' + tables.length + ' objects reconciled';
     var detail = allOk
-      ? 'Every table and stored-procedure output matches SQL Server row for row.'
+      ? 'Every table and stored-procedure output has the same row count and canonical checksum on SQL Server and Databricks.'
       : (tables.length - ok) + ' object' + (tables.length - ok === 1 ? '' : 's') +
         ' need' + (tables.length - ok === 1 ? 's' : '') + ' attention — see the differences below.';
     if (data.overall_status) detail += ' Overall status: ' + data.overall_status + '.';
@@ -98,6 +102,17 @@
     box.hidden = false;
   }
 
+  function sidePanel(cls, label, rows, checksum, rowsBad, sumBad, side) {
+    return el('div', { class: 'side ' + cls, 'data-testid': 'side-' + side }, [
+      el('div', { class: 'side-label', text: label }),
+      el('div', { class: 'side-rows' }, [
+        el('span', { class: 'num' + (rowsBad ? ' mismatch' : ''), 'data-testid': side + '-rows', text: fmt(rows) }),
+        el('span', { class: 'unit', text: ' rows' })
+      ]),
+      el('div', { class: 'side-sum' + (sumBad ? ' mismatch' : '') }, [el('span', { class: 'unit', text: 'checksum ' }), shortHash(checksum)])
+    ]);
+  }
+
   function renderCards(tables) {
     var box = document.getElementById('cards');
     box.textContent = '';
@@ -107,23 +122,6 @@
       var sumDiffer = t.source_checksum !== t.target_checksum;
       var cols = t.columns || [];
       var colOk = cols.filter(function (c) { return isMatch(c.status); }).length;
-      var table = el('table', { class: 'compare' }, [
-        el('thead', {}, [el('tr', {}, [
-          el('th', { text: '' }), el('th', { text: 'SQL Server (source)' }), el('th', { text: 'Databricks (target)' })
-        ])]),
-        el('tbody', {}, [
-          el('tr', {}, [
-            el('td', { text: 'Rows' }),
-            el('td', { class: 'num', 'data-testid': 'source-rows', text: fmt(t.source_rows) }),
-            el('td', { class: 'num' + (rowsDiffer ? ' mismatch' : ''), 'data-testid': 'target-rows', text: fmt(t.target_rows) })
-          ]),
-          el('tr', {}, [
-            el('td', { text: 'Checksum' }),
-            el('td', {}, [shortHash(t.source_checksum)]),
-            el('td', { class: sumDiffer ? 'mismatch' : '' }, [shortHash(t.target_checksum)])
-          ])
-        ])
-      ]);
       var foot = [colOk + ' of ' + cols.length + ' column hashes match'];
       if (!ok) {
         foot.push(' · ');
@@ -133,17 +131,109 @@
         class: 'card' + (ok ? '' : ' bad'), id: slug(t.name), 'data-testid': 'card', 'data-name': t.name, 'data-status': ok ? 'MATCH' : 'DIFF'
       }, [
         el('div', { class: 'card-head' }, [
-          el('div', {}, [
-            el('div', { class: 'kind', text: t.kind === 'proc' ? 'Stored procedure output' : 'Table' }),
-            el('div', { class: 'card-title', text: t.name })
-          ]),
-          el('span', { class: 'pill ' + (ok ? 'ok' : 'bad'), text: ok ? '✓ MATCH' : '✗ DIFF' })
+          el('div', { class: 'kind', text: t.kind === 'proc' ? 'Stored procedure output' : 'Table' }),
+          el('div', { class: 'card-title', text: t.name })
         ]),
-        table,
+        el('div', { class: 'sbs' }, [
+          sidePanel('legacy', 'Legacy · SQL Server 2022 (T-SQL)', t.source_rows, t.source_checksum, false, false, 'source'),
+          el('div', { class: 'badge ' + (ok ? 'ok' : 'bad'), 'data-testid': 'match-badge', title: ok ? 'Identical on both platforms' : 'Platforms disagree' }, [
+            el('span', { class: 'badge-icon', text: ok ? '=' : '≠' }),
+            el('span', { class: 'badge-text', text: ok ? 'MATCH' : 'DIFF' })
+          ]),
+          sidePanel('dbx', 'Databricks · Unity Catalog', t.target_rows, t.target_checksum, rowsDiffer, sumDiffer, 'target')
+        ]),
         el('div', { class: 'card-foot' }, foot)
       ]));
     });
     document.getElementById('objects-section').hidden = false;
+  }
+
+  function when(ts) {
+    return ts ? String(ts).replace('T', ' ').replace(/\.\d+/, '').replace(/Z$/, ' UTC') : '—';
+  }
+
+  function duration(s) {
+    if (s == null || s === '' || isNaN(Number(s))) return '—';
+    s = Number(s);
+    if (s < 10) return (Math.round(s * 10) / 10) + 's';
+    s = Math.round(s);
+    var m = Math.floor(s / 60);
+    return m ? m + 'm ' + (s % 60) + 's' : s + 's';
+  }
+
+  function statusPill(status) {
+    var v = String(status || '—').toUpperCase();
+    var cls = /^(SUCCESS|SUCCEEDED|OK|MATCH|TERMINATED)$/.test(v) ? 'ok' : (/FAIL|ERROR|CANCEL|TIMEDOUT/.test(v) ? 'bad' : 'neutral');
+    return el('span', { class: 'pill ' + cls, text: v });
+  }
+
+  function safeUrl(u) {
+    try {
+      var url = new URL(String(u), window.location.href);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch (e) { return null; }
+  }
+
+  function facts(pairs) {
+    return el('dl', { class: 'facts' }, pairs.reduce(function (acc, p) {
+      return acc.concat([el('dt', { text: p[0] }), el('dd', { 'data-testid': p[2] || null }, [typeof p[1] === 'string' ? el('span', { text: p[1] }) : p[1]])]);
+    }, []));
+  }
+
+  function miniTable(testid, head, rows) {
+    return el('table', { class: 'mini', 'data-testid': testid }, [
+      el('thead', {}, [el('tr', {}, head.map(function (h) { return el('th', { text: h }); }))]),
+      el('tbody', {}, rows)
+    ]);
+  }
+
+  function renderRuns(data) {
+    var legacy = data.legacy, dbx = data.databricks;
+    var box = document.getElementById('runs');
+    box.textContent = '';
+    if (legacy && typeof legacy === 'object') {
+      var steps = Array.isArray(legacy.steps) ? legacy.steps : [];
+      var secs = legacy.started_at && legacy.finished_at ? (Date.parse(legacy.finished_at) - Date.parse(legacy.started_at)) / 1000 : null;
+      box.appendChild(el('section', { class: 'run-panel legacy', 'data-testid': 'run-before' }, [
+        el('div', { class: 'run-tag', text: 'Before' }),
+        el('h2', { text: 'Legacy · SQL Server 2022 (T-SQL)' }),
+        facts([
+          ['Engine', legacy.engine || '—', 'legacy-engine'],
+          ['Container', el('code', { text: legacy.container_id || '—' }), 'legacy-container'],
+          ['Started', when(legacy.started_at)],
+          ['Finished', when(legacy.finished_at) + (secs != null && !isNaN(secs) ? ' (' + duration(secs) + ')' : '')]
+        ]),
+        miniTable('legacy-steps', ['Step', 'Rows', 'Duration', 'Status'], steps.map(function (s) {
+          return el('tr', { 'data-testid': 'legacy-step' }, [
+            el('td', { text: s.name || '—' }), el('td', { class: 'num', text: fmt(s.rows) }),
+            el('td', { text: duration(s.duration_s) }), el('td', {}, [statusPill(s.status)])
+          ]);
+        }))
+      ]));
+    }
+    if (dbx && typeof dbx === 'object') {
+      var runs = Array.isArray(dbx.runs) ? dbx.runs : [];
+      var host = safeUrl(dbx.workspace_host);
+      box.appendChild(el('section', { class: 'run-panel dbx', 'data-testid': 'run-after' }, [
+        el('div', { class: 'run-tag', text: 'After' }),
+        el('h2', { text: 'Databricks · Unity Catalog' }),
+        facts([
+          ['Workspace', host ? el('a', { href: host, target: '_blank', rel: 'noopener noreferrer', text: new URL(host).host }) : (dbx.workspace_host || '—'), 'dbx-host'],
+          ['Runs', String(runs.length)],
+          ['Succeeded', runs.filter(function (r) { return /^(SUCCESS|SUCCEEDED|TERMINATED)$/i.test(r.status || ''); }).length + '/' + runs.length]
+        ]),
+        miniTable('dbx-runs', ['Task', 'Run', 'Started', 'Duration', 'Status'], runs.map(function (r) {
+          var href = safeUrl(r.run_url);
+          var id = r.run_id == null ? '—' : String(r.run_id);
+          return el('tr', { 'data-testid': 'dbx-run' }, [
+            el('td', { text: r.task || '—' }),
+            el('td', {}, [href ? el('a', { href: href, target: '_blank', rel: 'noopener noreferrer', 'data-testid': 'run-link', text: id }) : el('code', { text: id })]),
+            el('td', { text: when(r.started_at) }), el('td', { text: duration(r.duration_s) }), el('td', {}, [statusPill(r.status)])
+          ]);
+        }))
+      ]));
+    }
+    box.hidden = !box.childNodes.length;
   }
 
   function renderMatrix(tables) {
@@ -161,8 +251,10 @@
         var ok = isMatch(c.status);
         chips.appendChild(el('span', {
           class: 'chip' + (ok ? '' : ' bad'),
-          'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : 'DIFF',
+          'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : 'DIFF', tabindex: '0',
           title: 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
+          'data-tip': 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
+          'aria-label': c.name + (ok ? ' matches' : ' differs') + '. source hash ' + (c.source_hash || 'none') + ', target hash ' + (c.target_hash || 'none'),
           text: (ok ? '✓ ' : '✗ ') + c.name
         }));
       });
@@ -235,6 +327,9 @@
 
   function renderFooter(data) {
     var runs = data.databricks_run_ids;
+    if (runs == null && data.databricks && Array.isArray(data.databricks.runs)) {
+      runs = data.databricks.runs.map(function (r) { return r.run_id; });
+    }
     var runText;
     if (Array.isArray(runs)) runText = runs.length ? runs.join(', ') : '—';
     else if (runs && typeof runs === 'object') {
@@ -253,15 +348,22 @@
     footer.hidden = false;
   }
 
-  fetch(dataUrl, { cache: 'no-store' })
+  if (!dataHref || dataHref.origin !== window.location.origin) {
+    showError('Refusing to load ' + dataUrl + ': reconciliation results must be served from this dashboard\'s own origin.');
+    document.body.setAttribute('data-ready', 'error');
+    return;
+  }
+
+  fetch(dataHref.href, { cache: 'no-store' })
     .then(function (res) {
       if (!res.ok) throw new Error('Could not load ' + dataUrl + ' (HTTP ' + res.status + ').');
-      return res.json();
+      return res.json().catch(function () { throw new Error(dataUrl + ' is not valid JSON.'); });
     })
     .then(function (data) {
       var tables = Array.isArray(data.tables) ? data.tables : [];
       if (!tables.length) throw new Error(dataUrl + ' contains no reconciled objects.');
       renderBanner(tables, data);
+      renderRuns(data);
       renderKpis(tables);
       renderCards(tables);
       renderMatrix(tables);

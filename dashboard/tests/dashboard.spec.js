@@ -21,10 +21,16 @@ test('all-match sample shows a green 6/6 verdict', async ({ page }, testInfo) =>
   await expect(page.getByTestId('kpi-columns-value')).toHaveText('30/30');
   await expect(page.getByTestId('card')).toHaveCount(6);
   await expect(page.locator('[data-testid="card"][data-status="DIFF"]')).toHaveCount(0);
+  const card = page.locator('[data-testid="card"][data-name="dim_customer"]');
+  await expect(card.getByTestId('side-source')).toContainText('Legacy · SQL Server 2022 (T-SQL)');
+  await expect(card.getByTestId('side-target')).toContainText('Databricks · Unity Catalog');
+  await expect(card.getByTestId('source-rows')).toHaveText('20');
+  await expect(card.getByTestId('target-rows')).toHaveText('20');
+  await expect(page.locator('[data-testid="match-badge"].ok')).toHaveCount(6);
   await expect(page.getByTestId('matrix-row')).toHaveCount(6);
   await expect(page.locator('[data-testid="matrix-cell"][data-status="MATCH"]')).toHaveCount(30);
   await expect(page.locator('#diff-section')).toBeHidden();
-  await expect(page.getByTestId('footer-run-ids')).toHaveText('812345678901234, 812345678905678');
+  await expect(page.getByTestId('footer-run-ids')).toHaveText('812345678901234, 812345678902345, 812345678903456, 812345678905678');
   await expect(page.getByTestId('footer-commit')).toHaveText('473e030a1b2c3d4e5f60718293a4b5c6d7e8f901');
   expect(errors).toEqual([]);
 });
@@ -41,13 +47,92 @@ test('one-mismatch sample flags fact_transaction and drills into the diff', asyn
   const badCell = page.locator('[data-testid="matrix-cell"][data-status="DIFF"]');
   await expect(badCell).toHaveCount(1);
   await expect(badCell).toContainText('TransactionDate');
-  await bad.getByRole('link', { name: 'view differences' }).click();
+  await expect(bad.getByTestId('match-badge')).toHaveClass(/\bbad\b/);
+  await expect(page.locator('[data-testid="match-badge"].ok')).toHaveCount(5);
   const diff = page.locator('[data-testid="diff"][data-name="fact_transaction"]');
-  await expect(diff).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(diff).not.toBeInViewport();
+  await bad.getByRole('link', { name: 'view differences' }).click();
+  await expect(page).toHaveURL(/#diff-obj-fact_transaction$/);
+  await expect(diff).toBeInViewport();
   await expect(diff).toContainText('Columns with different values: TransactionDate.');
   await expect(diff.getByTestId('diff-rows')).toContainText('2024-01-22 10:45:00');
   await expect(diff.getByTestId('diff-rows')).toContainText('2024-01-22 03:45:00');
   expect(errors).toEqual([]);
+});
+
+test('BEFORE and AFTER run panels show the legacy container run and Databricks runs', async ({ page }, testInfo) => {
+  await open(page, 'sample/reconciliation.json', testInfo);
+  const before = page.getByTestId('run-before');
+  await expect(before).toContainText('Before');
+  await expect(before.getByTestId('legacy-engine')).toHaveText('SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)');
+  await expect(before.getByTestId('legacy-container')).toHaveText('3f9c2a7be41d');
+  await expect(before).toContainText('2026-12-08 17:30:04 UTC');
+  await expect(before).toContainText('2026-12-08 17:31:52 UTC (1m 48s)');
+  await expect(before.getByTestId('legacy-step')).toHaveCount(8);
+  for (const step of ['Restore sample.bak', 'Create DWH tables', 'Load_DimBranch', 'Load_DimAccount', 'Load_DimCustomer', 'Load_FactTransaction', 'sp_DailyTransaction', 'sp_BalancePerCustomer']) {
+    await expect(before.getByTestId('legacy-steps')).toContainText(step);
+  }
+  const after = page.getByTestId('run-after');
+  await expect(after).toContainText('After');
+  await expect(after.getByTestId('dbx-run')).toHaveCount(4);
+  const link = after.getByRole('link', { name: '812345678905678' });
+  await expect(link).toHaveAttribute('href', 'https://kestrel-demo.cloud.databricks.com/jobs/runs/812345678905678');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(after).toContainText('recon_hash');
+  await expect(after).toContainText('2m 1s');
+  await expect(after).toContainText('4/4');
+});
+
+test('full checksum is reachable from the keyboard', async ({ page }, testInfo) => {
+  await open(page, 'sample/reconciliation.json', testInfo);
+  const hash = page.locator('[data-testid="card"][data-name="dim_branch"] [data-testid="side-target"] .hash');
+  const full = await hash.getAttribute('data-tip');
+  expect(full).toMatch(/^[0-9a-f]{64}$/);
+  await expect(hash).toHaveAttribute('aria-label', full);
+  await hash.focus();
+  await expect(hash).toBeFocused();
+  const tip = await hash.evaluate((n) => getComputedStyle(n, '::after').content);
+  expect(tip).toContain(full);
+});
+
+test('hostile report content renders as text and unsafe links are dropped', async ({ page }, testInfo) => {
+  const report = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'sample', 'reconciliation-diff.json'), 'utf8'));
+  report.tables[0].name = '<img src=x onerror="window.__pwned=1">';
+  report.tables[3].diffs = [{ key: '<script>window.__pwned=1</script>', column: 'Amount' }];
+  report.databricks.runs[0].run_url = 'javascript:window.__pwned=1';
+  await page.route('**/hostile.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
+  const errors = await open(page, 'hostile.json', testInfo);
+  await expect(page.locator('[data-testid="card"]').first()).toContainText('<img src=x');
+  await expect(page.getByTestId('diffs')).toContainText('<script>window.__pwned=1</script>');
+  await expect(page.locator('img')).toHaveCount(0);
+  await expect(page.getByTestId('run-link')).toHaveCount(3);
+  await expect(page.getByTestId('run-after')).toContainText('812345678901234');
+  expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('reports from another origin are refused', async ({ page }, testInfo) => {
+  await open(page, 'https://example.com/reconciliation.json', testInfo);
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'error');
+  await expect(page.getByTestId('verdict')).toContainText('must be served from this dashboard');
+});
+
+test('malformed JSON shows an error instead of a blank page', async ({ page }, testInfo) => {
+  await page.route('**/broken.json', (route) => route.fulfill({ contentType: 'application/json', body: '{"tables": [' }));
+  await open(page, 'broken.json', testInfo);
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'error');
+  await expect(page.getByRole('link', { name: 'one-mismatch sample' })).toBeVisible();
+});
+
+test('fits a 400px phone screen without sideways scrolling', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 400, height: 800 });
+  await open(page, 'sample/reconciliation-diff.json', testInfo);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
+  const card = page.locator('[data-testid="card"][data-name="fact_transaction"]');
+  const src = await card.getByTestId('side-source').boundingBox();
+  const tgt = await card.getByTestId('side-target').boundingBox();
+  expect(tgt.y).toBeGreaterThan(src.y);
 });
 
 test('missing results file shows a helpful message', async ({ page }, testInfo) => {
