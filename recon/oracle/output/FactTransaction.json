@@ -1,0 +1,242 @@
+{
+  "name": "FactTransaction",
+  "source": "DWH.dbo.FactTransaction",
+  "columns": [
+    {
+      "name": "TransactionID",
+      "type": "INT"
+    },
+    {
+      "name": "AccountID",
+      "type": "INT"
+    },
+    {
+      "name": "TransactionDate",
+      "type": "DATETIME"
+    },
+    {
+      "name": "Amount",
+      "type": "MONEY"
+    },
+    {
+      "name": "TransactionType",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "BranchID",
+      "type": "INT"
+    }
+  ],
+  "row_count": 22,
+  "rows": [
+    {
+      "TransactionID": 1,
+      "AccountID": 1,
+      "TransactionDate": "2022-01-01 09:10:00",
+      "Amount": "100000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 2,
+      "AccountID": 2,
+      "TransactionDate": "2022-01-01 10:10:00",
+      "Amount": "1000000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 3,
+      "AccountID": 3,
+      "TransactionDate": "2022-01-11 08:30:00",
+      "Amount": "10000000.0000",
+      "TransactionType": "Transfer",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 4,
+      "AccountID": 3,
+      "TransactionDate": "2022-01-11 10:45:00",
+      "Amount": "1000000.0000",
+      "TransactionType": "Withdrawal",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 5,
+      "AccountID": 5,
+      "TransactionDate": "2022-02-21 11:10:00",
+      "Amount": "200000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 6,
+      "AccountID": 6,
+      "TransactionDate": "2022-02-21 13:10:00",
+      "Amount": "50000.0000",
+      "TransactionType": "Withdrawal",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 7,
+      "AccountID": 6,
+      "TransactionDate": "2022-02-21 14:00:00",
+      "Amount": "100000.0000",
+      "TransactionType": "Payment",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 8,
+      "AccountID": 7,
+      "TransactionDate": "2022-03-05 09:10:00",
+      "Amount": "5000000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 9,
+      "AccountID": 8,
+      "TransactionDate": "2022-03-15 10:40:00",
+      "Amount": "300000.0000",
+      "TransactionType": "Withdrawal",
+      "BranchID": 2
+    },
+    {
+      "TransactionID": 10,
+      "AccountID": 9,
+      "TransactionDate": "2022-03-24 12:10:00",
+      "Amount": "2000000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 11,
+      "AccountID": 10,
+      "TransactionDate": "2024-01-20 15:00:00",
+      "Amount": "1000000.0000",
+      "TransactionType": "Transfer",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 12,
+      "AccountID": 11,
+      "TransactionDate": "2024-01-20 10:00:00",
+      "Amount": "500000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 13,
+      "AccountID": 12,
+      "TransactionDate": "2024-01-20 12:10:00",
+      "Amount": "500000.0000",
+      "TransactionType": "Withdrawal",
+      "BranchID": 5
+    },
+    {
+      "TransactionID": 14,
+      "AccountID": 13,
+      "TransactionDate": "2024-01-21 14:00:00",
+      "Amount": "1500000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 4
+    },
+    {
+      "TransactionID": 15,
+      "AccountID": 14,
+      "TransactionDate": "2024-01-21 08:00:00",
+      "Amount": "500000.0000",
+      "TransactionType": "Transfer",
+      "BranchID": 3
+    },
+    {
+      "TransactionID": 16,
+      "AccountID": 15,
+      "TransactionDate": "2024-01-22 09:00:00",
+      "Amount": "100000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 1
+    },
+    {
+      "TransactionID": 17,
+      "AccountID": 16,
+      "TransactionDate": "2024-01-22 13:10:00",
+      "Amount": "100000.0000",
+      "TransactionType": "Withdrawal",
+      "BranchID": 5
+    },
+    {
+      "TransactionID": 18,
+      "AccountID": 17,
+      "TransactionDate": "2024-01-22 10:20:00",
+      "Amount": "700000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 5
+    },
+    {
+      "TransactionID": 19,
+      "AccountID": 18,
+      "TransactionDate": "2024-01-22 11:00:00",
+      "Amount": "30000.0000",
+      "TransactionType": "Payment",
+      "BranchID": 2
+    },
+    {
+      "TransactionID": 20,
+      "AccountID": 19,
+      "TransactionDate": "2024-01-22 15:00:00",
+      "Amount": "2500000.0000",
+      "TransactionType": "Deposit",
+      "BranchID": 2
+    },
+    {
+      "TransactionID": 21,
+      "AccountID": 20,
+      "TransactionDate": "2024-01-22 11:30:00",
+      "Amount": "150000.0000",
+      "TransactionType": "Payment",
+      "BranchID": 4
+    },
+    {
+      "TransactionID": 22,
+      "AccountID": 21,
+      "TransactionDate": "2024-01-22 10:45:00",
+      "Amount": "800000.0000",
+      "TransactionType": "Withdrawal",
+      "BranchID": 5
+    }
+  ],
+  "table_checksum": "9aab48878832faf73af59d7292c09678c5fb3f3697f0179a1d5833e39bcb94b8",
+  "column_checksums": {
+    "TransactionID": "b969007b4fca19a2657222a49abb3c791fe67a60cc48d473d205589ef878c54d",
+    "AccountID": "9690979ce472263831e542d79851eecfc0e50d591e285024cae70a9aefab1842",
+    "TransactionDate": "8a05edcb6c77a17e0f73365b2f8bafda51c0b9d8708198d0238fb834a5ae04c9",
+    "Amount": "44411fb53e0db064537b1ae076e47ae710dc6199e3107593c77f47a29f8bb2c5",
+    "TransactionType": "96af6b9681dad037a8f2c99f1f021485711c448c0a714ae6599891167a605c4a",
+    "BranchID": "6a9bff14bebbce3af5da67463d9577417d68ab99f08e5ec1f2319c0ba7d23b9d"
+  },
+  "row_hashes": [
+    "0e499f2c571778c809d90b6834dae8d0269a301181b18876f0b9b63f82092ca4",
+    "141aaf0ae2d920d3aabb4cb12014f036e84a98db82d8765f0ba4ca109edbe469",
+    "24589cb87a5ab610c651e10e544e5ce744361e110a37c37cf4a4f22e81c92e78",
+    "326c17b820a4662eda2948dbf85b75403c0fc8c109d9e850b790fc4536903a7e",
+    "374ee4096c22aa8cd09588e01896d4156122265c3307d2221958d4aadf795503",
+    "446e6d8d35e2650bed49b72de06bb58c089bfc48506a55ba46bfd9ea286c4b46",
+    "4f5b8858ed63f8156f6cfe03138a5360ff8306334c45d5dcc8256304281ef457",
+    "588b79a2452d8028e06e01976208149c12ae2b81cc9ed999b17b0b2d66d01ec3",
+    "6651cc648d3fb003db8b4313c67704071acf18bfc1d89f0619f7b626ba5f4ee6",
+    "7106c2644bc97fa149e600decad47f4869ad430130717b81b117951598cff132",
+    "79036011d933d9ffd646db7e94c6be6537615c385db608d285e34a747f9a313a",
+    "7b58b3f6901619ed86ccc2582de6cb9962db7211932d28638cf3afc528b08dab",
+    "88ee7f2f323b23861aed61495bff4b82f17ff42716ab23511774e6a45d6cc9e5",
+    "97765adc7147464f029a7c88b8827991b0fa2fa13fe22bd67f03c1ca90e42302",
+    "ac91aabf98fa042a55e4c57fc8c4d03535fd15dbfcc27b1d53f4649a37d75cec",
+    "af0c1a718875570519dee1217d0e41bdb86375a6cf59004176dc82aed04a25a2",
+    "be663d9ff1541f3c77cf84e8f828c9d500c6d6e2f699ef626a76b2799f52bfc9",
+    "c4534abd275ac0c21f29bd212942b5d69a3de8d29da8a3a94d4cc23bf8e2ce68",
+    "cc322daaa56ae64ce5bf296e0161d3e5377c14e33168cd235cdadaa4d3e30a91",
+    "e9f1ab1cee65c7f0789038e6cff570272e54f8d1f3aeacbfbf966263ff9759a8",
+    "f4538f4583455644f7bb5d995b1eb5d3b89756c19e07e23fe905227ce94f7e36",
+    "ff477064007aa56a39bcbba3985303920ba13dce09a0af529296094956f4d4ae"
+  ]
+}

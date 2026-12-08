@@ -1,0 +1,27 @@
+{
+  "name": "talend_rejects",
+  "row_count": 3,
+  "rows": [
+    {
+      "job": "Load_FactTransaction",
+      "target_table": "FactTransaction",
+      "key_value": "23",
+      "error_number": 547,
+      "error_message": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_FactTransaction_DimAccount\". The conflict occurred in database \"DWH\", table \"dbo.DimAccount\", column 'AccountID'."
+    },
+    {
+      "job": "Load_FactTransaction",
+      "target_table": "FactTransaction",
+      "key_value": "24",
+      "error_number": 547,
+      "error_message": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_FactTransaction_DimAccount\". The conflict occurred in database \"DWH\", table \"dbo.DimAccount\", column 'AccountID'."
+    },
+    {
+      "job": "Load_FactTransaction",
+      "target_table": "FactTransaction",
+      "key_value": "25",
+      "error_number": 547,
+      "error_message": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_FactTransaction_DimAccount\". The conflict occurred in database \"DWH\", table \"dbo.DimAccount\", column 'AccountID'."
+    }
+  ]
+}

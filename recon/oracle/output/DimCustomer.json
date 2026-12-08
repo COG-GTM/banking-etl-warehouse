@@ -1,0 +1,274 @@
+{
+  "name": "DimCustomer",
+  "source": "DWH.dbo.DimCustomer",
+  "columns": [
+    {
+      "name": "CustomerID",
+      "type": "INT"
+    },
+    {
+      "name": "CustomerName",
+      "type": "VARCHAR(100)"
+    },
+    {
+      "name": "Address",
+      "type": "VARCHAR(255)"
+    },
+    {
+      "name": "CityName",
+      "type": "VARCHAR(100)"
+    },
+    {
+      "name": "StateName",
+      "type": "VARCHAR(100)"
+    },
+    {
+      "name": "Age",
+      "type": "INT"
+    },
+    {
+      "name": "Gender",
+      "type": "VARCHAR(10)"
+    },
+    {
+      "name": "Email",
+      "type": "VARCHAR(100)"
+    }
+  ],
+  "row_count": 20,
+  "rows": [
+    {
+      "CustomerID": 1,
+      "CustomerName": "SHELLY JUWITA",
+      "Address": "JL. BOULEVARD NO. 31",
+      "CityName": "Kelapa Gading",
+      "StateName": "Jakarta Utara",
+      "Age": 25,
+      "Gender": "FEMALE",
+      "Email": "shelly@gmail.com"
+    },
+    {
+      "CustomerID": 2,
+      "CustomerName": "BOBI RINALDO",
+      "Address": "JL. MANGGA NO. 1",
+      "CityName": "Tanjung Priok",
+      "StateName": "Jakarta Utara",
+      "Age": 31,
+      "Gender": "MALE",
+      "Email": "Bobi@gmail.com"
+    },
+    {
+      "CustomerID": 3,
+      "CustomerName": "ADAM MALIK",
+      "Address": "JL. KINCIR ANGIN NO. 50",
+      "CityName": "Pademangan",
+      "StateName": "Jakarta Utara",
+      "Age": 23,
+      "Gender": "MALE",
+      "Email": "Adam@gmail.com"
+    },
+    {
+      "CustomerID": 4,
+      "CustomerName": "SUSI RAHMAWATI",
+      "Address": "JL. KENANGA NO. 11",
+      "CityName": "Cilandak",
+      "StateName": "Jakarta Selatan",
+      "Age": 45,
+      "Gender": "FEMALE",
+      "Email": "Susi@gmail.com"
+    },
+    {
+      "CustomerID": 5,
+      "CustomerName": "DIMAS PRASETYO",
+      "Address": "JL. NIAGARA NO. 69",
+      "CityName": "Jagakarsa",
+      "StateName": "Jakarta Selatan",
+      "Age": 32,
+      "Gender": "MALE",
+      "Email": "Dimas@gmail.com"
+    },
+    {
+      "CustomerID": 6,
+      "CustomerName": "AJI PANGESTU",
+      "Address": "JL. SEMPURNA NO. 2",
+      "CityName": "Mampang Prapatan",
+      "StateName": "Jakarta Selatan",
+      "Age": 40,
+      "Gender": "MALE",
+      "Email": "Aji@gmail.com"
+    },
+    {
+      "CustomerID": 7,
+      "CustomerName": "BUNGA MALIKA",
+      "Address": "JL. MERAK NO. 10",
+      "CityName": "Cibinong",
+      "StateName": "Bogor",
+      "Age": 27,
+      "Gender": "FEMALE",
+      "Email": "Bunga@gmail.com"
+    },
+    {
+      "CustomerID": 8,
+      "CustomerName": "RIA ADDINI",
+      "Address": "JL. ARJUNA NO. 40",
+      "CityName": "Menteng",
+      "StateName": "Jakarta Pusat",
+      "Age": 29,
+      "Gender": "FEMALE",
+      "Email": "Ria@gmail.com"
+    },
+    {
+      "CustomerID": 9,
+      "CustomerName": "LISA WULANDARI",
+      "Address": "JL. AMPERA NO. 39",
+      "CityName": "Tebet",
+      "StateName": "Jakarta Selatan",
+      "Age": 26,
+      "Gender": "FEMALE",
+      "Email": "Lisa@gmail.com"
+    },
+    {
+      "CustomerID": 10,
+      "CustomerName": "RIO WIJAYA",
+      "Address": "JL. ABDUL MUIS NO. 70",
+      "CityName": "Gambir",
+      "StateName": "Jakarta Pusat",
+      "Age": 52,
+      "Gender": "MALE",
+      "Email": "Rio@gmail.com"
+    },
+    {
+      "CustomerID": 11,
+      "CustomerName": "AHMAD RIYANSAH",
+      "Address": "JL. KECAPI NO. 5",
+      "CityName": "Babelan",
+      "StateName": "Bekasi",
+      "Age": 27,
+      "Gender": "MALE",
+      "Email": "Ahmad@gmail.com"
+    },
+    {
+      "CustomerID": 12,
+      "CustomerName": "MARIO ROBERT",
+      "Address": "JL. KEBAYORAN NO. 13",
+      "CityName": "Cisauk",
+      "StateName": "Tangerang",
+      "Age": 28,
+      "Gender": "MALE",
+      "Email": "Mario@gmail.com"
+    },
+    {
+      "CustomerID": 13,
+      "CustomerName": "KHANSA AUDYA",
+      "Address": "JL. KEDOYA NO. 50",
+      "CityName": "Cinere",
+      "StateName": "Depok",
+      "Age": 32,
+      "Gender": "FEMALE",
+      "Email": "Khansa@gmail.com"
+    },
+    {
+      "CustomerID": 14,
+      "CustomerName": "CINTYA GABRIELA",
+      "Address": "JL. PINTU AIR NO. 14",
+      "CityName": "Kalideres",
+      "StateName": "Jakarta Barat",
+      "Age": 24,
+      "Gender": "FEMALE",
+      "Email": "Cintya@gmail.com"
+    },
+    {
+      "CustomerID": 15,
+      "CustomerName": "ANI NURAINI",
+      "Address": "JL. CIMPEDAK NO. 50",
+      "CityName": "Cibitung",
+      "StateName": "Bekasi",
+      "Age": 45,
+      "Gender": "FEMALE",
+      "Email": "Ani@gmail.com"
+    },
+    {
+      "CustomerID": 16,
+      "CustomerName": "AGUNG MULYONO",
+      "Address": "JL. DAAN MOGOT NO. 60",
+      "CityName": "Palmerah",
+      "StateName": "Jakarta Barat",
+      "Age": 38,
+      "Gender": "MALE",
+      "Email": "Agung@gmail.com"
+    },
+    {
+      "CustomerID": 17,
+      "CustomerName": "RIAN WIBOWO",
+      "Address": "JL. BATU NO. 49",
+      "CityName": "Bojonggede",
+      "StateName": "Bogor",
+      "Age": 41,
+      "Gender": "MALE",
+      "Email": "Rian@gmail.com"
+    },
+    {
+      "CustomerID": 18,
+      "CustomerName": "LUTFI AULIA",
+      "Address": "JL. ELANG NO. 2",
+      "CityName": "Ciawi",
+      "StateName": "Bogor",
+      "Age": 30,
+      "Gender": "MALE",
+      "Email": "Lutfi@gmail.com"
+    },
+    {
+      "CustomerID": 19,
+      "CustomerName": "MALIKA CANTIKA",
+      "Address": "JL. IMAM BONJOL NO. 30",
+      "CityName": "Balaraja",
+      "StateName": "Tangerang",
+      "Age": 38,
+      "Gender": "FEMALE",
+      "Email": "Malika@gmail.com"
+    },
+    {
+      "CustomerID": 20,
+      "CustomerName": "RATNA SARIASIH",
+      "Address": "JL. JAMBORE NO. 41",
+      "CityName": "Sukatani",
+      "StateName": "Bekasi",
+      "Age": 53,
+      "Gender": "FEMALE",
+      "Email": "Ratna@gmail.com"
+    }
+  ],
+  "table_checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+  "column_checksums": {
+    "CustomerID": "1bf1eed988ce399ca104ac1053bf6a5386d9e9c93449740730bfd69290c13ec4",
+    "CustomerName": "5d9b0ec390a2e43030c592bb04306ef4cff9c2c188665881e3ed6a05df9a2cf4",
+    "Address": "39cf4f0aa321b2a3a8629fd88e4057a375bd06da74dae9de9d0ef5dac7169446",
+    "CityName": "c6307690a79a9d6e0b4e88e9b271398522feddb1ab7d27810e6b9cf4f13ffbb0",
+    "StateName": "9277292199e3f6774771797a90fe5148e8fce87c600de56c34f099dd65f8fe78",
+    "Age": "4c2ba856cf18c24ee4a2bb6a5a295ecb326ae48dbd363d5815629df1d3870035",
+    "Gender": "af8d9e2a9482a203b70efd88ccc64aed963ca2540d7d2ca67a437fc57a28953b",
+    "Email": "ca2f73e727ad1a02c856d30e3634dfaaa6dedd24872ac3c6cc4f023561792f64"
+  },
+  "row_hashes": [
+    "011549236b2448a0fd46501137c67de8554135038349e42524cef2d16461cf56",
+    "06d578b9db0d5e7bef32bbd8b4af1d42a0638244279f4c62b30eb18ad2c3d3d0",
+    "06daa233fb704cb87e6c960bd448f9e3289997b6b15a625e88612f5302bc9c3f",
+    "1847928a139a5274daf561e66b260fbf67a1a36b2a47243cfcf5d650cbbf92cc",
+    "1a9b9cb156f18a4dd3db9947125d90b9da69809a56f0197022892156c2939fb9",
+    "2c7c9009e94dd106931a66867d725cfaaa3e2257d6224e9304ceb171d920534b",
+    "43bf5abe492668bbbd09ae1ee4cdc7f91ab9854969eb430136f8ff37ec586127",
+    "43fe246a1b91714252dc846057fb06103f158184e521c4a94b35cf72790a5615",
+    "4f1b083133fabf438404ef5d56ea388d367858026811bc2a0be9e5fbce885916",
+    "58f902e547333e10e8d0e3251810ef66e5d039a13f4d16fca833d4a79be735b3",
+    "62bf39ecd0f31cabb8e8fb44c08d390108ddc69fa5efc4156d96fd73c7e9a252",
+    "79e1a6a2a1b39ec800b625f1a6edec467726b79393e3fd3cae233c2bb5b68654",
+    "974606a2f9cdc74808e80971331c116cb13c935e0a3f9941e921ee8822d5d8eb",
+    "9a81921c763c389fb62b3493ccf2fbd54d82bbf52260226411ea81cb5ac60424",
+    "9ee58a304c6307e2684afb4e026ea53f0844d6347ba0757937672523ad5511f7",
+    "c6bed838c47333fedadd66a02ea1b52b27d3cb9080a8a59e611961469033d1a5",
+    "d9f89dcf93ab3cc734228a40d91389fce13071e7fc691b49a1e83564e8180939",
+    "da9289b7a38d204664e70d0e3a01dd6431e6e83d0b534a7d2dd86b53ed29f71f",
+    "e06c9cdde455de1ee1d2dd72a52c8ee2b4351a9c981cdad7b7dd4341ef5e8b89",
+    "e18f951b7fc9ec5b6f9ebc69e96e9a59dc8a152b9f31e08ce4e8b7d6248b59b0"
+  ]
+}

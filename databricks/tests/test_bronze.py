@@ -1,0 +1,65 @@
+import csv
+import datetime as dt
+
+from pyspark.sql.types import StringType, TimestampType
+
+from kestrel_etl import bronze, config
+
+PREFIX = "kestrel_bronze_ut_"
+EXPECTED = {"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10,
+            "transaction_csv": 12, "transaction_excel": 7}
+
+
+def test_tables_match_contract():
+    assert set(bronze.TABLES) == set(EXPECTED)
+
+
+def test_excel_text():
+    assert bronze.excel_text(None) is None
+    assert bronze.excel_text(1500000) == "1500000"
+    assert bronze.excel_text(6.0) == "6"
+    assert bronze.excel_text(2.5) == "2.5"
+    assert bronze.excel_text(dt.datetime(2024, 1, 18, 13, 10)) == "2024-01-18 13:10:00"
+    assert bronze.excel_text("Deposit") == "Deposit"
+
+
+def test_read_sources_exact_values():
+    header, rows, label = bronze.read_source("transaction_csv")
+    assert header == ["transaction_id", "account_id", "transaction_date", "amount", "transaction_type", "branch_id"]
+    assert rows[0] == ["14", "13", "21-01-2024 14:00:00", "1500000", "Deposit", "4"]
+    assert label == "transaction_csv.csv"
+
+    header, rows, _ = bronze.read_source("transaction_excel")
+    assert header[0] == "transaction_id" and len(rows) == 7
+    assert rows[0] == ["6", "6", "2024-01-18 13:10:00", "50000", "Withdrawal", "1"]
+
+    header, rows, label = bronze.read_source("customer")
+    with open(bronze.source_dir() / "extracted" / "customer.csv", encoding="utf-8") as fh:
+        raw = list(csv.reader(fh))
+    assert header == raw[0] and rows == raw[1:]
+    assert label == "sample.bak:dbo.customer"
+
+
+def test_read_csv_empty_is_null(tmp_path):
+    p = tmp_path / "x.csv"
+    p.write_text("a,b\n1,\n,\n", encoding="utf-8")
+    assert bronze.read_csv(p) == (["a", "b"], [["1", None]])
+
+
+def test_run_writes_all_string_tables(spark):
+    counts = bronze.run(spark, PREFIX)
+    assert counts == EXPECTED
+    for name, n in EXPECTED.items():
+        df = spark.table(config.table("bronze", name, PREFIX))
+        assert df.count() == n
+        fields = {f.name: f.dataType for f in df.schema.fields}
+        assert fields.pop("_ingested_at") == TimestampType()
+        assert all(t == StringType() for t in fields.values()), name
+        assert df.select("_source").distinct().count() == 1
+    acct = spark.table(config.table("bronze", "account", PREFIX)).orderBy("account_id").first()
+    assert acct["_source"] == "sample.bak:dbo.account"
+
+
+def test_run_is_idempotent(spark):
+    assert bronze.run(spark, PREFIX, tables=("branch",)) == {"branch": 5}
+    assert spark.table(config.table("bronze", "branch", PREFIX)).count() == 5

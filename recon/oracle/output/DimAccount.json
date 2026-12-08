@@ -1,0 +1,233 @@
+{
+  "name": "DimAccount",
+  "source": "DWH.dbo.DimAccount",
+  "columns": [
+    {
+      "name": "AccountID",
+      "type": "INT"
+    },
+    {
+      "name": "CustomerID",
+      "type": "INT"
+    },
+    {
+      "name": "AccountType",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "Balance",
+      "type": "MONEY"
+    },
+    {
+      "name": "DateOpened",
+      "type": "DATE"
+    },
+    {
+      "name": "Status",
+      "type": "VARCHAR(50)"
+    }
+  ],
+  "row_count": 21,
+  "rows": [
+    {
+      "AccountID": 1,
+      "CustomerID": 1,
+      "AccountType": "saving",
+      "Balance": "1500000.0000",
+      "DateOpened": "2020-05-01",
+      "Status": "active"
+    },
+    {
+      "AccountID": 2,
+      "CustomerID": 2,
+      "AccountType": "saving",
+      "Balance": "500000.0000",
+      "DateOpened": "2020-06-01",
+      "Status": "active"
+    },
+    {
+      "AccountID": 3,
+      "CustomerID": 1,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-06-21",
+      "Status": "active"
+    },
+    {
+      "AccountID": 4,
+      "CustomerID": 3,
+      "AccountType": "checking",
+      "Balance": "4500000.0000",
+      "DateOpened": "2021-06-24",
+      "Status": "terminated"
+    },
+    {
+      "AccountID": 5,
+      "CustomerID": 4,
+      "AccountType": "saving",
+      "Balance": "75000000.0000",
+      "DateOpened": "2020-06-29",
+      "Status": "active"
+    },
+    {
+      "AccountID": 6,
+      "CustomerID": 5,
+      "AccountType": "checking",
+      "Balance": "1500000.0000",
+      "DateOpened": "2020-07-01",
+      "Status": "active"
+    },
+    {
+      "AccountID": 7,
+      "CustomerID": 6,
+      "AccountType": "saving",
+      "Balance": "15000000.0000",
+      "DateOpened": "2020-07-14",
+      "Status": "terminated"
+    },
+    {
+      "AccountID": 8,
+      "CustomerID": 7,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-07-15",
+      "Status": "active"
+    },
+    {
+      "AccountID": 9,
+      "CustomerID": 8,
+      "AccountType": "saving",
+      "Balance": "80000000.0000",
+      "DateOpened": "2020-07-15",
+      "Status": "active"
+    },
+    {
+      "AccountID": 10,
+      "CustomerID": 9,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-07-16",
+      "Status": "active"
+    },
+    {
+      "AccountID": 11,
+      "CustomerID": 10,
+      "AccountType": "saving",
+      "Balance": "75000000.0000",
+      "DateOpened": "2020-07-24",
+      "Status": "active"
+    },
+    {
+      "AccountID": 12,
+      "CustomerID": 11,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-08-08",
+      "Status": "active"
+    },
+    {
+      "AccountID": 13,
+      "CustomerID": 12,
+      "AccountType": "saving",
+      "Balance": "55000000.0000",
+      "DateOpened": "2020-08-15",
+      "Status": "active"
+    },
+    {
+      "AccountID": 14,
+      "CustomerID": 13,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-08-15",
+      "Status": "active"
+    },
+    {
+      "AccountID": 15,
+      "CustomerID": 14,
+      "AccountType": "saving",
+      "Balance": "45000000.0000",
+      "DateOpened": "2020-09-25",
+      "Status": "terminated"
+    },
+    {
+      "AccountID": 16,
+      "CustomerID": 15,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-09-26",
+      "Status": "active"
+    },
+    {
+      "AccountID": 17,
+      "CustomerID": 15,
+      "AccountType": "saving",
+      "Balance": "10000000.0000",
+      "DateOpened": "2020-10-19",
+      "Status": "active"
+    },
+    {
+      "AccountID": 18,
+      "CustomerID": 17,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-10-21",
+      "Status": "active"
+    },
+    {
+      "AccountID": 19,
+      "CustomerID": 18,
+      "AccountType": "saving",
+      "Balance": "55000000.0000",
+      "DateOpened": "2020-11-11",
+      "Status": "active"
+    },
+    {
+      "AccountID": 20,
+      "CustomerID": 19,
+      "AccountType": "checking",
+      "Balance": "25000000.0000",
+      "DateOpened": "2020-11-19",
+      "Status": "active"
+    },
+    {
+      "AccountID": 21,
+      "CustomerID": 20,
+      "AccountType": "checking",
+      "Balance": "6000000.0000",
+      "DateOpened": "2020-11-29",
+      "Status": "active"
+    }
+  ],
+  "table_checksum": "9e75918b3e238cf0b5849c7f7dcb557f08fed55e009f4533b7a226856d5ea3f4",
+  "column_checksums": {
+    "AccountID": "af123c55b49712db00e00a8667e02607e77c3c8b8929b0b4a4bb42528c299083",
+    "CustomerID": "c9b331740606ea4953842afe6aa267a281991ad2fd56c45e609920e63d7f1934",
+    "AccountType": "cfb7c00703ecc439163048ba775e2dedcbed48b1909ee3f7af6d0d4168d9230c",
+    "Balance": "1d061872b5afb5bb630ae17a571298941fabc1b644f9e0890995316953f58d31",
+    "DateOpened": "f21fa735e834939d4bf7889c6c37274c3da8225acf3b739ad00c01cd7b7d54f8",
+    "Status": "36f6088bdd2ee05b2ecdac0fd3deddef288d686c69b1927feffe9c6168d268a8"
+  },
+  "row_hashes": [
+    "0b3468ca814a732dc1609bfd14411ffb2a47f4e2044e5a63f3b4589ec639d1c1",
+    "0c6a1669920448c37b049eb79d57d192f705a0cfdf7f1c49c13cbb2f6b2a16ca",
+    "0dff7e4375694964c85b85339e9be1a58e5f2970319d8185a2008c80600776d8",
+    "13c7e51f41b41f2b0a199762ca6c076f4d5014fd7eafb8bc981370257515d373",
+    "210c18e15a0926b2ecde35edc7f155cbedfbc44116db9c1cdc362374a20be5af",
+    "42ee7655a3b75c8bad8c4fb84cebbff4e7b5de2709aeec00f808fc8dfd33d2c3",
+    "4f01c1d03015c1aa7089653ef2bdf71e70104c0e40002aa120e7012a86c82ee5",
+    "5959e05c6cec8e3ff61b4e3249b6185496cc45f82d183a644e572f240256657b",
+    "5d9f8e3e09a073aaaa838b8a733b975af2d2bc0291ea18360b1f149585d3a78e",
+    "69fd532dc133435289b8b6fa8974ac871e91dfbf6eb264ab7a5a10bd38211e65",
+    "7d4f54ec46c496da37b1987e94c48e6e8bc4d7d9bee2b0b21613eb63c7ef2dac",
+    "86ca9a51d3dc7e97d8cfcd59ff6f3ff4653168e006b85aee2c1a73de7b5ba62d",
+    "8b70813f5d33ec50fcd3bf6d6607613fd62446b5aa5d6a6266daa002f1761638",
+    "a52f9fbb28b58ca1bcad2184da152e58c45fa3da4d00294ff660e3be9bef6d42",
+    "b648aa9d5044703e32ee72ce25a5731fd5aa7eb0e5c7be7c6c786e9612f1d5d4",
+    "d9e93ea3d6abd1379e7d0faccc0781aadf191a62fec4a713c777c4d186c1cef2",
+    "da3939d585f789a81d041b618ffe6801b00e80408731fae27df5d9454d23ab68",
+    "dcdc41032cc3b6091ff5c3f7f23d14d7a322c0500e3879cb6059c1d5e78a29c4",
+    "e63dc7e6e093cb6a110ffd083c11ab9e7c66e386d771c3aa44dfcd1397218222",
+    "ebe8e7d423deb2565666b63276966f7831371ceeb0b1316a6f9b2281ef3b66bb",
+    "f633a0b5970c8dcec18b4158a6aa700ba4a32d5ee797d00109918d68cce332b3"
+  ]
+}
