@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T18:52:51+00:00",
- "commit_sha": "9d2111d5bbd7d19a2b76fc60c41f6baeac4a2195",
+ "generated_at": "2026-12-08T19:02:42+00:00",
+ "commit_sha": "fce94dfc96db8f032c662bcd701158b7d82b4a78",
  "databricks_run_ids": [],
  "overall_status": "pass",
  "summary": {
@@ -13,7 +13,7 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_local_gold",
-  "generated_at": "2026-12-08T18:52:49+00:00",
+  "generated_at": "2026-12-08T19:02:39+00:00",
   "local_run": {
    "recon_results_rows": 43,
    "warehouse": "local Delta (tmp)"
@@ -416,12 +416,12 @@
   "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
   "runs": [
    {
-    "run_id": "local-20261208T185230Z",
+    "run_id": "local-20261208T190223Z",
     "run_url": null,
     "task": "recon (local PySpark 4.0.1 + Delta, stand-in for serverless spark_python_task)",
     "status": "SUCCESS",
-    "started_at": "2026-12-08T18:52:30+00:00",
-    "duration_s": 20.3,
+    "started_at": "2026-12-08T19:02:23+00:00",
+    "duration_s": 17.9,
     "note": "local run; live Databricks run pending (service principal auth: invalid_client)"
    }
   ]
