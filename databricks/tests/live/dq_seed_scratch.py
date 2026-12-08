@@ -46,12 +46,12 @@ def build_gold(spark, scratch):
     to_money = lambda c: F.expr(f"try_cast(trim({c}) AS DECIMAL(19,4))")  # noqa: E731
 
     dim_branch = b["branch"].select(to_int("branch_id").alias("BranchID"), F.col("branch_name").alias("BranchName"),
-                                    F.col("branch_location").alias("BranchLocation"))
+                                    F.col("branch_location").alias("BranchLocation")).dropDuplicates(["BranchID"])
     dim_account = b["account"].select(
         to_int("account_id").alias("AccountID"), to_int("customer_id").alias("CustomerID"),
         F.col("account_type").alias("AccountType"), to_money("balance").alias("Balance"),
         F.expr("to_date(try_to_timestamp(date_opened, 'yyyy-MM-dd HH:mm:ss'))").alias("DateOpened"),
-        F.col("status").alias("Status"))
+        F.col("status").alias("Status")).dropDuplicates(["AccountID"])
     city = b["city"].select(to_int("city_id").alias("city_k"), F.col("city_name").alias("CityName"),
                             to_int("state_id").alias("state_k"))
     state = b["state"].select(to_int("state_id").alias("state_k"), F.col("state_name").alias("StateName"))
@@ -59,7 +59,8 @@ def build_gold(spark, scratch):
                     .join(city, "city_k", "left").join(state, "state_k", "left")
                     .select(to_int("customer_id").alias("CustomerID"), F.col("customer_name").alias("CustomerName"),
                             F.col("address").alias("Address"), "CityName", "StateName", to_int("age").alias("Age"),
-                            F.col("gender").alias("Gender"), F.col("email").alias("Email")))
+                            F.col("gender").alias("Gender"), F.col("email").alias("Email"))
+                    .dropDuplicates(["CustomerID"]))
 
     union = None
     for order, (src, fmt) in enumerate(FACT_SOURCES):
@@ -71,8 +72,10 @@ def build_gold(spark, scratch):
         union = df if union is None else union.unionByName(df)
     first = Window.partitionBy("TransactionID").orderBy("_order")
     fact = (union.withColumn("_rn", F.row_number().over(first)).where("_rn = 1").drop("_rn", "_order")
-            .join(dim_account.select("AccountID"), "AccountID", "left_semi")
-            .join(dim_branch.select("BranchID"), "BranchID", "left_semi")
+            # SQL Server's FKs reject non-null orphans; NULL references load.
+            .join(dim_account.select("AccountID", F.lit(True).alias("_acct_ok")), "AccountID", "left")
+            .join(dim_branch.select("BranchID", F.lit(True).alias("_branch_ok")), "BranchID", "left")
+            .where("(AccountID IS NULL OR _acct_ok) AND (BranchID IS NULL OR _branch_ok)")
             .select("TransactionID", "AccountID", "TransactionDate", "Amount", "TransactionType", "BranchID"))
 
     gold = {"dim_branch": dim_branch, "dim_account": dim_account, "dim_customer": dim_customer, "fact_transaction": fact}
