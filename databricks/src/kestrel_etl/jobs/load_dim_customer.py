@@ -57,7 +57,8 @@ def build(customer: DataFrame, city: DataFrame, state: DataFrame) -> DataFrame:
         F.upper("row1.address").alias("Address"),
         F.col("row2.city_name").alias("CityName"),
         F.col("row3.state_name").alias("StateName"),
-        F.expr("try_cast(trim(row1.age) AS INT)").alias("Age"),
+        # SQL Server converts '' / all-space varchar to INT 0.
+        F.expr("CASE WHEN trim(row1.age) = '' THEN 0 ELSE try_cast(trim(row1.age) AS INT) END").alias("Age"),
         F.upper("row1.gender").alias("Gender"),
         F.col("row1.email").alias("Email"),
         F.col("row1.age").alias("_age_raw"),

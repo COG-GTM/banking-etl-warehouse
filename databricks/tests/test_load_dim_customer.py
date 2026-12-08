@@ -108,11 +108,12 @@ def test_sqlserver_insert_rejects_are_skipped(spark, lookups):
         (1, "ok", "a", 1, " 30 ", "male", "e"),        # SQL Server trims before varchar->int
         (2, "bad age", "a", 1, "3x", "male", "e"),      # conversion error -> row rejected
         (3, "no age", "a", 1, None, "male", "e"),       # NULL is fine
+        (6, "blank age", "a", 1, "  ", "male", "e"),    # CAST('  ' AS INT) = 0 in SQL Server
         (4, "long gender", "a", 1, "30", "g" * 11, "e"),  # > VARCHAR(10) -> truncation error
         (5, "long addr", "a" * 256, 1, "30", "male", "e"),  # > VARCHAR(255)
     ])
     out = {r.CustomerID: r.Age for r in job.transform(customer, *lookups).collect()}
-    assert out == {1: 30, 3: None}
+    assert out == {1: 30, 3: None, 6: 0}
 
 
 def test_duplicate_customer_id_first_insert_wins(spark, lookups):
