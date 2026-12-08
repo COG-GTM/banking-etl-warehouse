@@ -83,3 +83,12 @@ def test_run_appends_one_batch_per_table(spark):
     assert spark.table(name).where("_ingested_at IS NULL").count() == 0
     latest = utils.latest_batch(spark, name)
     assert latest.count() == 5 and latest.select("_ingested_at").distinct().count() == 1
+
+
+def test_empty_source_fails(spark, tmp_path):
+    import pytest
+
+    (tmp_path / "extracted").mkdir()
+    (tmp_path / "extracted" / "branch.csv").write_text("branch_id,branch_name,branch_location\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="empty"):
+        bronze.run(spark, PREFIX, source=tmp_path, tables=("branch",))

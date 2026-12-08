@@ -95,6 +95,8 @@ def run(spark, prefix=None, source=None, catalog=None, tables=TABLES):
     counts = {}
     for name in tables:
         header, rows, label = read_source(name, source)
+        if not rows:
+            raise ValueError(f"bronze source {label} is empty; refusing to write an empty batch to {name}")
         df = to_dataframe(spark, header, rows, label, dt.datetime.now(dt.timezone.utc))
         counts[name] = utils.append_table(
             df, config.table("bronze", name, prefix, catalog), comment=f"Kestrel Bank bronze: raw {label} (all STRING)"
