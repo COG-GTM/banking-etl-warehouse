@@ -43,8 +43,7 @@ SPECS = (
               "dbo.sp_BalancePerCustomer @customer_name=<each DISTINCT DimCustomer.CustomerName>",
               (("ParamCustomerName", STRING), ("CustomerName", STRING), ("AccountType", STRING),
                ("InitialBalance", DECIMAL), ("CurrentBalance", DECIMAL)),
-              ("ParamCustomerName", "CustomerName", "AccountType"),
-              ("ParamCustomerName", "customer_name", "SELECT DISTINCT CustomerName FROM dbo.DimCustomer")),
+              param=("ParamCustomerName", "customer_name", "SELECT DISTINCT CustomerName FROM dbo.DimCustomer")),
 )
 
 SPECS_BY_NAME = {s.name: s for s in SPECS}

@@ -54,9 +54,11 @@ def load_source(oracle_dir=ORACLE_DIR):
         export = _load_json(path)
         by_norm = {norm(c["name"]): c["name"] for c in export["columns"]}
         param_col = spec.param[0] if spec.param else None
-        checked = replace(spec, columns=tuple(c for c in spec.columns if c[0] != param_col), key=())
+        # Per-parameter procs: the oracle's T-SQL hashes cover the proc columns of the rows in `calls`.
+        checked = replace(spec, columns=tuple(c for c in spec.columns if c[0] != param_col)) if param_col else spec
+        rows = param_rows(export, spec) if param_col else export["rows"]
         cols = [by_norm.get(norm(c), c) for c in checked.column_names]
-        metrics = table_metrics([[r.get(c) for c in cols] for r in export["rows"]], checked)
+        metrics = table_metrics([[r.get(c) for c in cols] for r in rows], checked)
         metrics["source_object"] = export.get("source") or spec.source
         tsql = export.get("tsql_hashbytes") or {}
         expected = {"row_count": export.get("row_count"), "checksum": export.get("table_checksum"),
@@ -68,9 +70,6 @@ def load_source(oracle_dir=ORACLE_DIR):
             if expected[field] != got[field]:
                 raise SourceEnginesDisagree(f"{spec.name}.{field}: python={got[field]!r} oracle={expected[field]!r}")
         if param_col:  # compare each row with the parameter of the oracle call that returned it
-            rows = param_rows(export, spec)
-            if len(rows) != export["row_count"]:
-                raise SourceEnginesDisagree(f"{spec.name}: calls hold {len(rows)} rows, export {export['row_count']}")
             metrics = dict(table_metrics([[r.get(by_norm.get(norm(c), c)) for c in spec.column_names] for r in rows],
                                          spec), source_object=metrics["source_object"])
         metrics["tsql_verified"] = True

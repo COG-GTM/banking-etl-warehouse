@@ -176,3 +176,17 @@ def test_balance_rows_carry_their_call_parameter(tmp_path, source):
     assert swapped["row_count"] == original["row_count"] and swapped["checksum"] != original["checksum"]
     assert swapped["columns"]["CustomerName"] == original["columns"]["CustomerName"]
     assert swapped["columns"]["ParamCustomerName"] != original["columns"]["ParamCustomerName"]
+
+
+def test_balance_call_rows_are_tsql_verified(tmp_path):
+    for f in compare.os.listdir(compare.ORACLE_DIR):
+        (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
+    m = json.loads((tmp_path / "sp_BalancePerCustomer.json").read_text())
+    next(c for c in m["calls"] if c["rows"])["rows"][0]["CurrentBalance"] = "1.0000"
+    (tmp_path / "sp_BalancePerCustomer.json").write_text(json.dumps(m))
+    with pytest.raises(compare.SourceEnginesDisagree):
+        compare.load_source(str(tmp_path))
+
+
+def test_source_rows_keyed_by_business_key(source):
+    assert sorted(source["fact_transaction"]["rows"], key=int)[:3] == ["1", "2", "3"]
