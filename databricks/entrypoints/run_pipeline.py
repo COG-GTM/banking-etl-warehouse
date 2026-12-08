@@ -22,6 +22,8 @@ sys.path.insert(0, str(_HERE.parent / "src"))
 from kestrel_etl import config, utils  # noqa: E402
 
 # stage name -> candidate modules (first one that imports and exposes run(spark, prefix) is used)
+ALLOWED_PREFIX = "kestrel_fs_"
+
 STAGES = {
     "bronze": ("kestrel_etl.bronze",),
     "load_dim_branch": ("kestrel_etl.jobs.load_dim_branch",),
@@ -120,6 +122,10 @@ def _run(args, spark):
     if args.catalog:
         os.environ["KESTREL_CATALOG"] = config.resolve_catalog(args.catalog)
     prefix = config.resolve_prefix(args.prefix)
+    if utils.on_databricks() and not (prefix.startswith(ALLOWED_PREFIX) and config.resolve_catalog() == config.DEFAULT_CATALOG):
+        # run-as identity writes wherever prefix/catalog point; CAN_MANAGE_RUN users can override job parameters
+        raise SystemExit(f"refusing to write outside {config.DEFAULT_CATALOG}.{ALLOWED_PREFIX}*: "
+                         f"{config.resolve_catalog()}.{prefix}*")
     os.environ["KESTREL_SCHEMA_PREFIX"] = prefix
     wanted = {s.strip() for s in args.stages.split(",") if s.strip()}
     unknown = wanted - set(STAGES)

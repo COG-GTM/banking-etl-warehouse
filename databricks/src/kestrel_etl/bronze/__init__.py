@@ -89,16 +89,20 @@ def run(spark, prefix=None, source=None, catalog=None, tables=TABLES):
     """Append one batch per source to <catalog>.<prefix>bronze.<name>; returns {name: batch_row_count}.
 
     Bronze is append-only history: every row of a table's batch shares one `_ingested_at` (tz-aware UTC, so the
-    same instant in any session time zone); loaders read the latest batch (`utils.latest_batch`).
+    same instant in any session time zone); loaders read the latest batch (`utils.latest_batch`). Every source is
+    read and checked before anything is written, so an empty or unreadable source leaves bronze untouched.
     """
-    utils.create_schemas(spark, prefix, layers=("bronze",), catalog=catalog)
-    counts = {}
-    for name in tables:
-        header, rows, label = read_source(name, source)
+    sources = {name: read_source(name, source) for name in tables}
+    for name, (_, rows, label) in sources.items():
         if not rows:
             raise ValueError(f"bronze source {label} is empty; refusing to write an empty batch to {name}")
+    utils.create_schemas(spark, prefix, layers=("bronze",), catalog=catalog)
+    counts = {}
+    for name, (header, rows, label) in sources.items():
+        full_name = config.table("bronze", name, prefix, catalog)
+        # tables written before `_row_number` existed get only that column; any other schema drift fails the append
+        if utils.table_exists(spark, full_name) and "_row_number" not in spark.table(full_name).columns:
+            spark.sql(f"ALTER TABLE {full_name} ADD COLUMNS (_row_number BIGINT)")
         df = to_dataframe(spark, header, rows, label, dt.datetime.now(dt.timezone.utc))
-        counts[name] = utils.append_table(
-            df, config.table("bronze", name, prefix, catalog), comment=f"Kestrel Bank bronze: raw {label} (all STRING)"
-        )
+        counts[name] = utils.append_table(df, full_name, comment=f"Kestrel Bank bronze: raw {label} (all STRING)")
     return counts

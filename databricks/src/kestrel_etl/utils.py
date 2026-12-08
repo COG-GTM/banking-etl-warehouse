@@ -16,16 +16,19 @@ def get_spark(mode=None, warehouse_dir=None):
 
     mode: "databricks" (inside a Databricks job/notebook), "connect" (Databricks Connect, serverless),
     "local" (OSS Spark + Delta). Default: KESTREL_SPARK_MODE env, else databricks when running on
-    Databricks, else local. Local sessions use catalog spark_catalog (OSS Spark has no UC), set
+    Databricks, else local. Every mode uses spark.sql.session.timeZone=UTC (CONTRACT.md). Local sessions use catalog spark_catalog (OSS Spark has no UC), set
     through KESTREL_CATALOG so config.table() resolves to existing schemas.
     """
     mode = mode or os.environ.get("KESTREL_SPARK_MODE") or ("databricks" if on_databricks() else "local")
-    if mode == "databricks":
-        from pyspark.sql import SparkSession
-        return SparkSession.builder.getOrCreate()
-    if mode == "connect":
-        from databricks.connect import DatabricksSession
-        return DatabricksSession.builder.serverless().getOrCreate()
+    if mode in ("databricks", "connect"):
+        if mode == "databricks":
+            from pyspark.sql import SparkSession
+            spark = SparkSession.builder.getOrCreate()
+        else:
+            from databricks.connect import DatabricksSession
+            spark = DatabricksSession.builder.serverless().getOrCreate()
+        spark.conf.set("spark.sql.session.timeZone", "UTC")
+        return spark
     if mode != "local":
         raise ValueError(f"unknown spark mode {mode!r}")
 
@@ -67,7 +70,7 @@ def overwrite_table(df, full_name, comment=None):
 
 def append_table(df, full_name, comment=None):
     """Append df to a Delta table (created on first write); returns the appended row count."""
-    df.write.format("delta").mode("append").option("mergeSchema", "true").saveAsTable(full_name)
+    df.write.format("delta").mode("append").saveAsTable(full_name)
     if comment:
         escaped = comment.replace("\\", "\\\\").replace("'", "\\'")
         df.sparkSession.sql(f"COMMENT ON TABLE {full_name} IS '{escaped}'")

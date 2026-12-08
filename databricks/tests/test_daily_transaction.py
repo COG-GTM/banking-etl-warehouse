@@ -8,7 +8,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "src"))
 sys.path.insert(0, HERE)
 
-from pyspark.sql import SparkSession  # noqa: E402
 
 from daily_transaction_fixture import canonical, fact_frame, load_oracle  # noqa: E402
 from kestrel_etl import config  # noqa: E402
@@ -16,24 +15,6 @@ from kestrel_etl.procs import daily_transaction  # noqa: E402
 
 ORACLE = load_oracle()
 CASES = [(s["name"], c) for s in ORACLE["scenarios"] for c in s["cases"]]
-
-
-@pytest.fixture(scope="module")
-def spark(tmp_path_factory):
-    from delta import configure_spark_with_delta_pip
-
-    builder = (
-        SparkSession.builder.master("local[2]").appName("kestrel-sp-daily-transaction")
-        .config("spark.sql.shuffle.partitions", "2")
-        .config("spark.sql.session.timeZone", "UTC")
-        .config("spark.sql.warehouse.dir", str(tmp_path_factory.mktemp("warehouse")))
-        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
-        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-        .config("spark.jars.repositories", "https://maven-central.storage-download.googleapis.com/maven2/")
-    )
-    session = configure_spark_with_delta_pip(builder).getOrCreate()
-    yield session
-    session.stop()
 
 
 @pytest.fixture(scope="module")
