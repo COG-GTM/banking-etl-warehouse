@@ -1,9 +1,9 @@
 """spark_python_task running the Kestrel Bank pipeline stages in order (or a subset via --stages).
 
 Every stage after bronze is imported lazily: a stage whose module is not on the branch yet is reported as
-"missing" instead of failing, so the pipeline runs while the other workers' modules land. Prints one JSON
-summary (stage results, row counts per table, Databricks run context) to stdout; exits non-zero if a stage
-that exists fails.
+"missing" (overall status "incomplete") instead of failing, so the pipeline runs while the other workers'
+modules land; --strict (used by databricks.yml) turns a missing stage into a failure. Prints one JSON summary
+(stage results, row counts per table, Databricks run context) to stdout; exits non-zero on failure.
 """
 import argparse
 import datetime as dt
@@ -97,14 +97,28 @@ def parse_args(argv):
     p.add_argument("--run-id", default=None)
     p.add_argument("--task-run-id", default=None)
     p.add_argument("--task-key", default=None)
+    p.add_argument("--strict", action="store_true", help="fail when a selected stage's module is missing")
     args, _ = p.parse_known_args(argv)
     return args
 
 
 def main(argv=None, spark=None):
     args = parse_args(argv)
+    saved_env = {k: os.environ.get(k) for k in ("KESTREL_CATALOG", "KESTREL_SCHEMA_PREFIX")}
+    try:
+        return _run(args, spark)
+    finally:
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def _run(args, spark):
+    # stage modules receive the prefix as an argument and the catalog via KESTREL_CATALOG
     if args.catalog:
-        os.environ["KESTREL_CATALOG"] = args.catalog
+        os.environ["KESTREL_CATALOG"] = config.resolve_catalog(args.catalog)
     prefix = config.resolve_prefix(args.prefix)
     os.environ["KESTREL_SCHEMA_PREFIX"] = prefix
     wanted = {s.strip() for s in args.stages.split(",") if s.strip()}
@@ -117,7 +131,7 @@ def main(argv=None, spark=None):
                "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                "run_context": run_context(spark, args), "stages": []}
     utils.create_schemas(spark, prefix)
-    failed = False
+    failed = missing = False
     for stage, candidates in STAGES.items():
         if stage not in wanted:
             continue
@@ -126,7 +140,9 @@ def main(argv=None, spark=None):
         try:
             module, reason = load_stage(candidates)
             if module is None:
-                entry.update(status="missing", detail=reason)
+                missing = True
+                failed = failed or args.strict
+                entry.update(status="failed" if args.strict else "missing", detail=reason)
             else:
                 entry["module"] = module.__name__
                 entry["result"] = describe_result(module.run(spark, prefix))
@@ -137,9 +153,12 @@ def main(argv=None, spark=None):
         entry["duration_s"] = round(time.perf_counter() - t0, 2)
         summary["stages"].append(entry)
 
-    summary["row_counts"] = utils.row_counts(spark, prefix)
+    try:
+        summary["row_counts"] = utils.row_counts(spark, prefix)
+    except Exception as exc:  # never lose the stage summary because a count failed
+        summary["row_counts"] = {"error": f"{type(exc).__name__}: {exc}"}
     summary["ended_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    summary["status"] = "failed" if failed else "succeeded"
+    summary["status"] = "failed" if failed else "incomplete" if missing else "succeeded"
     print(json.dumps(summary, indent=2, default=str))
     if failed:
         raise SystemExit(1)

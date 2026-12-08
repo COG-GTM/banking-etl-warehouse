@@ -47,63 +47,63 @@ resources:
           spark_python_task: &stage
             python_file: ./entrypoints/run_pipeline.py
             parameters: ["--stages", "bronze", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: load_dim_branch
           depends_on: [{task_key: bronze}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "load_dim_branch", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: load_dim_account
           depends_on: [{task_key: bronze}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "load_dim_account", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: load_dim_customer
           depends_on: [{task_key: bronze}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "load_dim_customer", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: load_fact_transaction
           depends_on: [{task_key: load_dim_branch}, {task_key: load_dim_account}, {task_key: load_dim_customer}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "load_fact_transaction", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: daily_transaction
           depends_on: [{task_key: load_fact_transaction}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "daily_transaction", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: balance_per_customer
           depends_on: [{task_key: load_fact_transaction}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "balance_per_customer", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: dq
           depends_on: [{task_key: daily_transaction}, {task_key: balance_per_customer}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "dq", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
         - task_key: recon
           depends_on: [{task_key: dq}]
           environment_key: default
           spark_python_task:
             <<: *stage
             parameters: ["--stages", "recon", "--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
 
     kestrel_etl_pipeline_single_task:
       name: "Kestrel Bank ETL pipeline, single task [${var.prefix}]"
@@ -126,7 +126,7 @@ resources:
           spark_python_task:
             python_file: ./entrypoints/run_pipeline.py
             parameters: ["--prefix", "{{job.parameters.prefix}}", "--catalog", "{{job.parameters.catalog}}",
-                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}"]
+                         "--job-id", "{{job.id}}", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}", "--task-key", "{{task.name}}", "--strict"]
 
 targets:
   dev:

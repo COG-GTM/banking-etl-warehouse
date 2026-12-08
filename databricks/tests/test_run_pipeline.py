@@ -24,7 +24,7 @@ def test_pipeline_runs_bronze_and_present_stages(spark, capsys, monkeypatch):
     summary = run_pipeline.main(["--prefix", PREFIX, "--stages", "bronze,load_dim_branch,dq",
                                  "--run-id", "{{job.run_id}}"], spark=spark)
     printed = json.loads(capsys.readouterr().out)
-    assert printed["status"] == summary["status"] == "succeeded"
+    assert printed["status"] == summary["status"] in ("succeeded", "incomplete")
     by_stage = {s["stage"]: s for s in printed["stages"]}
     assert list(by_stage) == ["bronze", "load_dim_branch", "dq"]
     assert by_stage["bronze"]["result"]["transaction_csv"] == 12
@@ -44,6 +44,18 @@ def test_failed_stage_exits_non_zero(spark, capsys, monkeypatch):
         run_pipeline.main(["--prefix", PREFIX, "--stages", "recon"], spark=spark)
     out = json.loads(capsys.readouterr().out)
     assert out["stages"][0]["status"] == "failed" and "ZeroDivisionError" in out["stages"][0]["error"]
+
+
+def test_strict_fails_on_missing_stage_and_env_is_restored(spark, capsys, monkeypatch):
+    monkeypatch.delenv("KESTREL_SCHEMA_PREFIX", raising=False)
+    monkeypatch.setitem(run_pipeline.STAGES, "dq", ("kestrel_etl.dq_absent",))
+    summary = run_pipeline.main(["--prefix", PREFIX, "--stages", "dq"], spark=spark)
+    assert summary["status"] == "incomplete" and summary["stages"][0]["status"] == "missing"
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        run_pipeline.main(["--prefix", PREFIX, "--stages", "dq", "--strict"], spark=spark)
+    assert json.loads(capsys.readouterr().out)["status"] == "failed"
+    assert "KESTREL_SCHEMA_PREFIX" not in __import__("os").environ
 
 
 def test_run_context_from_parameters():

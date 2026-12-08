@@ -79,5 +79,9 @@ def row_counts(spark, prefix=None, layers=config.LAYERS, catalog=None):
         for row in spark.sql(f"SHOW TABLES IN {name}").collect():
             if row["isTemporary"]:
                 continue
-            counts[f"{layer}.{row['tableName']}"] = spark.table(f"{name}.{row['tableName']}").count()
+            key = f"{layer}.{row['tableName']}"
+            try:
+                counts[key] = spark.table(f"{name}.{row['tableName']}").count()
+            except Exception as exc:  # e.g. a view another stage left broken: report, don't fail the run
+                counts[key] = f"error: {type(exc).__name__}"
     return counts
