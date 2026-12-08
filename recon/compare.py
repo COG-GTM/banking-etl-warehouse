@@ -281,7 +281,11 @@ def databricks_block(host, runs):
         if base and not url.startswith(base + "/"):
             r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if r["run_id"].isdigit() else None
         elif not base:  # no host to check against: keep only plain https links on a Databricks domain, rebuilt
-            p = urlparse(url)
+            try:
+                p = urlparse(url)
+                p.hostname  # noqa: B018 - raises on malformed hosts such as "https://[x/"
+            except ValueError:
+                p = urlparse("")
             plain = (p.scheme == "https" and "\\" not in url and "@" not in p.netloc and p.netloc == p.hostname
                      and (p.hostname or "").endswith(DATABRICKS_DOMAINS))
             r["run_url"] = p._replace(netloc=p.hostname).geturl() if plain else None
