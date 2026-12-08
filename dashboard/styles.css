@@ -114,6 +114,7 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .badge.missing .badge-icon { background: var(--muted); }
 .badge.missing .badge-text { color: var(--muted); }
 .diff.missing { border-color: var(--line); border-left-color: var(--muted); }
+.diff.missing h3, .not-compared { color: var(--muted); }
 .step-rows-detail { font-size: 11px; color: var(--muted); white-space: normal; }
 
 /* BEFORE / AFTER run panels */

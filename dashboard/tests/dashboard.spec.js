@@ -168,6 +168,8 @@ test('objects or columns that could not be compared are shown as not compared, n
   const branchChips = page.locator('[data-testid="matrix-row"][data-name="dim_branch"] [data-testid="matrix-cell"]');
   await expect(branchChips.first()).toHaveAttribute('data-status', 'MISSING');
   await expect(branchChips.first()).toHaveAttribute('aria-label', /was not compared/);
+  await expect(page.locator('[data-testid="matrix-row"][data-name="dim_branch"] [data-testid="matrix-count"]')).toHaveClass('not-compared');
+  await expect(page.locator('[data-testid="matrix-row"][data-name="dim_account"] [data-testid="matrix-count"]')).toHaveClass('mismatch');
   const branchDiff = page.locator('[data-testid="diff"][data-name="dim_branch"]');
   await expect(branchDiff).toHaveText(/Not compared: not found on target \(table absent\)\./);
   await expect(branchDiff).not.toContainText('differs');

@@ -263,6 +263,7 @@
     tables.forEach(function (t) {
       var cols = t.columns || [];
       var okCount = cols.filter(function (c) { return isMatch(c.status); }).length;
+      var badCount = cols.filter(function (c) { return !isMatch(c.status) && !/^missing$/i.test(c.status || ''); }).length;
       var chips = el('div', { class: 'chips' });
       cols.forEach(function (c) {
         var ok = isMatch(c.status);
@@ -279,7 +280,7 @@
       body.appendChild(el('tr', { 'data-testid': 'matrix-row', 'data-name': t.name }, [
         el('td', { class: 'obj', text: t.name }),
         el('td', {}, [chips]),
-        el('td', { class: okCount === cols.length ? '' : 'mismatch', text: okCount + '/' + cols.length })
+        el('td', { class: badCount ? 'mismatch' : (okCount === cols.length ? '' : 'not-compared'), 'data-testid': 'matrix-count', text: okCount + '/' + cols.length })
       ]));
     });
     matrix.appendChild(body);
