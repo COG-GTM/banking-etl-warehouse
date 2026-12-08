@@ -162,6 +162,7 @@ test('objects or columns that could not be compared are shown as not compared, n
   const card = page.locator('[data-testid="card"][data-name="dim_branch"]');
   await expect(card).toHaveAttribute('data-status', 'MISSING');
   await expect(card.getByTestId('match-badge')).toHaveText('?MISSING');
+  await expect(page.getByTestId('kpi-rows-value')).toHaveText('90');
   await expect(card.locator('.mismatch')).toHaveCount(0);
   await expect(page.locator('[data-testid="card"][data-name="dim_account"]')).toHaveAttribute('data-status', 'DIFF');
   const branchChips = page.locator('[data-testid="matrix-row"][data-name="dim_branch"] [data-testid="matrix-cell"]');

@@ -76,7 +76,7 @@
   function renderKpis(tables) {
     var rows = 0, checksumOk = 0, colTotal = 0, colOk = 0;
     tables.forEach(function (t) {
-      rows += Number(t.source_rows) || 0;
+      if (!/^missing$/i.test(t.status || '')) rows += Number(t.source_rows) || 0;
       if (t.source_checksum != null && t.source_checksum === t.target_checksum) checksumOk++;
       (t.columns || []).forEach(function (c) {
         colTotal++;
