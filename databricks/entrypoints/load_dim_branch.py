@@ -31,6 +31,7 @@ def seed_bronze(spark, csv_path, target):
         .option("inferSchema", "false")
         .option("multiLine", "true")
         .option("escape", '"')
+        .option("nullValue", "\\N")
         .csv(csv_path)
     )
     df = df.select(*[F.col(c).cast("string") for c in SEED_COLUMNS]).withColumn(
