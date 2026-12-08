@@ -134,21 +134,24 @@ def test_run_overwrites_gold_and_reports_counts(spark, lookups, tmp_path):
     for db in ("kt_bronze", "kt_gold"):
         spark.sql(f"CREATE DATABASE IF NOT EXISTS {db} LOCATION '{tmp_path / db}'")
     customer = bronze(spark, CUSTOMER_COLS, [
-        (1, "ann", "a", 1, "30", "female", "e"), (2, "bo", "b", 404, "41", "male", "e")])
+        (1, "ann", "a", 1, "30", "female", "e"), (2, "bo", "b", 404, "41", "male", "e"),
+        (3, "cy", "c", 3, "52", "male", "e")])
     city, state = lookups
     for name, df in (("customer", customer), ("city", city), ("state", state)):
         df.write.mode("overwrite").saveAsTable(f"kt_bronze.{name}")
     # Older append-only batches must be ignored: only the latest _ingested_at per table is read.
     bronze(spark, CUSTOMER_COLS, [(9, "stale", "a", 1, "30", "male", "e")], T_OLD).write.mode("append") \
         .saveAsTable("kt_bronze.customer")
-    bronze(spark, CITY_COLS, [(2, "Stale Ridge", 20)], T_OLD).write.mode("append").saveAsTable("kt_bronze.city")
+    bronze(spark, CITY_COLS, [(404, "Stale City", 20)], T_OLD).write.mode("append").saveAsTable("kt_bronze.city")
+    bronze(spark, STATE_COLS, [(99, "Stale State")], T_OLD).write.mode("append").saveAsTable("kt_bronze.state")
     for _ in range(2):  # idempotent: second run overwrites instead of appending
         result = job.run(spark, source_schema="spark_catalog.kt_bronze", target_schema="spark_catalog.kt_gold")
-    assert result == {"source_customer": 2, "target": "spark_catalog.kt_gold.dim_customer", "rows_written": 2,
-                      "rejected": 0, "null_city_name": 1, "null_state_name": 1}
+    assert result == {"source_customer": 3, "target": "spark_catalog.kt_gold.dim_customer", "rows_written": 3,
+                      "rejected": 0, "null_city_name": 1, "null_state_name": 2}
     gold = spark.table("kt_gold.dim_customer")
     assert gold.columns == job.GOLD_COLUMNS
-    assert sorted((r.CustomerID, r.CityName) for r in gold.collect()) == [(1, "Harbor"), (2, None)]
+    assert sorted((r.CustomerID, r.CityName, r.StateName) for r in gold.collect()) == [
+        (1, "Harbor", "Coastal"), (2, None, None), (3, "Nowhere", None)]
 
 
 EXTRACT_DIR = os.environ.get("KESTREL_SAMPLE_EXTRACT_DIR")
