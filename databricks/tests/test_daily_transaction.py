@@ -100,7 +100,7 @@ def test_empty_fact_returns_no_rows(spark):
 
 
 def test_default_gold_schema_and_function_ddl():
-    gold = config.schema("gold", "kestrel_fs_1796750899_")
+    gold = config.schema("gold", "kestrel_fs_1796750899_", catalog="migration_demo")
     assert gold == "migration_demo.kestrel_fs_1796750899_gold"
     ddl = daily_transaction.function_ddl(gold)
     assert ddl.startswith(
