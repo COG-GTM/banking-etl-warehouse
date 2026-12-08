@@ -165,9 +165,12 @@ test('fits a 400px phone screen without sideways scrolling', async ({ page }, te
   expect(tgt.y).toBeGreaterThan(src.y);
   const hash = card.getByTestId('side-target').locator('.hash');
   await hash.focus();
-  const tip = await hash.evaluate((n) => { const s = getComputedStyle(n, '::after'); return { left: s.left, width: parseFloat(s.width), x: n.getBoundingClientRect().left }; });
-  expect(tip.left).toBe('0px');
-  expect(tip.x + tip.width).toBeLessThanOrEqual(400);
+  const tip = await hash.evaluate((n) => {
+    const s = getComputedStyle(n, '::after'), side = n.closest('.side').getBoundingClientRect();
+    return { left: side.left + parseFloat(s.left), right: side.left + parseFloat(s.left) + parseFloat(s.width) };
+  });
+  expect(tip.left).toBeGreaterThanOrEqual(0);
+  expect(tip.right).toBeLessThanOrEqual(400);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
 });
 
