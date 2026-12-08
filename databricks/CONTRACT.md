@@ -20,7 +20,7 @@ Frozen interface shared by every worker on this integration branch. Change it on
 
 Bronze is append-only ingestion history: every row of one ingestion batch of a table shares one non-null `_ingested_at`; silver/gold loaders read only the latest batch (`_ingested_at = max(_ingested_at)`). An empty source fails ingestion instead of writing an empty batch, so the latest batch always reflects the current input.
 
-Bronze date text: `transaction_excel` stores date/time cells as `yyyy-MM-dd HH:mm:ss` decoded from the workbook (never an Excel serial number); SQL Server sources store `DATE` as `yyyy-MM-dd` (no time) and `DATETIME` as `yyyy-MM-dd HH:mm:ss.SSS`; CSV dates stay exactly as in the file (`dd-MM-yyyy HH:mm:ss`).
+Bronze date text: `transaction_excel` stores date/time cells as `yyyy-MM-dd HH:mm:ss` decoded from the workbook (never an Excel serial number); SQL Server sources store `DATE` as `yyyy-MM-dd` (no time) `DATETIME` as `yyyy-MM-dd HH:mm:ss.SSS` and `DATETIME2` (e.g. `transaction_db.transaction_date`) as `CONVERT(varchar, x, 121)` text `yyyy-MM-dd HH:mm:ss.fffffff`; loaders writing a gold TIMESTAMP that SQL Server stores as `DATETIME` apply the same 1/300 s rounding; CSV dates stay exactly as in the file (`dd-MM-yyyy HH:mm:ss`).
 
 Proc ports must reproduce SQL Server default collation `SQL_Latin1_General_CP1_CI_AS`: case-insensitive `LIKE` and `=` (e.g. `Status = 'active'`, `TransactionType = 'Deposit'`), trailing spaces ignored in `=`.
 
