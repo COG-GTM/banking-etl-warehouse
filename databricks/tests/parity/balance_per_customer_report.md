@@ -1,7 +1,7 @@
 # Kestrel Bank — sp_BalancePerCustomer parity (SQL Server 2022 vs Databricks port)
 
 - SQL Server: `SQL Server 2022 16.0.4315.2`, collation `SQL_Latin1_General_CP1_CI_AS`
-- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `b4908a2`
+- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `ae4a988`
 - Collation rank table matches SQL Server: **True**
 - NVARCHAR -> VARCHAR best-fit table matches SQL Server: **True**
 - LIKE / `=` fuzz: **5000 cases, 0 mismatches** (seed 4030; SQL Server true counts {'like_wrapped': 2456, 'like_bare': 375, 'equals': 262})

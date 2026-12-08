@@ -43,7 +43,7 @@ def test_oracle_covers_case_variants_and_partial_matches():
 
 
 def test_report_matches_sqlserver(spark, gold):
-    assert proc.run(spark, gold_schema=GOLD, register_function=False).count() == 0  # pipeline call: NULL lookup
+    assert proc.run(spark, gold_schema=GOLD).count() == 0  # pipeline call: NULL lookup, local: no UC function
     report = spark.table(f"{GOLD}.{proc.REPORT_TABLE}")
     assert report.columns == ["ParamCustomerName", *proc.OUTPUT_COLUMNS]
     assert fx.canonical_rows(report.collect()) == sorted(EXPECTED["report"])
@@ -100,7 +100,7 @@ def test_gold_schema_resolution(monkeypatch):
     monkeypatch.setenv("KESTREL_CATALOG", "migration_demo")
     assert proc.gold_schema_name("kestrel_fs_1796750899_") == "migration_demo.kestrel_fs_1796750899_gold"
     assert proc.gold_schema_name(catalog="other_cat", gold_schema="s1") == "other_cat.s1"
-    for bad in ("a`b", "x.y.z", "cat.sch` WHERE 1=1"):
+    for bad in ("a`b", "x.y.z", "cat.sch` WHERE 1=1", "2026", "cat.1abc"):
         with pytest.raises(ValueError):
             proc.gold_schema_name(gold_schema=bad)
 
@@ -125,3 +125,29 @@ def test_ranks_table_shape():
     assert len(proc._RANKS) == 255
     assert proc._RANKS[ord("a") - 1] == proc._RANKS[ord("A") - 1]
     assert proc._RANKS[ord("a") - 1] != proc._RANKS[0xE4 - 1]
+
+
+def test_pipeline_stage_materialises_report_locally(spark, monkeypatch):
+    import run_pipeline
+
+    prefix = "kestrel_test_mba_4030_pipe_"
+    fx.write_gold(spark, f"spark_catalog.{prefix}gold", fx.edge_tables())
+    summary = run_pipeline.main(["--prefix", prefix, "--stages", "balance_per_customer", "--strict"], spark=spark)
+    assert summary["status"] == "succeeded" and summary["stages"][0]["status"] == "ok", summary["stages"]
+    report = spark.table(f"spark_catalog.{prefix}gold.{proc.REPORT_TABLE}").collect()
+    assert fx.canonical_rows(report) == sorted(EXPECTED["report"])
+
+
+def test_non_1252_gold_names_compare_as_varchar(spark):
+    """U+0191 is not in code page 1252; SQL Server would store its best fit (U+0192), so both spellings match."""
+    name = "'\u0191lorin Kestrel'"
+    for param in ("ƒlorin", "Ƒlorin", "ƑLORIN K"):
+        assert spark.sql(f"SELECT {proc.like_sql(name, ':p')}", args={"p": param}).first()[0] is True
+
+
+@pytest.mark.parametrize("expr", ["CAST(922337203685477.5808 AS DECIMAL(19,4))",
+                                  "CAST(-922337203685477.5808 AS DECIMAL(19,4))"])
+def test_money_overflow_raises(spark, expr):
+    with pytest.raises(Exception, match="Arithmetic overflow"):
+        spark.sql(f"SELECT {proc._money(expr)}").collect()
+    assert spark.sql(f"SELECT {proc._money('CAST(922337203685477.5807 AS DECIMAL(19,4))')}").first()[0] is not None
