@@ -51,9 +51,7 @@ def _typed(account_df: DataFrame) -> DataFrame:
     if "_ingested_at" in account_df.columns:
         # Bronze may keep ingestion history; the newest ingestion is the current full snapshot (Talend reloads all).
         latest = account_df.agg(F.max("_ingested_at").alias("_latest_ingest"))
-        typed = typed.join(F.broadcast(latest), F.col("_ingested_at") == F.col("_latest_ingest")).drop(
-            "_latest_ingest"
-        )
+        typed = typed.join(F.broadcast(latest), F.col("_ingested_at") == F.col("_latest_ingest")).drop("_latest_ingest")
     field_reason = F.concat_ws(
         ";",
         F.when(F.col("account_id").isNull(), "account_id_null"),
