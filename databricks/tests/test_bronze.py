@@ -95,3 +95,35 @@ def test_empty_source_fails(spark, tmp_path):
     (tmp_path / "extracted" / "branch.csv").write_text("branch_id,branch_name,branch_location\n", encoding="utf-8")
     with pytest.raises(ValueError, match="empty"):
         bronze.run(spark, PREFIX, source=tmp_path, tables=("branch",))
+
+
+def test_empty_later_source_writes_nothing(spark, tmp_path):
+    import pytest
+
+    prefix = "kestrel_bronze_atomic_ut_"
+    (tmp_path / "extracted").mkdir()
+    (tmp_path / "extracted" / "state.csv").write_text("state_id,state_name\n1,A\n", encoding="utf-8")
+    (tmp_path / "extracted" / "branch.csv").write_text("branch_id,branch_name,branch_location\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="empty"):
+        bronze.run(spark, prefix, source=tmp_path, tables=("state", "branch"))
+    assert not utils.table_exists(spark, config.table("bronze", "state", prefix))
+
+
+def test_append_adds_row_number_to_legacy_table_but_rejects_header_drift(spark, tmp_path):
+    import pytest
+
+    prefix = "kestrel_bronze_legacy_ut_"
+    name = config.table("bronze", "state", prefix)
+    utils.create_schemas(spark, prefix, layers=("bronze",))
+    legacy = bronze.to_dataframe(spark, ["state_id", "state_name"], [["1", "A"]], "x", dt.datetime.now(dt.timezone.utc))
+    utils.overwrite_table(legacy.drop("_row_number"), name)
+    (tmp_path / "extracted").mkdir()
+    src = tmp_path / "extracted" / "state.csv"
+    src.write_text("state_id,state_name\n2,B\n", encoding="utf-8")
+    assert bronze.run(spark, prefix, source=tmp_path, tables=("state",)) == {"state": 1}
+    latest = utils.latest_batch(spark, name).collect()
+    assert [(r.state_id, r.state_name, r._row_number) for r in latest] == [("2", "B", 1)]
+    src.write_text("state_id,state_label\n3,C\n", encoding="utf-8")
+    with pytest.raises(Exception):
+        bronze.run(spark, prefix, source=tmp_path, tables=("state",))
+    assert "state_label" not in spark.table(name).columns
