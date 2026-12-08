@@ -15,7 +15,7 @@ SET NOCOUNT ON;
 TRUNCATE TABLE dbo.FactTransaction;
 
 DECLARE @united TABLE (
-    merge_order INT, src_row INT, transaction_id INT, account_id INT, transaction_date DATETIME2(0),
+    merge_order INT, src_row INT, transaction_id INT, account_id INT, transaction_date DATETIME2(3),
     amount INT, transaction_type VARCHAR(4000), branch_id INT
 );
 
@@ -32,12 +32,12 @@ FROM talend_stage.dbo.transaction_excel AS e;
 INSERT INTO @united
 SELECT 3, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)),
        CAST(r.transaction_id AS INT), CAST(r.account_id AS INT),
-       CONVERT(DATETIME2(0), r.transaction_date, 105),
+       CONVERT(DATETIME2(3), r.transaction_date, 105),
        CAST(r.amount AS INT), r.transaction_type, CAST(r.branch_id AS INT)
 FROM talend_stage.dbo.transaction_csv_raw AS r
 WHERE LEN(r.transaction_id) > 0;   -- REMOVE_EMPTY_ROW=true
 
-DECLARE @id INT, @acct INT, @dt DATETIME2(0), @amt INT, @type VARCHAR(4000), @branch INT;
+DECLARE @id INT, @acct INT, @dt DATETIME2(3), @amt INT, @type VARCHAR(4000), @branch INT;
 DECLARE uniq CURSOR LOCAL FAST_FORWARD FOR
     SELECT transaction_id, account_id, transaction_date, amount, transaction_type, branch_id
     FROM (
