@@ -65,6 +65,23 @@ def overwrite_table(df, full_name, comment=None):
     return df.sparkSession.table(full_name).count()
 
 
+def append_table(df, full_name, comment=None):
+    """Append df to a Delta table (created on first write); returns the appended row count."""
+    df.write.format("delta").mode("append").saveAsTable(full_name)
+    if comment:
+        escaped = comment.replace("\\", "\\\\").replace("'", "\\'")
+        df.sparkSession.sql(f"COMMENT ON TABLE {full_name} IS '{escaped}'")
+    return df.count()
+
+
+def latest_batch(spark, full_name):
+    """Rows of the newest bronze ingestion batch (`_ingested_at = max(_ingested_at)`, CONTRACT.md)."""
+    from pyspark.sql import functions as F
+
+    df = spark.table(full_name)
+    return df.where(F.col("_ingested_at") == df.agg(F.max("_ingested_at")).first()[0])
+
+
 def table_exists(spark, full_name):
     return spark.catalog.tableExists(full_name)
 

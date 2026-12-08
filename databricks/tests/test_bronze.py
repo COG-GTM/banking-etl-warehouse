@@ -3,7 +3,7 @@ import datetime as dt
 
 from pyspark.sql.types import StringType, TimestampType
 
-from kestrel_etl import bronze, config
+from kestrel_etl import bronze, config, utils
 
 PREFIX = "kestrel_bronze_ut_"
 EXPECTED = {"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10,
@@ -50,13 +50,14 @@ def test_run_writes_all_string_tables(spark):
     counts = bronze.run(spark, PREFIX)
     assert counts == EXPECTED
     for name, n in EXPECTED.items():
-        df = spark.table(config.table("bronze", name, PREFIX))
+        df = utils.latest_batch(spark, config.table("bronze", name, PREFIX))
         assert df.count() == n
+        assert df.select("_ingested_at").distinct().count() == 1
         fields = {f.name: f.dataType for f in df.schema.fields}
         assert fields.pop("_ingested_at") == TimestampType()
         assert all(t == StringType() for t in fields.values()), name
         assert df.select("_source").distinct().count() == 1
-    acct = spark.table(config.table("bronze", "account", PREFIX)).orderBy("account_id").first()
+    acct = utils.latest_batch(spark, config.table("bronze", "account", PREFIX)).orderBy("account_id").first()
     assert acct["_source"] == "sample.bak:dbo.account"
 
 
@@ -73,6 +74,12 @@ def test_ingested_at_is_utc_instant(spark):
         spark.conf.set("spark.sql.session.timeZone", "UTC")
 
 
-def test_run_is_idempotent(spark):
+def test_run_appends_one_batch_per_table(spark):
+    name = config.table("bronze", "branch", PREFIX)
+    bronze.run(spark, PREFIX, tables=("branch",))
+    before = spark.table(name).count()
     assert bronze.run(spark, PREFIX, tables=("branch",)) == {"branch": 5}
-    assert spark.table(config.table("bronze", "branch", PREFIX)).count() == 5
+    assert spark.table(name).count() == before + 5
+    assert spark.table(name).where("_ingested_at IS NULL").count() == 0
+    latest = utils.latest_batch(spark, name)
+    assert latest.count() == 5 and latest.select("_ingested_at").distinct().count() == 1

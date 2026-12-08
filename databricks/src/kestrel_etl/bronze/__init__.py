@@ -86,14 +86,17 @@ def to_dataframe(spark, header, rows, source, ingested_at):
 
 
 def run(spark, prefix=None, source=None, catalog=None, tables=TABLES):
-    """Overwrite <catalog>.<prefix>bronze.<name> for every source; returns {name: row_count}."""
+    """Append one batch per source to <catalog>.<prefix>bronze.<name>; returns {name: batch_row_count}.
+
+    Bronze is append-only history: every row of a table's batch shares one `_ingested_at` (tz-aware UTC, so the
+    same instant in any session time zone); loaders read the latest batch (`utils.latest_batch`).
+    """
     utils.create_schemas(spark, prefix, layers=("bronze",), catalog=catalog)
-    ingested_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)  # tz-aware: same instant in any session tz
     counts = {}
     for name in tables:
         header, rows, label = read_source(name, source)
-        df = to_dataframe(spark, header, rows, label, ingested_at)
-        counts[name] = utils.overwrite_table(
+        df = to_dataframe(spark, header, rows, label, dt.datetime.now(dt.timezone.utc))
+        counts[name] = utils.append_table(
             df, config.table("bronze", name, prefix, catalog), comment=f"Kestrel Bank bronze: raw {label} (all STRING)"
         )
     return counts
