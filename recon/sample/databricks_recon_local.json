@@ -1,0 +1,349 @@
+{
+ "engine": "databricks",
+ "generated_at": "2026-12-08T19:13:09+00:00",
+ "databricks_run_id": null,
+ "catalog": "spark_catalog",
+ "gold_schema": "kestrel_fs_1796750899_local_gold",
+ "recon_schema": "kestrel_fs_1796750899_local_recon",
+ "spark_version": "4.0.1",
+ "tables": [
+  {
+   "name": "dim_branch",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_branch",
+   "row_count": 5,
+   "checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+   "columns": {
+    "BranchID": "228597088508b914a25a0845203cbf47aa658d087d1bdfb72c7f1cb2b0d334f7",
+    "BranchName": "9a24cc400e881b0110ac889629045da4b0cebcf1bca98cf9acfc2a7288e7ea03",
+    "BranchLocation": "2ba6ea0478226c8ae68a5cf1158607ffdddb2000041dd089f27cc20eca731b08"
+   },
+   "target_columns": {
+    "BranchID": {
+     "name": "BranchID",
+     "type": "int"
+    },
+    "BranchName": {
+     "name": "BranchName",
+     "type": "string"
+    },
+    "BranchLocation": {
+     "name": "BranchLocation",
+     "type": "string"
+    }
+   },
+   "row_hashes": {
+    "1": "fa708b12b0f6c78c94c264caba70de21a18b45fe1e22d32311a92b77cca68ac2",
+    "2": "32493ffb8d4a6170a090bafa758dd11635dac2811724acab468242d69eee7354",
+    "3": "617db62447b68dafdfadc6f761744f19ae3ddd24ff3161125b56985c97c87926",
+    "4": "a2fc37e55599120c4c48beaeb6b6191b157778e044dd7a63857732206b0e1f82",
+    "5": "a22d262cd110596cc83085ae8ca5c7a0d2fb5dca353cc69e8639663a90d0a950"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "dim_account",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_account",
+   "row_count": 21,
+   "checksum": "9e75918b3e238cf0b5849c7f7dcb557f08fed55e009f4533b7a226856d5ea3f4",
+   "columns": {
+    "AccountID": "af123c55b49712db00e00a8667e02607e77c3c8b8929b0b4a4bb42528c299083",
+    "CustomerID": "c9b331740606ea4953842afe6aa267a281991ad2fd56c45e609920e63d7f1934",
+    "AccountType": "cfb7c00703ecc439163048ba775e2dedcbed48b1909ee3f7af6d0d4168d9230c",
+    "Balance": "1d061872b5afb5bb630ae17a571298941fabc1b644f9e0890995316953f58d31",
+    "DateOpened": "f21fa735e834939d4bf7889c6c37274c3da8225acf3b739ad00c01cd7b7d54f8",
+    "Status": "36f6088bdd2ee05b2ecdac0fd3deddef288d686c69b1927feffe9c6168d268a8"
+   },
+   "target_columns": {
+    "AccountID": {
+     "name": "AccountID",
+     "type": "int"
+    },
+    "CustomerID": {
+     "name": "CustomerID",
+     "type": "int"
+    },
+    "AccountType": {
+     "name": "AccountType",
+     "type": "string"
+    },
+    "Balance": {
+     "name": "Balance",
+     "type": "decimal(19,4)"
+    },
+    "DateOpened": {
+     "name": "DateOpened",
+     "type": "date"
+    },
+    "Status": {
+     "name": "Status",
+     "type": "string"
+    }
+   },
+   "row_hashes": {
+    "1": "a52f9fbb28b58ca1bcad2184da152e58c45fa3da4d00294ff660e3be9bef6d42",
+    "10": "69fd532dc133435289b8b6fa8974ac871e91dfbf6eb264ab7a5a10bd38211e65",
+    "11": "42ee7655a3b75c8bad8c4fb84cebbff4e7b5de2709aeec00f808fc8dfd33d2c3",
+    "12": "210c18e15a0926b2ecde35edc7f155cbedfbc44116db9c1cdc362374a20be5af",
+    "13": "5959e05c6cec8e3ff61b4e3249b6185496cc45f82d183a644e572f240256657b",
+    "14": "0c6a1669920448c37b049eb79d57d192f705a0cfdf7f1c49c13cbb2f6b2a16ca",
+    "15": "0dff7e4375694964c85b85339e9be1a58e5f2970319d8185a2008c80600776d8",
+    "16": "5d9f8e3e09a073aaaa838b8a733b975af2d2bc0291ea18360b1f149585d3a78e",
+    "17": "dcdc41032cc3b6091ff5c3f7f23d14d7a322c0500e3879cb6059c1d5e78a29c4",
+    "18": "da3939d585f789a81d041b618ffe6801b00e80408731fae27df5d9454d23ab68",
+    "19": "e63dc7e6e093cb6a110ffd083c11ab9e7c66e386d771c3aa44dfcd1397218222",
+    "2": "8b70813f5d33ec50fcd3bf6d6607613fd62446b5aa5d6a6266daa002f1761638",
+    "20": "7d4f54ec46c496da37b1987e94c48e6e8bc4d7d9bee2b0b21613eb63c7ef2dac",
+    "21": "d9e93ea3d6abd1379e7d0faccc0781aadf191a62fec4a713c777c4d186c1cef2",
+    "3": "86ca9a51d3dc7e97d8cfcd59ff6f3ff4653168e006b85aee2c1a73de7b5ba62d",
+    "4": "b648aa9d5044703e32ee72ce25a5731fd5aa7eb0e5c7be7c6c786e9612f1d5d4",
+    "5": "f633a0b5970c8dcec18b4158a6aa700ba4a32d5ee797d00109918d68cce332b3",
+    "6": "0b3468ca814a732dc1609bfd14411ffb2a47f4e2044e5a63f3b4589ec639d1c1",
+    "7": "13c7e51f41b41f2b0a199762ca6c076f4d5014fd7eafb8bc981370257515d373",
+    "8": "ebe8e7d423deb2565666b63276966f7831371ceeb0b1316a6f9b2281ef3b66bb",
+    "9": "4f01c1d03015c1aa7089653ef2bdf71e70104c0e40002aa120e7012a86c82ee5"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "dim_customer",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_customer",
+   "row_count": 20,
+   "checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+   "columns": {
+    "CustomerID": "1bf1eed988ce399ca104ac1053bf6a5386d9e9c93449740730bfd69290c13ec4",
+    "CustomerName": "5d9b0ec390a2e43030c592bb04306ef4cff9c2c188665881e3ed6a05df9a2cf4",
+    "Address": "39cf4f0aa321b2a3a8629fd88e4057a375bd06da74dae9de9d0ef5dac7169446",
+    "CityName": "c6307690a79a9d6e0b4e88e9b271398522feddb1ab7d27810e6b9cf4f13ffbb0",
+    "StateName": "9277292199e3f6774771797a90fe5148e8fce87c600de56c34f099dd65f8fe78",
+    "Age": "4c2ba856cf18c24ee4a2bb6a5a295ecb326ae48dbd363d5815629df1d3870035",
+    "Gender": "af8d9e2a9482a203b70efd88ccc64aed963ca2540d7d2ca67a437fc57a28953b",
+    "Email": "ca2f73e727ad1a02c856d30e3634dfaaa6dedd24872ac3c6cc4f023561792f64"
+   },
+   "target_columns": {
+    "CustomerID": {
+     "name": "CustomerID",
+     "type": "int"
+    },
+    "CustomerName": {
+     "name": "CustomerName",
+     "type": "string"
+    },
+    "Address": {
+     "name": "Address",
+     "type": "string"
+    },
+    "CityName": {
+     "name": "CityName",
+     "type": "string"
+    },
+    "StateName": {
+     "name": "StateName",
+     "type": "string"
+    },
+    "Age": {
+     "name": "Age",
+     "type": "int"
+    },
+    "Gender": {
+     "name": "Gender",
+     "type": "string"
+    },
+    "Email": {
+     "name": "Email",
+     "type": "string"
+    }
+   },
+   "row_hashes": {
+    "1": "4f1b083133fabf438404ef5d56ea388d367858026811bc2a0be9e5fbce885916",
+    "10": "974606a2f9cdc74808e80971331c116cb13c935e0a3f9941e921ee8822d5d8eb",
+    "11": "011549236b2448a0fd46501137c67de8554135038349e42524cef2d16461cf56",
+    "12": "c6bed838c47333fedadd66a02ea1b52b27d3cb9080a8a59e611961469033d1a5",
+    "13": "06daa233fb704cb87e6c960bd448f9e3289997b6b15a625e88612f5302bc9c3f",
+    "14": "43bf5abe492668bbbd09ae1ee4cdc7f91ab9854969eb430136f8ff37ec586127",
+    "15": "06d578b9db0d5e7bef32bbd8b4af1d42a0638244279f4c62b30eb18ad2c3d3d0",
+    "16": "9a81921c763c389fb62b3493ccf2fbd54d82bbf52260226411ea81cb5ac60424",
+    "17": "da9289b7a38d204664e70d0e3a01dd6431e6e83d0b534a7d2dd86b53ed29f71f",
+    "18": "1a9b9cb156f18a4dd3db9947125d90b9da69809a56f0197022892156c2939fb9",
+    "19": "9ee58a304c6307e2684afb4e026ea53f0844d6347ba0757937672523ad5511f7",
+    "2": "79e1a6a2a1b39ec800b625f1a6edec467726b79393e3fd3cae233c2bb5b68654",
+    "20": "2c7c9009e94dd106931a66867d725cfaaa3e2257d6224e9304ceb171d920534b",
+    "3": "1847928a139a5274daf561e66b260fbf67a1a36b2a47243cfcf5d650cbbf92cc",
+    "4": "43fe246a1b91714252dc846057fb06103f158184e521c4a94b35cf72790a5615",
+    "5": "e06c9cdde455de1ee1d2dd72a52c8ee2b4351a9c981cdad7b7dd4341ef5e8b89",
+    "6": "e18f951b7fc9ec5b6f9ebc69e96e9a59dc8a152b9f31e08ce4e8b7d6248b59b0",
+    "7": "d9f89dcf93ab3cc734228a40d91389fce13071e7fc691b49a1e83564e8180939",
+    "8": "62bf39ecd0f31cabb8e8fb44c08d390108ddc69fa5efc4156d96fd73c7e9a252",
+    "9": "58f902e547333e10e8d0e3251810ef66e5d039a13f4d16fca833d4a79be735b3"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "fact_transaction",
+   "kind": "table",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.fact_transaction",
+   "row_count": 22,
+   "checksum": "b7d5480af3917514a31e074437cf68ec30bc367f3af64e26433cb7db85d596bf",
+   "columns": {
+    "TransactionID": "b969007b4fca19a2657222a49abb3c791fe67a60cc48d473d205589ef878c54d",
+    "AccountID": "9690979ce472263831e542d79851eecfc0e50d591e285024cae70a9aefab1842",
+    "TransactionDate": "5f79e908f06cb63a67ab205ad0695796f35d876819379fd6b6779bc18817abdd",
+    "Amount": "44411fb53e0db064537b1ae076e47ae710dc6199e3107593c77f47a29f8bb2c5",
+    "TransactionType": "96af6b9681dad037a8f2c99f1f021485711c448c0a714ae6599891167a605c4a",
+    "BranchID": "6a9bff14bebbce3af5da67463d9577417d68ab99f08e5ec1f2319c0ba7d23b9d"
+   },
+   "target_columns": {
+    "TransactionID": {
+     "name": "TransactionID",
+     "type": "int"
+    },
+    "AccountID": {
+     "name": "AccountID",
+     "type": "int"
+    },
+    "TransactionDate": {
+     "name": "TransactionDate",
+     "type": "timestamp"
+    },
+    "Amount": {
+     "name": "Amount",
+     "type": "decimal(19,4)"
+    },
+    "TransactionType": {
+     "name": "TransactionType",
+     "type": "string"
+    },
+    "BranchID": {
+     "name": "BranchID",
+     "type": "int"
+    }
+   },
+   "row_hashes": {
+    "1": "fd2768fa6de04dcda75f6340cfd111ebfba7a88c0b75c0b8592dcf324e78323d",
+    "10": "f5ced0e81d616c95b78fe25bef46a7f644176ef1860fe0c98f4f76b47c47f5e3",
+    "11": "ecd48e6f07f0acccfea49a036f10ca3d44406f786ad5f4999339c7fd8a6216f4",
+    "12": "1f54e641c482dc8e2ecb9272c20a3de61942d556a6dfcd87e57c00873b38d6f6",
+    "13": "ad29352d769decc80f4a553aa9c1b2e165cf094e1a682c9f3060ab2753ec0bb1",
+    "14": "83941bb15f372f74b4cec119ee090258d332917524bc73f25943c538c8662939",
+    "15": "124240c6f7ff40b02cc0674c6f05e2c37a7271b60ea3d0c837851818edbbbe50",
+    "16": "e600ab1dd64fea319f6190d93948094034ab392abe47d0e92df3c42daccee29d",
+    "17": "909dbdbc7987b3fe6a173396929fdef4d9a076e806161eabe2de883729711f05",
+    "18": "8cab45caad54f6b51d2c5822167e303a8c0015c426d484286f13a973c7f9596d",
+    "19": "97eac35b6ce3539079e2b3a00ba2c7e162d8c68a2a1ad70722246085ed6e8f22",
+    "2": "8cea3ea4e7ac14f483f9146be92c5bf412943bb6bf7126d0bd6d5e3272f634d1",
+    "20": "2f0b99aad41e35621de792bbed808851885eaf98b596639610620d1a27b2ff50",
+    "21": "bd5c4ad9b58e76c4c78cf65873a3ffdc72bec5220321f33bf450c68203ca2893",
+    "22": "2d18242d01e12e787098c31e6296d2a5a512e503237eb0aeb8bd303eb23a5e43",
+    "3": "61bef5dcda442a1b55ce71fbaf142efced1e680111bf5192dc4d55a03eef438d",
+    "4": "51d89cb6c8ab33fc46e166255b10366b568a5118993fcca45f9ae68b6861972c",
+    "5": "c7795c0baf80c3cfa5fd234986ef60bca9493d8f5570ab52eda3e6c0c13f8cc5",
+    "6": "6f2afaffe2f14bef4e3062300d195c7a66abbe2e5b51f72da0019705fc24a38c",
+    "7": "812ac69d259f27bdf190340b39c821c41299dc3174473b896d74b87820f24f73",
+    "8": "eeb8d9272a2ae5f8d15f77bb5c42b7830b91152bcf03de1211ecd4b406675bc0",
+    "9": "d77af35cad395b4b5cd629bc834760bd7f4a15930592832ccd44d390d3d0ef6d"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "rpt_daily_transaction",
+   "kind": "proc",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_daily_transaction",
+   "row_count": 9,
+   "checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+   "columns": {
+    "Date": "2af194e1995949a7a36401fac07b69b9441172639cf998495216a588d6d34d8f",
+    "TotalTransactions": "7a409976fa65360ef5a6314dffc16323ea0b399de6bf0e84af8fb9d017b45bb0",
+    "TotalAmount": "77de828f452f1d76be34570a00b2c2ddb9078f0e57a6d26cb43074419923ea96"
+   },
+   "target_columns": {
+    "Date": {
+     "name": "Date",
+     "type": "date"
+    },
+    "TotalTransactions": {
+     "name": "TotalTransactions",
+     "type": "int"
+    },
+    "TotalAmount": {
+     "name": "TotalAmount",
+     "type": "decimal(19,4)"
+    }
+   },
+   "row_hashes": {
+    "2022-01-01": "69e362218548963cc5648f353a1a41dc4c73a1547201a74d81bb05f99f4bdb16",
+    "2022-01-11": "5499ffcda7feee035b527e69eaedf203f3f8de44417c542bf81aa03e29e4537f",
+    "2022-02-21": "cf5439dadf23cb8d70ff6c00fd62feb3c9aa68ee298443bf92a7bdd4bfe58536",
+    "2022-03-05": "250ace8bce9284ad5cdd189ce2645746f69a5534714360e0ec1a582564a47369",
+    "2022-03-15": "c7fd23f3c62d3e4143575ead35d3716eef400d301fc84468b92b708ac01a297c",
+    "2022-03-24": "55bca981ba14345761cf33accd8ccbef4a4e9398b241c6fcc93e4519a14b8b00",
+    "2024-01-20": "26c789bbb2ed88c50189657b8f8c05ab75b08f46ff30ecf01d172f36c2336547",
+    "2024-01-21": "f3397dc0133833636e2ba90c2d3ee6ed6b55820276b61f1a6ea9f3dec2b00dc5",
+    "2024-01-22": "1f4ba8302cadf68232d942d9ff7671fd03137b20523d740803bfec346ab9779f"
+   },
+   "status": "ok"
+  },
+  {
+   "name": "rpt_balance_per_customer",
+   "kind": "proc",
+   "fqn": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_balance_per_customer",
+   "row_count": 18,
+   "checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
+   "columns": {
+    "ParamCustomerName": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+    "CustomerName": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+    "AccountType": "4194a197d7ec9b1eae3a50644285bd4650af3f11336484d57ebacb627b50e2a2",
+    "InitialBalance": "ffc1b89fb8571e013e723ce3a93c609e73866faf8fea25e5909f350343c38e4b",
+    "CurrentBalance": "55e1500f348e6b1bda617adbbb545baa4bc55fa72e768392b4c985dc8c31d37c"
+   },
+   "target_columns": {
+    "ParamCustomerName": {
+     "name": "ParamCustomerName",
+     "type": "string"
+    },
+    "CustomerName": {
+     "name": "CustomerName",
+     "type": "string"
+    },
+    "AccountType": {
+     "name": "AccountType",
+     "type": "string"
+    },
+    "InitialBalance": {
+     "name": "InitialBalance",
+     "type": "decimal(19,4)"
+    },
+    "CurrentBalance": {
+     "name": "CurrentBalance",
+     "type": "decimal(19,4)"
+    }
+   },
+   "row_hashes": {
+    "ebe750f7201682c9f430d0ad3748b6fe2d08920bf9b5e262e663128b7c4e0b36": "ebe750f7201682c9f430d0ad3748b6fe2d08920bf9b5e262e663128b7c4e0b36",
+    "97c8c011dc4418337b2f36a248bf5b95b518d5be670b355b395b35ab9f8a4d03": "97c8c011dc4418337b2f36a248bf5b95b518d5be670b355b395b35ab9f8a4d03",
+    "d1367108886f6a31d6ac49be625ee40adbf142f7a4463715fce1c7b286a16358": "d1367108886f6a31d6ac49be625ee40adbf142f7a4463715fce1c7b286a16358",
+    "c3ec2f09ddba73898cea01911c87163aeb88994dc344c86d2621009f392660c5": "c3ec2f09ddba73898cea01911c87163aeb88994dc344c86d2621009f392660c5",
+    "2a6c6a9de73b171b9d7fc2a600d068a03d863f7d7538d061222d80f1a8fb021a": "2a6c6a9de73b171b9d7fc2a600d068a03d863f7d7538d061222d80f1a8fb021a",
+    "1fc6350c01f9701bf81bbdb6e3a0cbaa4f58238692e242a350e3e3ee1f144094": "1fc6350c01f9701bf81bbdb6e3a0cbaa4f58238692e242a350e3e3ee1f144094",
+    "3dcdab208f707c53fc139368abfb2d9aa92ed32a556d3891d8dc8dacd76e49f3": "3dcdab208f707c53fc139368abfb2d9aa92ed32a556d3891d8dc8dacd76e49f3",
+    "c6585409c5e256a95b2292b6b8e448c48bc71a4975728411855bf02613b90c37": "c6585409c5e256a95b2292b6b8e448c48bc71a4975728411855bf02613b90c37",
+    "cc9ee2b6956c5cad654d97a332621746dc69886ae6f362ed209343eefe941744": "cc9ee2b6956c5cad654d97a332621746dc69886ae6f362ed209343eefe941744",
+    "7f004c3d81a0c4570ef2201dcb3791ab0941187e07e81e6658333a47a2c6d667": "7f004c3d81a0c4570ef2201dcb3791ab0941187e07e81e6658333a47a2c6d667",
+    "91023aef0ec30a6c2c9bd57545d39ab3f4d6f9e3ed680efcc9a43f0fb39a8534": "91023aef0ec30a6c2c9bd57545d39ab3f4d6f9e3ed680efcc9a43f0fb39a8534",
+    "50a6e0d1faf9628fae435340c7e903cb28708427da85327aa7ad790a97cdc973": "50a6e0d1faf9628fae435340c7e903cb28708427da85327aa7ad790a97cdc973",
+    "b587011488e453fdf885acb41ae20c0b55350e9a8e4a8b4682acf57ae2a7aa39": "b587011488e453fdf885acb41ae20c0b55350e9a8e4a8b4682acf57ae2a7aa39",
+    "338d1bd313d49a729e1fa80f830b23d6c3bda90d999c8e6c7729f256500acaa1": "338d1bd313d49a729e1fa80f830b23d6c3bda90d999c8e6c7729f256500acaa1",
+    "b37cd000282421fabeddf9b179e5a32521c71d4579e93f4bb54970b7f2bfe592": "b37cd000282421fabeddf9b179e5a32521c71d4579e93f4bb54970b7f2bfe592",
+    "640798b180c60ae07230b374436373bc4b74008a0b0a7b5b798c844a72bfe183": "640798b180c60ae07230b374436373bc4b74008a0b0a7b5b798c844a72bfe183",
+    "9e02890b8f2dde3cc58cb1f341aae87268cd9d111c94f6d8cf079ee09e942344": "9e02890b8f2dde3cc58cb1f341aae87268cd9d111c94f6d8cf079ee09e942344",
+    "bfe1df1edd509ebe485e3400d2656ef64f25a32f8785684142cdb0bf4ad72faa": "bfe1df1edd509ebe485e3400d2656ef64f25a32f8785684142cdb0bf4ad72faa"
+   },
+   "status": "ok"
+  }
+ ],
+ "local_run": {
+  "recon_results_rows": 43,
+  "warehouse": "local Delta (tmp)"
+ }
+}

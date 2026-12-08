@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kestrel Bank · Reconciliation Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">K</div>
+      <div>
+        <div class="brand-name">Kestrel Bank</div>
+        <h1 data-testid="title">Kestrel Bank · Data Platform Migration</h1>
+      </div>
+    </div>
+    <div class="subtitle">Reconciliation: SQL Server (source) vs Databricks (target)</div>
+    <div id="exec-header" class="exec-banner" data-testid="execution-header" hidden></div>
+  </header>
+
+  <main>
+    <section id="status" class="banner loading" data-testid="verdict" role="status">Loading reconciliation results…</section>
+
+    <div id="runs" class="runs" data-testid="runs" hidden></div>
+
+    <section id="kpis" class="kpis" data-testid="kpis" hidden></section>
+
+    <section id="objects-section" hidden>
+      <h2>Objects reconciled</h2>
+      <p class="hint">Each object side by side: the legacy SQL Server output on the left, the migrated Databricks output on the right, with row counts and a whole-object checksum.</p>
+      <div id="cards" class="cards" data-testid="cards"></div>
+    </section>
+
+    <section id="matrix-section" hidden>
+      <h2>Column-hash match matrix</h2>
+      <p class="hint">Each column of each object is hashed on both platforms (canonical hash per CONTRACT.md, timestamps to the millisecond). A tick means the column holds the same values on both, including how often each value occurs; which row holds each value is covered by the whole-object checksum. A ? means a hash is missing on one platform, so that column was not compared. A ≠ means the values match but the column type differs.</p>
+      <div class="matrix-wrap"><table id="matrix" class="matrix" data-testid="matrix"></table></div>
+      <p id="matrix-focus" class="matrix-focus" data-testid="matrix-focus" aria-hidden="true" hidden></p>
+    </section>
+
+    <section id="diff-section" hidden>
+      <h2>Differences to review</h2>
+      <div id="diffs" data-testid="diffs"></div>
+    </section>
+  </main>
+
+  <footer id="footer" class="footer" data-testid="footer" hidden></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

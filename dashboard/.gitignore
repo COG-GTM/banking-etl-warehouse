@@ -1,0 +1,2 @@
+# Live reports can hold row-level values; keep them out of git.
+/reconciliation.json

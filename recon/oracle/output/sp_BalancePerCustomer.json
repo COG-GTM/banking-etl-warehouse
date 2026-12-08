@@ -1,0 +1,450 @@
+{
+  "name": "sp_BalancePerCustomer",
+  "note": "union of one call per distinct DimCustomer.CustomerName; rows within a call sorted",
+  "columns": [
+    {
+      "name": "CustomerName",
+      "type": "VARCHAR(100)"
+    },
+    {
+      "name": "AccountType",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "InitialBalance",
+      "type": "MONEY"
+    },
+    {
+      "name": "CurrentBalance",
+      "type": "MONEY"
+    }
+  ],
+  "row_count": 18,
+  "rows": [
+    {
+      "CustomerName": "AHMAD RIYANSAH",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24500000.0000"
+    },
+    {
+      "CustomerName": "ANI NURAINI",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24900000.0000"
+    },
+    {
+      "CustomerName": "ANI NURAINI",
+      "AccountType": "saving",
+      "InitialBalance": "10000000.0000",
+      "CurrentBalance": "10700000.0000"
+    },
+    {
+      "CustomerName": "BOBI RINALDO",
+      "AccountType": "saving",
+      "InitialBalance": "500000.0000",
+      "CurrentBalance": "1500000.0000"
+    },
+    {
+      "CustomerName": "BUNGA MALIKA",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24700000.0000"
+    },
+    {
+      "CustomerName": "DIMAS PRASETYO",
+      "AccountType": "checking",
+      "InitialBalance": "1500000.0000",
+      "CurrentBalance": "1350000.0000"
+    },
+    {
+      "CustomerName": "KHANSA AUDYA",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24500000.0000"
+    },
+    {
+      "CustomerName": "LISA WULANDARI",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24000000.0000"
+    },
+    {
+      "CustomerName": "LUTFI AULIA",
+      "AccountType": "saving",
+      "InitialBalance": "55000000.0000",
+      "CurrentBalance": "57500000.0000"
+    },
+    {
+      "CustomerName": "MALIKA CANTIKA",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24850000.0000"
+    },
+    {
+      "CustomerName": "MARIO ROBERT",
+      "AccountType": "saving",
+      "InitialBalance": "55000000.0000",
+      "CurrentBalance": "56500000.0000"
+    },
+    {
+      "CustomerName": "RATNA SARIASIH",
+      "AccountType": "checking",
+      "InitialBalance": "6000000.0000",
+      "CurrentBalance": "5200000.0000"
+    },
+    {
+      "CustomerName": "RIA ADDINI",
+      "AccountType": "saving",
+      "InitialBalance": "80000000.0000",
+      "CurrentBalance": "82000000.0000"
+    },
+    {
+      "CustomerName": "RIAN WIBOWO",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "24970000.0000"
+    },
+    {
+      "CustomerName": "RIO WIJAYA",
+      "AccountType": "saving",
+      "InitialBalance": "75000000.0000",
+      "CurrentBalance": "75500000.0000"
+    },
+    {
+      "CustomerName": "SHELLY JUWITA",
+      "AccountType": "checking",
+      "InitialBalance": "25000000.0000",
+      "CurrentBalance": "14000000.0000"
+    },
+    {
+      "CustomerName": "SHELLY JUWITA",
+      "AccountType": "saving",
+      "InitialBalance": "1500000.0000",
+      "CurrentBalance": "1600000.0000"
+    },
+    {
+      "CustomerName": "SUSI RAHMAWATI",
+      "AccountType": "saving",
+      "InitialBalance": "75000000.0000",
+      "CurrentBalance": "75200000.0000"
+    }
+  ],
+  "table_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+  "column_checksums": {
+    "CustomerName": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+    "AccountType": "4194a197d7ec9b1eae3a50644285bd4650af3f11336484d57ebacb627b50e2a2",
+    "InitialBalance": "ffc1b89fb8571e013e723ce3a93c609e73866faf8fea25e5909f350343c38e4b",
+    "CurrentBalance": "55e1500f348e6b1bda617adbbb545baa4bc55fa72e768392b4c985dc8c31d37c"
+  },
+  "row_hashes": [
+    "0111cb0640c11f5eed7aa53dfe9e6aa2c9ad9e08c601477b51088bbdd24aa3e2",
+    "1720b3a6117a796e8b86e972254b180fcc57262c5ca1a8b986982fa12370ad29",
+    "5d2e188f5a4f19a3bdf319553b64ea26ae445233e446bf30f6df410d3942c5d7",
+    "6238c97251c07401fa88fa85ddcd7095c5e856d1587165713e485ddf1862adbf",
+    "64cf1d5a8567ba152a7c716375888da82d70fd48e54099a717317c7eb04ffe56",
+    "65cf7ed200083d109703424f5bd085b8f0c8cf49b8d33d5bd594279b6eda9cec",
+    "6fa694c4068e28027c743e0f409131e1d8b79ccef4c1744be8eed49860873200",
+    "8401d58377e97838e05be35c507cb2421dd1734fd7829f5c9aabd38e3e0e96a7",
+    "84380af386233823d57e8a1c1f46c37d95705d16ad4a32e7e680402df66dbfa7",
+    "861a37d55a4179df7a842c87b1685fe108b9fdc8950f4f4246882b915f31782c",
+    "94e5e782bd7dfa693a737d586fa564cd6b08c563150adc7bc48a3e1eda10228a",
+    "9a121df45cc710ac47f7bdd70bf41e14e644facf1f8940d3574eb70f2c6bccc7",
+    "b35e2a792d16ac7f6dba9bae38453ea523a95b3d7a59de5978af521f47c4e445",
+    "c26bc86f71ef2e17c60a532247ce5cafda18b662170f86b3391d6d614548f35f",
+    "cc3432e4b9c636061bd9cabb69f2fa654a08538eab5f118310176d464d6ee7ce",
+    "e286a5d10cdd05aa01c1e751f135892f0b0b97b30672df501f7bc764e79c34b9",
+    "ec62cf10d644e48d97fbce5eed1f2f8b2d8c6cccc0868cab28a5c20407374f9e",
+    "f5fce57282b54007800f511d7f51b0b960e47f95076d31400968040277fd2ec9"
+  ],
+  "calls": [
+    {
+      "parameters": {
+        "customer_name": "ADAM MALIK"
+      },
+      "row_count": 0,
+      "rows": [],
+      "table_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "parameters": {
+        "customer_name": "AGUNG MULYONO"
+      },
+      "row_count": 0,
+      "rows": [],
+      "table_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "parameters": {
+        "customer_name": "AHMAD RIYANSAH"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "AHMAD RIYANSAH",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24500000.0000"
+        }
+      ],
+      "table_checksum": "bec970574880e37e55412c9b7b5c8a0730c2991495d40d3e16245ed3978b71a1"
+    },
+    {
+      "parameters": {
+        "customer_name": "AJI PANGESTU"
+      },
+      "row_count": 0,
+      "rows": [],
+      "table_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "parameters": {
+        "customer_name": "ANI NURAINI"
+      },
+      "row_count": 2,
+      "rows": [
+        {
+          "CustomerName": "ANI NURAINI",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24900000.0000"
+        },
+        {
+          "CustomerName": "ANI NURAINI",
+          "AccountType": "saving",
+          "InitialBalance": "10000000.0000",
+          "CurrentBalance": "10700000.0000"
+        }
+      ],
+      "table_checksum": "e1b123de9046d64e3a9fbb81939d7d71c7932ac7d51aeb66f286f2b8b4971c39"
+    },
+    {
+      "parameters": {
+        "customer_name": "BOBI RINALDO"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "BOBI RINALDO",
+          "AccountType": "saving",
+          "InitialBalance": "500000.0000",
+          "CurrentBalance": "1500000.0000"
+        }
+      ],
+      "table_checksum": "4e060fce7066a5c47869e29a07b7bc166a7d4070afab7dc13ae02d8824ef13a1"
+    },
+    {
+      "parameters": {
+        "customer_name": "BUNGA MALIKA"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "BUNGA MALIKA",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24700000.0000"
+        }
+      ],
+      "table_checksum": "539103fc78695bfdaf6788303b7655a0cc544521ad06438a278dde6a3f7f0b63"
+    },
+    {
+      "parameters": {
+        "customer_name": "CINTYA GABRIELA"
+      },
+      "row_count": 0,
+      "rows": [],
+      "table_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "parameters": {
+        "customer_name": "DIMAS PRASETYO"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "DIMAS PRASETYO",
+          "AccountType": "checking",
+          "InitialBalance": "1500000.0000",
+          "CurrentBalance": "1350000.0000"
+        }
+      ],
+      "table_checksum": "4852c20ea0552eaecbc768e09948cd5d5c485fc7af6f5a6192f091bb8f475d6f"
+    },
+    {
+      "parameters": {
+        "customer_name": "KHANSA AUDYA"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "KHANSA AUDYA",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24500000.0000"
+        }
+      ],
+      "table_checksum": "7e1caddccebae1e0c660eca6d95cd7da3ab2602c56d34e72be8d409c2ab3c667"
+    },
+    {
+      "parameters": {
+        "customer_name": "LISA WULANDARI"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "LISA WULANDARI",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24000000.0000"
+        }
+      ],
+      "table_checksum": "a7ec020ab93009b8f02be87b945ccf86f8570cd049f58f42bf09bf6044314897"
+    },
+    {
+      "parameters": {
+        "customer_name": "LUTFI AULIA"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "LUTFI AULIA",
+          "AccountType": "saving",
+          "InitialBalance": "55000000.0000",
+          "CurrentBalance": "57500000.0000"
+        }
+      ],
+      "table_checksum": "f71408c9f2afab7de5d50ab1cfb87506f9f89f35a952ec192122af295a246acb"
+    },
+    {
+      "parameters": {
+        "customer_name": "MALIKA CANTIKA"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "MALIKA CANTIKA",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24850000.0000"
+        }
+      ],
+      "table_checksum": "55cd1c4c219a454035f3f1911c8d3ff9313bd780a52df492e64bc9c8e047547d"
+    },
+    {
+      "parameters": {
+        "customer_name": "MARIO ROBERT"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "MARIO ROBERT",
+          "AccountType": "saving",
+          "InitialBalance": "55000000.0000",
+          "CurrentBalance": "56500000.0000"
+        }
+      ],
+      "table_checksum": "6493041dd545dbfcfac991709591a1d3116cf11f82c43a3a801e30add1ee7c63"
+    },
+    {
+      "parameters": {
+        "customer_name": "RATNA SARIASIH"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "RATNA SARIASIH",
+          "AccountType": "checking",
+          "InitialBalance": "6000000.0000",
+          "CurrentBalance": "5200000.0000"
+        }
+      ],
+      "table_checksum": "2fce9323b65bdac01177f776c00144bb5374766c819d8f2e658134f6eb4f43d3"
+    },
+    {
+      "parameters": {
+        "customer_name": "RIA ADDINI"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "RIA ADDINI",
+          "AccountType": "saving",
+          "InitialBalance": "80000000.0000",
+          "CurrentBalance": "82000000.0000"
+        }
+      ],
+      "table_checksum": "5e9b5e8cb3ba2a4a98b85ad42dff75ae905c7c236957bf8e7af19f72e6f5f3a4"
+    },
+    {
+      "parameters": {
+        "customer_name": "RIAN WIBOWO"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "RIAN WIBOWO",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "24970000.0000"
+        }
+      ],
+      "table_checksum": "79e49df41790972481762211f325aa7f69754ef5ec993ea45d89f93fe24ea1a8"
+    },
+    {
+      "parameters": {
+        "customer_name": "RIO WIJAYA"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "RIO WIJAYA",
+          "AccountType": "saving",
+          "InitialBalance": "75000000.0000",
+          "CurrentBalance": "75500000.0000"
+        }
+      ],
+      "table_checksum": "99da6fac63cae5d672c0f273e0b174f7f25723545643a1f9145fd075cda08bc3"
+    },
+    {
+      "parameters": {
+        "customer_name": "SHELLY JUWITA"
+      },
+      "row_count": 2,
+      "rows": [
+        {
+          "CustomerName": "SHELLY JUWITA",
+          "AccountType": "checking",
+          "InitialBalance": "25000000.0000",
+          "CurrentBalance": "14000000.0000"
+        },
+        {
+          "CustomerName": "SHELLY JUWITA",
+          "AccountType": "saving",
+          "InitialBalance": "1500000.0000",
+          "CurrentBalance": "1600000.0000"
+        }
+      ],
+      "table_checksum": "9250399bd31b8cce560bb88cc80140141fdc25e2653e2aec3da563ab9d223078"
+    },
+    {
+      "parameters": {
+        "customer_name": "SUSI RAHMAWATI"
+      },
+      "row_count": 1,
+      "rows": [
+        {
+          "CustomerName": "SUSI RAHMAWATI",
+          "AccountType": "saving",
+          "InitialBalance": "75000000.0000",
+          "CurrentBalance": "75200000.0000"
+        }
+      ],
+      "table_checksum": "78fcfecd51abaa1f4548cc946162fdf357d4abd7dd7bc6ec99fd7ade8ddd69da"
+    }
+  ],
+  "tsql_hashbytes": {
+    "table_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+    "matches_python_canonicalizer": true
+  }
+}

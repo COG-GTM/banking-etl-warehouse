@@ -1,0 +1,577 @@
+{
+ "generated_at": "2026-12-08T19:13:41+00:00",
+ "commit_sha": "9116939ad075cdc01b61ea78489444e4cb607309",
+ "commit_sha_source": "report_checkout",
+ "databricks_run_ids": [],
+ "overall_status": "fail",
+ "summary": {
+  "match": 5,
+  "mismatch": 1,
+  "missing": 0
+ },
+ "target_engine": {
+  "engine": "databricks",
+  "spark_version": "4.0.1",
+  "catalog": "spark_catalog",
+  "gold_schema": "kestrel_fs_1796750899_local_gold",
+  "generated_at": "2026-12-08T19:13:39+00:00",
+  "local_run": {
+   "recon_results_rows": 43,
+   "warehouse": "local Delta (tmp)"
+  }
+ },
+ "legacy": {
+  "engine": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)",
+  "version": "Microsoft SQL Server 2022 (RTM-CU27-GDR) (KB5129300) - 16.0.4315.2 (X64)",
+  "container_id": "e27206353ae5",
+  "container_name": "kestrel_oracle_mssql",
+  "status": "succeeded",
+  "started_at": "2026-12-08T18:20:38.659+00:00",
+  "finished_at": "2026-12-08T18:20:44.836+00:00",
+  "steps": [
+   {
+    "name": "wait for SQL Server",
+    "kind": "startup",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:38.659+00:00",
+    "finished_at": "2026-12-08T18:20:42.684+00:00",
+    "duration_s": 4.025,
+    "rows": null
+   },
+   {
+    "name": "restore sample.bak",
+    "kind": "restore",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:42.684+00:00",
+    "finished_at": "2026-12-08T18:20:43.208+00:00",
+    "duration_s": 0.524,
+    "rows": {
+     "customer": 20,
+     "city": 52,
+     "state": 9,
+     "account": 21,
+     "branch": 5,
+     "transaction_db": 10
+    }
+   },
+   {
+    "name": "extract customer -> data_sources/extracted/customer.csv",
+    "kind": "extract",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.229+00:00",
+    "finished_at": "2026-12-08T18:20:43.229+00:00",
+    "duration_s": 0.001,
+    "rows": 20
+   },
+   {
+    "name": "extract city -> data_sources/extracted/city.csv",
+    "kind": "extract",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.237+00:00",
+    "finished_at": "2026-12-08T18:20:43.238+00:00",
+    "duration_s": 0.001,
+    "rows": 52
+   },
+   {
+    "name": "extract state -> data_sources/extracted/state.csv",
+    "kind": "extract",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.246+00:00",
+    "finished_at": "2026-12-08T18:20:43.246+00:00",
+    "duration_s": 0.0,
+    "rows": 9
+   },
+   {
+    "name": "extract account -> data_sources/extracted/account.csv",
+    "kind": "extract",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.255+00:00",
+    "finished_at": "2026-12-08T18:20:43.255+00:00",
+    "duration_s": 0.001,
+    "rows": 21
+   },
+   {
+    "name": "extract branch -> data_sources/extracted/branch.csv",
+    "kind": "extract",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.263+00:00",
+    "finished_at": "2026-12-08T18:20:43.263+00:00",
+    "duration_s": 0.0,
+    "rows": 5
+   },
+   {
+    "name": "extract transaction_db -> data_sources/extracted/transaction_db.csv",
+    "kind": "extract",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.271+00:00",
+    "finished_at": "2026-12-08T18:20:43.272+00:00",
+    "duration_s": 0.0,
+    "rows": 10
+   },
+   {
+    "name": "restore sample.bak",
+    "kind": "restore",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.272+00:00",
+    "finished_at": "2026-12-08T18:20:43.726+00:00",
+    "duration_s": 0.453,
+    "rows": {
+     "customer": 20,
+     "city": 52,
+     "state": 9,
+     "account": 21,
+     "branch": 5,
+     "transaction_db": 10
+    }
+   },
+   {
+    "name": "sql_scripts/01_create_tables.sql (as-is)",
+    "kind": "create_tables",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.734+00:00",
+    "finished_at": "2026-12-08T18:20:43.971+00:00",
+    "duration_s": 0.237,
+    "rows": {
+     "DimBranch": 0,
+     "DimAccount": 0,
+     "DimCustomer": 0,
+     "FactTransaction": 0
+    }
+   },
+   {
+    "name": "recon/oracle/sql/00_stage.sql",
+    "kind": "stage",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:43.971+00:00",
+    "finished_at": "2026-12-08T18:20:44.176+00:00",
+    "duration_s": 0.205,
+    "rows": null
+   },
+   {
+    "name": "stage transaction_csv.csv + transaction_excel.xlsx",
+    "kind": "stage",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.176+00:00",
+    "finished_at": "2026-12-08T18:20:44.218+00:00",
+    "duration_s": 0.042,
+    "rows": {
+     "transaction_csv_raw": 12,
+     "transaction_excel": 7
+    }
+   },
+   {
+    "name": "Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch",
+    "kind": "talend_load",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.219+00:00",
+    "finished_at": "2026-12-08T18:20:44.315+00:00",
+    "duration_s": 0.096,
+    "rows": 5
+   },
+   {
+    "name": "Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount",
+    "kind": "talend_load",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.315+00:00",
+    "finished_at": "2026-12-08T18:20:44.409+00:00",
+    "duration_s": 0.093,
+    "rows": 21
+   },
+   {
+    "name": "Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer",
+    "kind": "talend_load",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.409+00:00",
+    "finished_at": "2026-12-08T18:20:44.508+00:00",
+    "duration_s": 0.099,
+    "rows": 20
+   },
+   {
+    "name": "Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction",
+    "kind": "talend_load",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.508+00:00",
+    "finished_at": "2026-12-08T18:20:44.642+00:00",
+    "duration_s": 0.134,
+    "rows": 22
+   },
+   {
+    "name": "CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql)",
+    "kind": "proc_batch",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.649+00:00",
+    "finished_at": "2026-12-08T18:20:44.652+00:00",
+    "duration_s": 0.003,
+    "rows": null
+   },
+   {
+    "name": "CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql)",
+    "kind": "proc_batch",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.652+00:00",
+    "finished_at": "2026-12-08T18:20:44.655+00:00",
+    "duration_s": 0.003,
+    "rows": null
+   },
+   {
+    "name": "canonical hash fixtures (Python vs HASHBYTES)",
+    "kind": "canonical_fixtures",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.655+00:00",
+    "finished_at": "2026-12-08T18:20:44.667+00:00",
+    "duration_s": 0.012,
+    "rows": 8
+   },
+   {
+    "name": "EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22",
+    "kind": "proc_exec",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.753+00:00",
+    "finished_at": "2026-12-08T18:20:44.756+00:00",
+    "duration_s": 0.003,
+    "rows": 9
+   },
+   {
+    "name": "EXEC sp_BalancePerCustomer (one call per parameter value)",
+    "kind": "proc_exec",
+    "status": "ok",
+    "started_at": "2026-12-08T18:20:44.770+00:00",
+    "finished_at": "2026-12-08T18:20:44.795+00:00",
+    "duration_s": 0.028,
+    "rows": 18,
+    "calls": 20
+   }
+  ]
+ },
+ "databricks": {
+  "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
+  "runs": [
+   {
+    "run_id": "local-20261208T191247Z",
+    "run_url": null,
+    "task": "recon (local PySpark 4.0.1 + Delta, stand-in for serverless spark_python_task)",
+    "status": "SUCCESS",
+    "started_at": "2026-12-08T19:12:47+00:00",
+    "duration_s": 22.9,
+    "note": "local run; live Databricks run pending (service principal auth: invalid_client)"
+   }
+  ],
+  "execution": {
+   "mode": "local-oss-spark",
+   "label": "Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime engine)"
+  }
+ },
+ "tables": [
+  {
+   "name": "dim_branch",
+   "kind": "table",
+   "source_object": "DWH.dbo.DimBranch",
+   "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_branch",
+   "source_rows": 5,
+   "target_rows": 5,
+   "source_checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+   "target_checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+   "row_count_match": true,
+   "checksum_match": true,
+   "tsql_verified": true,
+   "status": "match",
+   "columns": [
+    {
+     "name": "BranchID",
+     "source_hash": "228597088508b914a25a0845203cbf47aa658d087d1bdfb72c7f1cb2b0d334f7",
+     "target_hash": "228597088508b914a25a0845203cbf47aa658d087d1bdfb72c7f1cb2b0d334f7",
+     "status": "match"
+    },
+    {
+     "name": "BranchName",
+     "source_hash": "9a24cc400e881b0110ac889629045da4b0cebcf1bca98cf9acfc2a7288e7ea03",
+     "target_hash": "9a24cc400e881b0110ac889629045da4b0cebcf1bca98cf9acfc2a7288e7ea03",
+     "status": "match"
+    },
+    {
+     "name": "BranchLocation",
+     "source_hash": "2ba6ea0478226c8ae68a5cf1158607ffdddb2000041dd089f27cc20eca731b08",
+     "target_hash": "2ba6ea0478226c8ae68a5cf1158607ffdddb2000041dd089f27cc20eca731b08",
+     "status": "match"
+    }
+   ],
+   "type_mismatches": [],
+   "diffs": {}
+  },
+  {
+   "name": "dim_account",
+   "kind": "table",
+   "source_object": "DWH.dbo.DimAccount",
+   "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_account",
+   "source_rows": 21,
+   "target_rows": 21,
+   "source_checksum": "9e75918b3e238cf0b5849c7f7dcb557f08fed55e009f4533b7a226856d5ea3f4",
+   "target_checksum": "9e75918b3e238cf0b5849c7f7dcb557f08fed55e009f4533b7a226856d5ea3f4",
+   "row_count_match": true,
+   "checksum_match": true,
+   "tsql_verified": true,
+   "status": "match",
+   "columns": [
+    {
+     "name": "AccountID",
+     "source_hash": "af123c55b49712db00e00a8667e02607e77c3c8b8929b0b4a4bb42528c299083",
+     "target_hash": "af123c55b49712db00e00a8667e02607e77c3c8b8929b0b4a4bb42528c299083",
+     "status": "match"
+    },
+    {
+     "name": "CustomerID",
+     "source_hash": "c9b331740606ea4953842afe6aa267a281991ad2fd56c45e609920e63d7f1934",
+     "target_hash": "c9b331740606ea4953842afe6aa267a281991ad2fd56c45e609920e63d7f1934",
+     "status": "match"
+    },
+    {
+     "name": "AccountType",
+     "source_hash": "cfb7c00703ecc439163048ba775e2dedcbed48b1909ee3f7af6d0d4168d9230c",
+     "target_hash": "cfb7c00703ecc439163048ba775e2dedcbed48b1909ee3f7af6d0d4168d9230c",
+     "status": "match"
+    },
+    {
+     "name": "Balance",
+     "source_hash": "1d061872b5afb5bb630ae17a571298941fabc1b644f9e0890995316953f58d31",
+     "target_hash": "1d061872b5afb5bb630ae17a571298941fabc1b644f9e0890995316953f58d31",
+     "status": "match"
+    },
+    {
+     "name": "DateOpened",
+     "source_hash": "f21fa735e834939d4bf7889c6c37274c3da8225acf3b739ad00c01cd7b7d54f8",
+     "target_hash": "f21fa735e834939d4bf7889c6c37274c3da8225acf3b739ad00c01cd7b7d54f8",
+     "status": "match"
+    },
+    {
+     "name": "Status",
+     "source_hash": "36f6088bdd2ee05b2ecdac0fd3deddef288d686c69b1927feffe9c6168d268a8",
+     "target_hash": "36f6088bdd2ee05b2ecdac0fd3deddef288d686c69b1927feffe9c6168d268a8",
+     "status": "match"
+    }
+   ],
+   "type_mismatches": [],
+   "diffs": {}
+  },
+  {
+   "name": "dim_customer",
+   "kind": "table",
+   "source_object": "DWH.dbo.DimCustomer",
+   "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.dim_customer",
+   "source_rows": 20,
+   "target_rows": 20,
+   "source_checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+   "target_checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+   "row_count_match": true,
+   "checksum_match": true,
+   "tsql_verified": true,
+   "status": "match",
+   "columns": [
+    {
+     "name": "CustomerID",
+     "source_hash": "1bf1eed988ce399ca104ac1053bf6a5386d9e9c93449740730bfd69290c13ec4",
+     "target_hash": "1bf1eed988ce399ca104ac1053bf6a5386d9e9c93449740730bfd69290c13ec4",
+     "status": "match"
+    },
+    {
+     "name": "CustomerName",
+     "source_hash": "5d9b0ec390a2e43030c592bb04306ef4cff9c2c188665881e3ed6a05df9a2cf4",
+     "target_hash": "5d9b0ec390a2e43030c592bb04306ef4cff9c2c188665881e3ed6a05df9a2cf4",
+     "status": "match"
+    },
+    {
+     "name": "Address",
+     "source_hash": "39cf4f0aa321b2a3a8629fd88e4057a375bd06da74dae9de9d0ef5dac7169446",
+     "target_hash": "39cf4f0aa321b2a3a8629fd88e4057a375bd06da74dae9de9d0ef5dac7169446",
+     "status": "match"
+    },
+    {
+     "name": "CityName",
+     "source_hash": "c6307690a79a9d6e0b4e88e9b271398522feddb1ab7d27810e6b9cf4f13ffbb0",
+     "target_hash": "c6307690a79a9d6e0b4e88e9b271398522feddb1ab7d27810e6b9cf4f13ffbb0",
+     "status": "match"
+    },
+    {
+     "name": "StateName",
+     "source_hash": "9277292199e3f6774771797a90fe5148e8fce87c600de56c34f099dd65f8fe78",
+     "target_hash": "9277292199e3f6774771797a90fe5148e8fce87c600de56c34f099dd65f8fe78",
+     "status": "match"
+    },
+    {
+     "name": "Age",
+     "source_hash": "4c2ba856cf18c24ee4a2bb6a5a295ecb326ae48dbd363d5815629df1d3870035",
+     "target_hash": "4c2ba856cf18c24ee4a2bb6a5a295ecb326ae48dbd363d5815629df1d3870035",
+     "status": "match"
+    },
+    {
+     "name": "Gender",
+     "source_hash": "af8d9e2a9482a203b70efd88ccc64aed963ca2540d7d2ca67a437fc57a28953b",
+     "target_hash": "af8d9e2a9482a203b70efd88ccc64aed963ca2540d7d2ca67a437fc57a28953b",
+     "status": "match"
+    },
+    {
+     "name": "Email",
+     "source_hash": "ca2f73e727ad1a02c856d30e3634dfaaa6dedd24872ac3c6cc4f023561792f64",
+     "target_hash": "ca2f73e727ad1a02c856d30e3634dfaaa6dedd24872ac3c6cc4f023561792f64",
+     "status": "match"
+    }
+   ],
+   "type_mismatches": [],
+   "diffs": {}
+  },
+  {
+   "name": "fact_transaction",
+   "kind": "table",
+   "source_object": "DWH.dbo.FactTransaction",
+   "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.fact_transaction",
+   "source_rows": 22,
+   "target_rows": 22,
+   "source_checksum": "b7d5480af3917514a31e074437cf68ec30bc367f3af64e26433cb7db85d596bf",
+   "target_checksum": "8d012288dd823c65e61d8e3ed2d5b05bb2cb0155c9ab6d268ebbae02f688fa64",
+   "row_count_match": true,
+   "checksum_match": false,
+   "tsql_verified": true,
+   "status": "mismatch",
+   "columns": [
+    {
+     "name": "TransactionID",
+     "source_hash": "b969007b4fca19a2657222a49abb3c791fe67a60cc48d473d205589ef878c54d",
+     "target_hash": "b969007b4fca19a2657222a49abb3c791fe67a60cc48d473d205589ef878c54d",
+     "status": "match"
+    },
+    {
+     "name": "AccountID",
+     "source_hash": "9690979ce472263831e542d79851eecfc0e50d591e285024cae70a9aefab1842",
+     "target_hash": "9690979ce472263831e542d79851eecfc0e50d591e285024cae70a9aefab1842",
+     "status": "match"
+    },
+    {
+     "name": "TransactionDate",
+     "source_hash": "5f79e908f06cb63a67ab205ad0695796f35d876819379fd6b6779bc18817abdd",
+     "target_hash": "5f79e908f06cb63a67ab205ad0695796f35d876819379fd6b6779bc18817abdd",
+     "status": "match"
+    },
+    {
+     "name": "Amount",
+     "source_hash": "44411fb53e0db064537b1ae076e47ae710dc6199e3107593c77f47a29f8bb2c5",
+     "target_hash": "1bf5e93c7bd32ef02ca68516c993aed356ed54d1f5474abe172ecd15e5b9d6f9",
+     "status": "mismatch"
+    },
+    {
+     "name": "TransactionType",
+     "source_hash": "96af6b9681dad037a8f2c99f1f021485711c448c0a714ae6599891167a605c4a",
+     "target_hash": "96af6b9681dad037a8f2c99f1f021485711c448c0a714ae6599891167a605c4a",
+     "status": "match"
+    },
+    {
+     "name": "BranchID",
+     "source_hash": "6a9bff14bebbce3af5da67463d9577417d68ab99f08e5ec1f2319c0ba7d23b9d",
+     "target_hash": "6a9bff14bebbce3af5da67463d9577417d68ab99f08e5ec1f2319c0ba7d23b9d",
+     "status": "match"
+    }
+   ],
+   "type_mismatches": [],
+   "diffs": {
+    "available": true,
+    "missing_in_target": [],
+    "extra_in_target": [],
+    "changed": [
+     {
+      "key": "3",
+      "source": "3|3|2022-01-11 08:30:00.000|10000000.0000|Transfer|1",
+      "source_hash": "61bef5dcda442a1b55ce71fbaf142efced1e680111bf5192dc4d55a03eef438d",
+      "target_hash": "930ee6d6519aee178a43fd81f24f016f5e8fc12305455d7297d91bb5e9f550c7"
+     }
+    ],
+    "counts": {
+     "missing_in_target": 0,
+     "extra_in_target": 0,
+     "changed": 1
+    }
+   }
+  },
+  {
+   "name": "rpt_daily_transaction",
+   "kind": "proc",
+   "source_object": "dbo.sp_DailyTransaction @start_date='1900-01-01', @end_date='9999-12-31'",
+   "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_daily_transaction",
+   "source_rows": 9,
+   "target_rows": 9,
+   "source_checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+   "target_checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+   "row_count_match": true,
+   "checksum_match": true,
+   "tsql_verified": true,
+   "status": "match",
+   "columns": [
+    {
+     "name": "Date",
+     "source_hash": "2af194e1995949a7a36401fac07b69b9441172639cf998495216a588d6d34d8f",
+     "target_hash": "2af194e1995949a7a36401fac07b69b9441172639cf998495216a588d6d34d8f",
+     "status": "match"
+    },
+    {
+     "name": "TotalTransactions",
+     "source_hash": "7a409976fa65360ef5a6314dffc16323ea0b399de6bf0e84af8fb9d017b45bb0",
+     "target_hash": "7a409976fa65360ef5a6314dffc16323ea0b399de6bf0e84af8fb9d017b45bb0",
+     "status": "match"
+    },
+    {
+     "name": "TotalAmount",
+     "source_hash": "77de828f452f1d76be34570a00b2c2ddb9078f0e57a6d26cb43074419923ea96",
+     "target_hash": "77de828f452f1d76be34570a00b2c2ddb9078f0e57a6d26cb43074419923ea96",
+     "status": "match"
+    }
+   ],
+   "type_mismatches": [],
+   "diffs": {}
+  },
+  {
+   "name": "rpt_balance_per_customer",
+   "kind": "proc",
+   "source_object": "dbo.sp_BalancePerCustomer @customer_name=<each DISTINCT DimCustomer.CustomerName>",
+   "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_balance_per_customer",
+   "source_rows": 18,
+   "target_rows": 18,
+   "source_checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
+   "target_checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
+   "row_count_match": true,
+   "checksum_match": true,
+   "tsql_verified": true,
+   "status": "match",
+   "columns": [
+    {
+     "name": "ParamCustomerName",
+     "source_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "target_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "status": "match"
+    },
+    {
+     "name": "CustomerName",
+     "source_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "target_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "status": "match"
+    },
+    {
+     "name": "AccountType",
+     "source_hash": "4194a197d7ec9b1eae3a50644285bd4650af3f11336484d57ebacb627b50e2a2",
+     "target_hash": "4194a197d7ec9b1eae3a50644285bd4650af3f11336484d57ebacb627b50e2a2",
+     "status": "match"
+    },
+    {
+     "name": "InitialBalance",
+     "source_hash": "ffc1b89fb8571e013e723ce3a93c609e73866faf8fea25e5909f350343c38e4b",
+     "target_hash": "ffc1b89fb8571e013e723ce3a93c609e73866faf8fea25e5909f350343c38e4b",
+     "status": "match"
+    },
+    {
+     "name": "CurrentBalance",
+     "source_hash": "55e1500f348e6b1bda617adbbb545baa4bc55fa72e768392b4c985dc8c31d37c",
+     "target_hash": "55e1500f348e6b1bda617adbbb545baa4bc55fa72e768392b4c985dc8c31d37c",
+     "status": "match"
+    }
+   ],
+   "type_mismatches": [],
+   "diffs": {}
+  }
+ ]
+}
