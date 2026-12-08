@@ -233,7 +233,7 @@ def save(spark, schema, gold, bronze):
         df.write.mode("overwrite").saveAsTable(f"{schema}.{name}")
 
 
-def test_run_writes_dq_results_and_returns_json(spark):
+def test_run_writes_dq_results_and_returns_json(spark, monkeypatch):
     gold, bronze = frames(spark, *clean_rows())
     save(spark, "spark_catalog.kdqt_gold", gold, {})
     save(spark, "spark_catalog.kdqt_bronze", {}, bronze)
@@ -243,7 +243,8 @@ def test_run_writes_dq_results_and_returns_json(spark):
     json.dumps(out)
 
     spark.sql("INSERT INTO spark_catalog.kdqt_gold.fact_transaction VALUES (1, 1, NULL, 1, 'Deposit', 1)")
-    out = checks.run(spark, "kdqt_", catalog="spark_catalog")
+    monkeypatch.setenv("KESTREL_CATALOG", "spark_catalog")  # how run_pipeline passes --catalog to stages
+    out = checks.run(spark, "kdqt_")
     assert out["overall_status"] == "FAIL" and out["summary"]["FAIL"] == 2
 
     res = spark.table(out["results_table"])
@@ -299,9 +300,9 @@ def test_seed_scratch_real_extracts_clean_then_corrupt(spark):
     assert spark.table(f"{scratch}.dim_account").where("DateOpened IS NULL").count() == 0
     assert spark.table(f"{scratch}.fact_transaction").where("TransactionDate IS NULL").count() == 0
     assert spark.table(f"{scratch}.dim_account").where("AccountID = 1").first()["DateOpened"] == date(2020, 5, 1)
-    dates = {r["TransactionID"]: r["TransactionDate"]
-             for r in spark.table(f"{scratch}.fact_transaction").where("TransactionID IN (1, 14, 16)").collect()}
-    assert dates == {1: datetime(2022, 1, 1, 9, 10), 14: datetime(2024, 1, 21, 14, 0), 16: datetime(2024, 1, 22, 9, 0)}
+    dates = {r[0]: r[1] for r in spark.table(f"{scratch}.fact_transaction").where("TransactionID IN (1, 14, 16)")
+             .selectExpr("TransactionID", "date_format(TransactionDate, 'yyyy-MM-dd HH:mm:ss.SSS')").collect()}
+    assert dates == {1: "2022-01-01 09:10:00.000", 14: "2024-01-21 14:00:00.000", 16: "2024-01-22 09:00:00.000"}
 
     seed.main(["--scratch", scratch, "--mode", "corrupt"])
     bad = {n: r["status"] for n, r in by_name(checks.run(spark, catalog="spark_catalog", schemas=schemas)["checks"]).items()}
