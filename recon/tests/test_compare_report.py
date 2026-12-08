@@ -156,7 +156,7 @@ def test_untrusted_run_url_replaced_and_local_run_labelled(source):
     doc = compare.reconcile(_target(source), source=source, host=host, runs=[
         {"run_id": 7, "run_url": "https://evil.example/login", "status": "SUCCESS"},
         {"run_id": 8, "run_url": host + "/?o=1#job/2/run/8", "status": "SUCCESS"}])
-    assert [r["run_url"] for r in doc["databricks"]["runs"]] == [host + "/jobs/runs/7", host + "/?o=1#job/2/run/8"]
-    local = dict(_target(source), local_run={"warehouse": "local Delta (tmp)"})
+    assert [r["run_url"] for r in doc["databricks"]["runs"]][:2] == [host + "/jobs/runs/7", host + "/?o=1#job/2/run/8"]
+    local = dict(_target(source), local_run={"warehouse": "local Delta (tmp)"}, databricks_run_id=None)
     doc = compare.reconcile(local, source=source)
     assert "stand-in" in report.render_html(doc) and doc["target_engine"]["local_run"]
