@@ -120,6 +120,15 @@ test('AFTER panel and header label where the pipeline ran, in both modes', async
   await expect(page.getByTestId('execution-after')).toHaveCount(0);
   await expect(page.getByTestId('run-link')).toHaveCount(4);
   expect(errors).toEqual([]);
+
+  const report = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'sample', 'reconciliation-local.json'), 'utf8'));
+  report.databricks.execution = { mode: 'databricks-classic' };
+  await page.route('**/unlabelled.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
+  errors = await open(page, 'unlabelled.json', testInfo);
+  await expect(header).toHaveClass(/\blocal\b/);
+  await expect(header).toHaveText('!Execution mode: databricks-classic');
+  await expect(header).not.toContainText('open-source');
+  expect(errors).toEqual([]);
 });
 
 test('full checksum is reachable from the keyboard', async ({ page }, testInfo) => {

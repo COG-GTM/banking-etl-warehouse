@@ -212,7 +212,10 @@
 
   function execBanner(exec, testid) {
     var live = /^databricks-serverless$/i.test(exec.mode || '');
-    var text = exec.label ? String(exec.label) : (live ? 'Executed on Databricks serverless' : LOCAL_LABEL);
+    var text = exec.label ? String(exec.label)
+      : live ? 'Executed on Databricks serverless'
+      : /^local-oss-spark$/i.test(exec.mode || '') ? LOCAL_LABEL
+      : 'Execution mode: ' + (exec.mode ? String(exec.mode) : 'not stated');
     return el('div', { class: 'exec-banner ' + (live ? 'live' : 'local'), 'data-testid': testid, 'data-mode': exec.mode || '', role: 'note' }, [
       el('span', { class: 'exec-icon', 'aria-hidden': 'true', text: live ? '✓' : '!' }),
       el('span', { text: text })

@@ -84,7 +84,7 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
   per-table breakdown.
 - `databricks.execution` (optional) says where the AFTER pipeline ran. Its `label` is shown as a banner in the header
   and in the AFTER panel: amber for `mode: "local-oss-spark"`, green for `"databricks-serverless"` (any other mode
-  is amber). Without `execution`, no banner is shown. Locally, `runs[]` holds one entry per pipeline stage with
+  is amber; with no `label`, it reads `Execution mode: <mode>`). Without `execution`, no banner is shown. Locally, `runs[]` holds one entry per pipeline stage with
   `run_id` `local-<ts>` and no `run_url`, so the ID is shown as plain text.
 - `databricks.row_counts` (optional) is a `{table: count}` map, shown as a total with a per-table breakdown.
   Only `http(s)` run URLs become links.
