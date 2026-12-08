@@ -2,7 +2,7 @@
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -298,6 +298,10 @@ def test_seed_scratch_real_extracts_clean_then_corrupt(spark):
     assert fact["fk_rejected_keys"] == [23, 24, 25]
     assert spark.table(f"{scratch}.dim_account").where("DateOpened IS NULL").count() == 0
     assert spark.table(f"{scratch}.fact_transaction").where("TransactionDate IS NULL").count() == 0
+    assert spark.table(f"{scratch}.dim_account").where("AccountID = 1").first()["DateOpened"] == date(2020, 5, 1)
+    dates = {r["TransactionID"]: r["TransactionDate"]
+             for r in spark.table(f"{scratch}.fact_transaction").where("TransactionID IN (1, 14, 16)").collect()}
+    assert dates == {1: datetime(2022, 1, 1, 9, 10), 14: datetime(2024, 1, 21, 14, 0), 16: datetime(2024, 1, 22, 9, 0)}
 
     seed.main(["--scratch", scratch, "--mode", "corrupt"])
     bad = {n: r["status"] for n, r in by_name(checks.run(spark, catalog="spark_catalog", schemas=schemas)["checks"]).items()}
