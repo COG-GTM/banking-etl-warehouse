@@ -1,0 +1,109 @@
+{
+ "engine": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)",
+ "version": "Microsoft SQL Server 2022 (RTM-CU27-GDR) (KB5129300) - 16.0.4315.2 (X64)",
+ "container_name": "kestrel-mssql-recon",
+ "container_id": "b9fa627c7665",
+ "started_at": "2026-12-08T17:36:53.335+00:00",
+ "finished_at": "2026-12-08T17:36:55.012+00:00",
+ "producer": "recon/oracle_fallback.py",
+ "steps": [
+  {
+   "name": "RESTORE DATABASE sample FROM data_sources/sample.bak",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:53.381+00:00",
+   "finished_at": "2026-12-08T17:36:54.215+00:00",
+   "duration_s": 0.834
+  },
+  {
+   "name": "sql_scripts/01_create_tables.sql (DWH star schema)",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.245+00:00",
+   "finished_at": "2026-12-08T17:36:54.420+00:00",
+   "duration_s": 0.174
+  },
+  {
+   "name": "02_create_procedures.sql: CREATE PROCEDURE sp_DailyTransaction",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.434+00:00",
+   "finished_at": "2026-12-08T17:36:54.437+00:00",
+   "duration_s": 0.003
+  },
+  {
+   "name": "02_create_procedures.sql: CREATE PROCEDURE sp_BalancePerCustomer",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.437+00:00",
+   "finished_at": "2026-12-08T17:36:54.439+00:00",
+   "duration_s": 0.002
+  },
+  {
+   "name": "stage data_sources/transaction_excel.xlsx -> dbo.stg_transaction_excel",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.605+00:00",
+   "finished_at": "2026-12-08T17:36:54.626+00:00",
+   "duration_s": 0.021,
+   "rows": 7
+  },
+  {
+   "name": "stage data_sources/transaction_csv.csv -> dbo.stg_transaction_csv",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.628+00:00",
+   "finished_at": "2026-12-08T17:36:54.666+00:00",
+   "duration_s": 0.038,
+   "rows": 12
+  },
+  {
+   "name": "Talend Load_DimBranch (T-SQL equivalent)",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.666+00:00",
+   "finished_at": "2026-12-08T17:36:54.673+00:00",
+   "duration_s": 0.007,
+   "rows": 5
+  },
+  {
+   "name": "Talend Load_DimAccount (T-SQL equivalent)",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.673+00:00",
+   "finished_at": "2026-12-08T17:36:54.677+00:00",
+   "duration_s": 0.005,
+   "rows": 21
+  },
+  {
+   "name": "Talend Load_DimCustomer (T-SQL equivalent)",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.678+00:00",
+   "finished_at": "2026-12-08T17:36:54.682+00:00",
+   "duration_s": 0.004,
+   "rows": 20
+  },
+  {
+   "name": "Talend Load_FactTransaction (T-SQL equivalent)",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.682+00:00",
+   "finished_at": "2026-12-08T17:36:54.713+00:00",
+   "duration_s": 0.031,
+   "rows": 22
+  },
+  {
+   "name": "EXEC dbo.sp_DailyTransaction @start_date='1900-01-01', @end_date='9999-12-31'",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.881+00:00",
+   "finished_at": "2026-12-08T17:36:54.898+00:00",
+   "duration_s": 0.017,
+   "rows": 9
+  },
+  {
+   "name": "EXEC dbo.sp_BalancePerCustomer @customer_name=''",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.911+00:00",
+   "finished_at": "2026-12-08T17:36:54.935+00:00",
+   "duration_s": 0.025,
+   "rows": 18
+  },
+  {
+   "name": "export tables + proc results to recon/oracle/output/*.json, T-SQL HASHBYTES metrics",
+   "status": "succeeded",
+   "started_at": "2026-12-08T17:36:54.721+00:00",
+   "finished_at": "2026-12-08T17:36:54.976+00:00"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+"""compare.py / report.py against the committed SQL Server oracle export."""
+import copy
+import json
+
+import pytest
+
+import compare
+import report
+
+
+@pytest.fixture(scope="module")
+def source():
+    return compare.load_source()
+
+
+def _target(source):
+    return {"engine": "databricks", "databricks_run_id": "987654321", "tables": [
+        {"name": n, "kind": "table", "status": "ok", "fqn": f"migration_demo.p_gold.{n}", **copy.deepcopy(m)}
+        for n, m in source.items()]}
+
+
+def test_source_python_equals_tsql(source):
+    assert len(source) == 6 and all(m["tsql_verified"] for m in source.values())
+
+
+def test_source_rejects_tsql_disagreement(tmp_path):
+    for f in compare.os.listdir(compare.ORACLE_DIR):
+        (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
+    m = json.loads((tmp_path / "tsql_metrics.json").read_text())
+    m["tables"]["dim_branch"]["checksum"] = "0" * 64
+    (tmp_path / "tsql_metrics.json").write_text(json.dumps(m))
+    with pytest.raises(compare.SourceEnginesDisagree):
+        compare.load_source(str(tmp_path))
+
+
+def test_reconcile_pass(source):
+    doc = compare.reconcile(_target(source), source=source, host="https://dbc-x.cloud.databricks.com",
+                            runs=[{"run_id": 111, "task": "load_fact_transaction", "status": "SUCCESS"}])
+    assert doc["overall_status"] == "pass"
+    assert set(doc) >= {"generated_at", "commit_sha", "databricks_run_ids", "overall_status", "tables", "legacy",
+                        "databricks"}
+    assert doc["databricks_run_ids"] == ["111", "987654321"]
+    assert doc["databricks"]["runs"][0]["run_url"] == "https://dbc-x.cloud.databricks.com/jobs/runs/111"
+    assert doc["legacy"]["engine"].startswith("SQL Server 2022") and doc["legacy"]["steps"]
+    t = doc["tables"][0]
+    assert set(t) >= {"name", "kind", "source_rows", "target_rows", "source_checksum", "target_checksum", "status",
+                      "columns", "diffs"}
+    assert set(t["columns"][0]) == {"name", "source_hash", "target_hash", "status"}
+
+
+def test_reconcile_reports_differing_keys(source):
+    target = _target(source)
+    fact = next(t for t in target["tables"] if t["name"] == "fact_transaction")
+    key = sorted(fact["rows"])[2]
+    fact["rows"][key] = fact["rows"][key] + "X"
+    fact["rows"].pop(sorted(fact["rows"])[0])
+    fact["checksum"], fact["row_count"] = "f" * 64, fact["row_count"] - 1
+    fact["columns"]["TransactionType"] = "e" * 64
+    doc = compare.reconcile(target, source=source, host=None)
+    t = next(t for t in doc["tables"] if t["name"] == "fact_transaction")
+    assert doc["overall_status"] == "fail" and t["status"] == "mismatch" and not t["row_count_match"]
+    assert [c["status"] for c in t["columns"] if c["name"] == "TransactionType"] == ["mismatch"]
+    assert t["diffs"]["missing_in_target"] == [sorted(source["fact_transaction"]["rows"])[0]]
+    assert [c["key"] for c in t["diffs"]["changed"]] == [key]
+
+
+def test_reconcile_missing_table_is_incomplete(source):
+    target = _target(source)
+    target["tables"] = [t for t in target["tables"] if t["name"] != "rpt_daily_transaction"]
+    doc = compare.reconcile(target, source=source)
+    assert doc["overall_status"] == "incomplete"
+
+
+def test_load_target_from_job_stdout(source):
+    stdout = "noise\n" + compare.BEGIN + "\n" + json.dumps(_target(source)) + "\n" + compare.END + "\nrecon summary"
+    assert compare.load_target(stdout)["databricks_run_id"] == "987654321"
+
+
+def test_report_html_self_contained_and_branded(source, tmp_path):
+    doc = compare.reconcile(_target(source), source=source, host="https://dbc-x.cloud.databricks.com")
+    html_path, json_path = report.write(doc, str(tmp_path))
+    html = open(html_path, encoding="utf-8").read()
+    for needle in ("#1B5E50", "#123F36", '<div class="mark">K</div>', "Kestrel Bank", "BEFORE", "AFTER",
+                   "https://dbc-x.cloud.databricks.com/jobs/runs/987654321", "Column-hash matrix", doc["commit_sha"] or ""):
+        assert needle in html
+    assert "<script src" not in html and "<link" not in html and "http://" not in html
+    assert json.load(open(json_path))["overall_status"] == "pass"

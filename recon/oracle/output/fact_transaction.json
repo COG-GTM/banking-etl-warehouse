@@ -1,0 +1,211 @@
+{
+ "name": "fact_transaction",
+ "kind": "table",
+ "source_object": "dbo.FactTransaction",
+ "engine": "sqlserver-2022",
+ "columns": [
+  {
+   "name": "TransactionID",
+   "type": "INT"
+  },
+  {
+   "name": "AccountID",
+   "type": "INT"
+  },
+  {
+   "name": "TransactionDate",
+   "type": "TIMESTAMP"
+  },
+  {
+   "name": "Amount",
+   "type": "DECIMAL"
+  },
+  {
+   "name": "TransactionType",
+   "type": "STRING"
+  },
+  {
+   "name": "BranchID",
+   "type": "INT"
+  }
+ ],
+ "row_count": 22,
+ "rows": [
+  {
+   "TransactionID": 1,
+   "AccountID": 1,
+   "TransactionDate": "2022-01-01 09:10:00.000",
+   "Amount": "100000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 2,
+   "AccountID": 2,
+   "TransactionDate": "2022-01-01 10:10:00.000",
+   "Amount": "1000000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 3,
+   "AccountID": 3,
+   "TransactionDate": "2022-01-11 08:30:00.000",
+   "Amount": "10000000.0000",
+   "TransactionType": "Transfer",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 4,
+   "AccountID": 3,
+   "TransactionDate": "2022-01-11 10:45:00.000",
+   "Amount": "1000000.0000",
+   "TransactionType": "Withdrawal",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 5,
+   "AccountID": 5,
+   "TransactionDate": "2022-02-21 11:10:00.000",
+   "Amount": "200000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 6,
+   "AccountID": 6,
+   "TransactionDate": "2022-02-21 13:10:00.000",
+   "Amount": "50000.0000",
+   "TransactionType": "Withdrawal",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 7,
+   "AccountID": 6,
+   "TransactionDate": "2022-02-21 14:00:00.000",
+   "Amount": "100000.0000",
+   "TransactionType": "Payment",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 8,
+   "AccountID": 7,
+   "TransactionDate": "2022-03-05 09:10:00.000",
+   "Amount": "5000000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 9,
+   "AccountID": 8,
+   "TransactionDate": "2022-03-15 10:40:00.000",
+   "Amount": "300000.0000",
+   "TransactionType": "Withdrawal",
+   "BranchID": 2
+  },
+  {
+   "TransactionID": 10,
+   "AccountID": 9,
+   "TransactionDate": "2022-03-24 12:10:00.000",
+   "Amount": "2000000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 11,
+   "AccountID": 10,
+   "TransactionDate": "2024-01-20 15:00:00.000",
+   "Amount": "1000000.0000",
+   "TransactionType": "Transfer",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 12,
+   "AccountID": 11,
+   "TransactionDate": "2024-01-20 10:00:00.000",
+   "Amount": "500000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 13,
+   "AccountID": 12,
+   "TransactionDate": "2024-01-20 12:10:00.000",
+   "Amount": "500000.0000",
+   "TransactionType": "Withdrawal",
+   "BranchID": 5
+  },
+  {
+   "TransactionID": 14,
+   "AccountID": 13,
+   "TransactionDate": "2024-01-21 14:00:00.000",
+   "Amount": "1500000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 4
+  },
+  {
+   "TransactionID": 15,
+   "AccountID": 14,
+   "TransactionDate": "2024-01-21 08:00:00.000",
+   "Amount": "500000.0000",
+   "TransactionType": "Transfer",
+   "BranchID": 3
+  },
+  {
+   "TransactionID": 16,
+   "AccountID": 15,
+   "TransactionDate": "2024-01-22 09:00:00.000",
+   "Amount": "100000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 1
+  },
+  {
+   "TransactionID": 17,
+   "AccountID": 16,
+   "TransactionDate": "2024-01-22 13:10:00.000",
+   "Amount": "100000.0000",
+   "TransactionType": "Withdrawal",
+   "BranchID": 5
+  },
+  {
+   "TransactionID": 18,
+   "AccountID": 17,
+   "TransactionDate": "2024-01-22 10:20:00.000",
+   "Amount": "700000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 5
+  },
+  {
+   "TransactionID": 19,
+   "AccountID": 18,
+   "TransactionDate": "2024-01-22 11:00:00.000",
+   "Amount": "30000.0000",
+   "TransactionType": "Payment",
+   "BranchID": 2
+  },
+  {
+   "TransactionID": 20,
+   "AccountID": 19,
+   "TransactionDate": "2024-01-22 15:00:00.000",
+   "Amount": "2500000.0000",
+   "TransactionType": "Deposit",
+   "BranchID": 2
+  },
+  {
+   "TransactionID": 21,
+   "AccountID": 20,
+   "TransactionDate": "2024-01-22 11:30:00.000",
+   "Amount": "150000.0000",
+   "TransactionType": "Payment",
+   "BranchID": 4
+  },
+  {
+   "TransactionID": 22,
+   "AccountID": 21,
+   "TransactionDate": "2024-01-22 10:45:00.000",
+   "Amount": "800000.0000",
+   "TransactionType": "Withdrawal",
+   "BranchID": 5
+  }
+ ]
+}

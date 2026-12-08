@@ -1,0 +1,68 @@
+{
+ "name": "rpt_daily_transaction",
+ "kind": "proc",
+ "source_object": "dbo.sp_DailyTransaction @start_date='1900-01-01', @end_date='9999-12-31'",
+ "engine": "sqlserver-2022",
+ "columns": [
+  {
+   "name": "Date",
+   "type": "DATE"
+  },
+  {
+   "name": "TotalTransactions",
+   "type": "INT"
+  },
+  {
+   "name": "TotalAmount",
+   "type": "DECIMAL"
+  }
+ ],
+ "row_count": 9,
+ "rows": [
+  {
+   "Date": "2022-01-01",
+   "TotalTransactions": 2,
+   "TotalAmount": "1100000.0000"
+  },
+  {
+   "Date": "2022-01-11",
+   "TotalTransactions": 2,
+   "TotalAmount": "11000000.0000"
+  },
+  {
+   "Date": "2022-02-21",
+   "TotalTransactions": 3,
+   "TotalAmount": "350000.0000"
+  },
+  {
+   "Date": "2022-03-05",
+   "TotalTransactions": 1,
+   "TotalAmount": "5000000.0000"
+  },
+  {
+   "Date": "2022-03-15",
+   "TotalTransactions": 1,
+   "TotalAmount": "300000.0000"
+  },
+  {
+   "Date": "2022-03-24",
+   "TotalTransactions": 1,
+   "TotalAmount": "2000000.0000"
+  },
+  {
+   "Date": "2024-01-20",
+   "TotalTransactions": 3,
+   "TotalAmount": "2000000.0000"
+  },
+  {
+   "Date": "2024-01-21",
+   "TotalTransactions": 2,
+   "TotalAmount": "2000000.0000"
+  },
+  {
+   "Date": "2024-01-22",
+   "TotalTransactions": 7,
+   "TotalAmount": "4380000.0000"
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "name": "rpt_balance_per_customer",
+ "kind": "proc",
+ "source_object": "dbo.sp_BalancePerCustomer @customer_name=''",
+ "engine": "sqlserver-2022",
+ "columns": [
+  {
+   "name": "CustomerName",
+   "type": "STRING"
+  },
+  {
+   "name": "AccountType",
+   "type": "STRING"
+  },
+  {
+   "name": "InitialBalance",
+   "type": "DECIMAL"
+  },
+  {
+   "name": "CurrentBalance",
+   "type": "DECIMAL"
+  }
+ ],
+ "row_count": 18,
+ "rows": [
+  {
+   "CustomerName": "SHELLY JUWITA",
+   "AccountType": "saving",
+   "InitialBalance": "1500000.0000",
+   "CurrentBalance": "1600000.0000"
+  },
+  {
+   "CustomerName": "BOBI RINALDO",
+   "AccountType": "saving",
+   "InitialBalance": "500000.0000",
+   "CurrentBalance": "1500000.0000"
+  },
+  {
+   "CustomerName": "SHELLY JUWITA",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "14000000.0000"
+  },
+  {
+   "CustomerName": "SUSI RAHMAWATI",
+   "AccountType": "saving",
+   "InitialBalance": "75000000.0000",
+   "CurrentBalance": "75200000.0000"
+  },
+  {
+   "CustomerName": "DIMAS PRASETYO",
+   "AccountType": "checking",
+   "InitialBalance": "1500000.0000",
+   "CurrentBalance": "1350000.0000"
+  },
+  {
+   "CustomerName": "BUNGA MALIKA",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24700000.0000"
+  },
+  {
+   "CustomerName": "RIA ADDINI",
+   "AccountType": "saving",
+   "InitialBalance": "80000000.0000",
+   "CurrentBalance": "82000000.0000"
+  },
+  {
+   "CustomerName": "LISA WULANDARI",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24000000.0000"
+  },
+  {
+   "CustomerName": "RIO WIJAYA",
+   "AccountType": "saving",
+   "InitialBalance": "75000000.0000",
+   "CurrentBalance": "75500000.0000"
+  },
+  {
+   "CustomerName": "AHMAD RIYANSAH",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24500000.0000"
+  },
+  {
+   "CustomerName": "MARIO ROBERT",
+   "AccountType": "saving",
+   "InitialBalance": "55000000.0000",
+   "CurrentBalance": "56500000.0000"
+  },
+  {
+   "CustomerName": "KHANSA AUDYA",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24500000.0000"
+  },
+  {
+   "CustomerName": "ANI NURAINI",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24900000.0000"
+  },
+  {
+   "CustomerName": "ANI NURAINI",
+   "AccountType": "saving",
+   "InitialBalance": "10000000.0000",
+   "CurrentBalance": "10700000.0000"
+  },
+  {
+   "CustomerName": "RIAN WIBOWO",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24970000.0000"
+  },
+  {
+   "CustomerName": "LUTFI AULIA",
+   "AccountType": "saving",
+   "InitialBalance": "55000000.0000",
+   "CurrentBalance": "57500000.0000"
+  },
+  {
+   "CustomerName": "MALIKA CANTIKA",
+   "AccountType": "checking",
+   "InitialBalance": "25000000.0000",
+   "CurrentBalance": "24850000.0000"
+  },
+  {
+   "CustomerName": "RATNA SARIASIH",
+   "AccountType": "checking",
+   "InitialBalance": "6000000.0000",
+   "CurrentBalance": "5200000.0000"
+  }
+ ]
+}

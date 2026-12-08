@@ -1,0 +1,230 @@
+"""Compare the SQL Server oracle (BEFORE) with the Databricks gold layer (AFTER) using the CONTRACT.md canonical hash.
+
+Source side: recon/oracle/output/<name>.json (one file per gold object, see recon/README.md) is re-hashed in Python
+and asserted equal to the hashes SQL Server computed itself with HASHBYTES('SHA2_256') (tsql_metrics.json).
+Target side: the JSON printed by databricks/entrypoints/recon.py (or `kestrel_etl.recon.run`).
+
+    python recon/compare.py --databricks-json recon/sample/databricks_recon.json
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "databricks", "src"))
+
+from kestrel_etl.recon.canonical import table_metrics  # noqa: E402
+from kestrel_etl.recon.spec import SPECS, SPECS_BY_NAME, norm  # noqa: E402
+
+ORACLE_DIR = os.path.join(HERE, "oracle", "output")
+BEGIN, END = "KESTREL_RECON_JSON_BEGIN", "KESTREL_RECON_JSON_END"
+LEGACY_ENGINE = "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)"
+MAX_DIFF_KEYS = 25
+
+
+class SourceEnginesDisagree(AssertionError):
+    """Python re-hash of the oracle export != SQL Server HASHBYTES: the oracle itself is not trustworthy."""
+
+
+def _load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def load_source(oracle_dir=ORACLE_DIR, require_tsql=True):
+    """{name: metrics} for every reconciled object, Python-hashed and checked against the T-SQL hashes."""
+    tsql_path = os.path.join(oracle_dir, "tsql_metrics.json")
+    tsql = _load_json(tsql_path)["tables"] if os.path.exists(tsql_path) else {}
+    out = {}
+    for spec in SPECS:
+        path = os.path.join(oracle_dir, f"{spec.name}.json")
+        if not os.path.exists(path):
+            continue
+        export = _load_json(path)
+        by_norm = {norm(k): k for k in (export["rows"][0] if export["rows"] else {})}
+        cols = [by_norm.get(norm(c), c) for c in spec.column_names]
+        metrics = table_metrics([[r.get(c) for c in cols] for r in export["rows"]], spec)
+        metrics["source_object"] = export.get("source_object", spec.source)
+        ref = tsql.get(spec.name)
+        if ref is None and require_tsql:
+            raise SourceEnginesDisagree(f"{spec.name}: no T-SQL HASHBYTES metrics in {tsql_path}")
+        if ref is not None:
+            for field in ("row_count", "checksum", "columns"):
+                if ref[field] != metrics[field]:
+                    raise SourceEnginesDisagree(f"{spec.name}.{field}: python={metrics[field]!r} t-sql={ref[field]!r}")
+            metrics["tsql_verified"] = True
+        out[spec.name] = metrics
+    return out
+
+
+def load_target(path_or_text):
+    """Databricks recon JSON from a file, raw JSON text, or job stdout containing the BEGIN/END markers."""
+    text = path_or_text
+    if os.path.exists(path_or_text):
+        with open(path_or_text, encoding="utf-8") as fh:
+            text = fh.read()
+    m = re.search(re.escape(BEGIN) + r"\s*(.*?)\s*" + re.escape(END), text, flags=re.S)
+    return json.loads(m.group(1) if m else text)
+
+
+def row_diffs(src_rows, tgt_rows, limit=MAX_DIFF_KEYS):
+    """Business keys missing on either side or whose canonical row string differs."""
+    if src_rows is None or tgt_rows is None:
+        return {"available": False, "reason": "row-level strings not captured (table above row_limit or JSON cap)"}
+    only_src = sorted(set(src_rows) - set(tgt_rows))
+    only_tgt = sorted(set(tgt_rows) - set(src_rows))
+    changed = sorted(k for k in set(src_rows) & set(tgt_rows) if src_rows[k] != tgt_rows[k])
+    return {
+        "available": True,
+        "missing_in_target": only_src[:limit],
+        "extra_in_target": only_tgt[:limit],
+        "changed": [{"key": k, "source": src_rows[k], "target": tgt_rows[k]} for k in changed[:limit]],
+        "counts": {"missing_in_target": len(only_src), "extra_in_target": len(only_tgt), "changed": len(changed)},
+    }
+
+
+def compare_table(spec, src, tgt):
+    """One reconciliation.json `tables[]` entry."""
+    src = src or {}
+    tgt_ok = bool(tgt) and tgt.get("status", "ok") == "ok"
+    tgt = tgt if tgt_ok else {}
+    columns = []
+    for name in spec.column_names:
+        s, t = src.get("columns", {}).get(name), tgt.get("columns", {}).get(name)
+        columns.append({"name": name, "source_hash": s, "target_hash": t,
+                        "status": "match" if s and s == t else ("missing" if not s or not t else "mismatch")})
+    if not src or not tgt_ok:
+        status = "missing"
+    elif src["row_count"] == tgt["row_count"] and src["checksum"] == tgt["checksum"]:
+        status = "match"
+    else:
+        status = "mismatch"
+    entry = {
+        "name": spec.name,
+        "kind": spec.kind,
+        "source_object": src.get("source_object", spec.source),
+        "target_object": tgt.get("fqn") or tgt.get("target_object"),
+        "source_rows": src.get("row_count"),
+        "target_rows": tgt.get("row_count"),
+        "source_checksum": src.get("checksum"),
+        "target_checksum": tgt.get("checksum"),
+        "row_count_match": bool(src) and tgt_ok and src["row_count"] == tgt["row_count"],
+        "checksum_match": status == "match",
+        "tsql_verified": src.get("tsql_verified", False),
+        "status": status,
+        "columns": columns,
+        "diffs": row_diffs(src.get("rows"), tgt.get("rows")) if status == "mismatch" else {},
+    }
+    if status == "missing":
+        entry["diffs"] = {"available": False, "reason": "not found on " + (
+            "source" if not src else f"target ({tgt.get('error') or 'absent from Databricks recon JSON'})")}
+    return entry
+
+
+def legacy_block(oracle_dir=ORACLE_DIR):
+    """BEFORE panel: SQL Server container run (oracle_run.json from the foundation harness or oracle_fallback.py)."""
+    path = os.path.join(oracle_dir, "oracle_run.json")
+    run = _load_json(path) if os.path.exists(path) else {}
+    return {
+        "engine": run.get("engine", LEGACY_ENGINE),
+        "version": run.get("version"),
+        "container_id": run.get("container_id"),
+        "started_at": run.get("started_at"),
+        "finished_at": run.get("finished_at"),
+        "steps": run.get("steps", []),
+    }
+
+
+def fetch_run(run_id):
+    """Run metadata from `databricks jobs get-run` (needs CLI auth); one entry per task."""
+    out = subprocess.run(["databricks", "jobs", "get-run", str(run_id), "-o", "json"],
+                         capture_output=True, text=True, check=True)
+    run = json.loads(out.stdout)
+    state = run.get("state", {})
+    tasks = run.get("tasks") or [{"task_key": run.get("run_name"), **run}]
+    return [{
+        "run_id": str(run["run_id"]),
+        "task_run_id": str(t.get("run_id", run["run_id"])),
+        "run_url": run.get("run_page_url"),
+        "task": t.get("task_key") or run.get("run_name"),
+        "status": t.get("state", state).get("result_state") or t.get("state", state).get("life_cycle_state"),
+        "started_at": datetime.fromtimestamp(t["start_time"] / 1000, timezone.utc).isoformat(timespec="seconds")
+        if t.get("start_time") else None,
+        "duration_s": round((t.get("execution_duration") or t.get("run_duration") or 0) / 1000, 1) or None,
+    } for t in tasks]
+
+
+def databricks_block(host, runs):
+    """AFTER panel: Databricks workspace + pipeline runs; run_url derived from the host when absent."""
+    norm_runs = []
+    for r in runs:
+        r = dict(r)
+        r["run_id"] = str(r["run_id"])
+        if not r.get("run_url") and host and r["run_id"].isdigit():
+            r["run_url"] = f"{host.rstrip('/')}/jobs/runs/{r['run_id']}"
+        norm_runs.append({k: r.get(k) for k in ("run_id", "run_url", "task", "status", "started_at", "duration_s")}
+                         | {k: v for k, v in r.items() if k in ("task_run_id", "note")})
+    return {"workspace_host": host, "runs": norm_runs}
+
+
+def git_sha():
+    out = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip() or None
+
+
+def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), commit_sha=None):
+    """Full reconciliation.json document (schema: recon/README.md)."""
+    source = load_source(oracle_dir) if source is None else source
+    by_name = {}
+    for t in target.get("tables", []):
+        spec = SPECS_BY_NAME.get(t["name"]) or next((s for s in SPECS if norm(s.name) == norm(t["name"])), None)
+        if spec:
+            by_name[spec.name] = t
+    tables = [compare_table(spec, source.get(spec.name), by_name.get(spec.name)) for spec in SPECS]
+    statuses = {t["status"] for t in tables}
+    runs = list(runs)
+    if target.get("databricks_run_id") and not any(str(r["run_id"]) == str(target["databricks_run_id"]) for r in runs):
+        runs.append({"run_id": target["databricks_run_id"], "task": "recon", "status": "SUCCESS"})
+    dbx = databricks_block(host if host is not None else os.environ.get("DATABRICKS_HOST"), runs)
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "commit_sha": commit_sha or git_sha(),
+        "databricks_run_ids": [r["run_id"] for r in dbx["runs"] if r["run_id"].isdigit()],
+        "overall_status": "pass" if statuses == {"match"} else ("fail" if "mismatch" in statuses else "incomplete"),
+        "summary": {s: sum(t["status"] == s for t in tables) for s in ("match", "mismatch", "missing")},
+        "target_engine": {k: target.get(k) for k in ("engine", "spark_version", "catalog", "gold_schema", "generated_at")},
+        "legacy": legacy_block(oracle_dir),
+        "databricks": dbx,
+        "tables": tables,
+    }
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--databricks-json", required=True, help="recon JSON file or job stdout with the JSON markers")
+    p.add_argument("--oracle-dir", default=ORACLE_DIR)
+    p.add_argument("--runs", default=None, help="JSON file: list of {run_id, task, status, started_at, duration_s}")
+    p.add_argument("--fetch-run", action="append", default=[], help="Databricks run id to describe via the CLI")
+    p.add_argument("--host", default=None, help="workspace host (default $DATABRICKS_HOST)")
+    p.add_argument("--out", default=None, help="write reconciliation.json here")
+    args = p.parse_args(argv)
+    runs = _load_json(args.runs) if args.runs else []
+    for rid in args.fetch_run:
+        runs.extend(fetch_run(rid))
+    doc = reconcile(load_target(args.databricks_json), oracle_dir=args.oracle_dir, host=args.host, runs=runs)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=1)
+    for t in doc["tables"]:
+        print(f"{t['status']:9} {t['name']:26} rows {t['source_rows']} -> {t['target_rows']}")
+    print("overall:", doc["overall_status"])
+    return 0 if doc["overall_status"] == "pass" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
