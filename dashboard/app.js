@@ -67,6 +67,7 @@
     if (data.overall_status) detail += ' Overall status: ' + data.overall_status + '.';
     banner.appendChild(el('div', { class: 'icon', 'aria-hidden': 'true', text: allOk ? '✓' : '!' }));
     banner.appendChild(el('div', {}, [
+      data.sample === true ? el('div', { class: 'sample-tag', 'data-testid': 'sample-tag', text: 'Sample data · not a live run' }) : null,
       el('div', { 'data-testid': 'verdict-headline', text: headline }),
       el('div', { class: 'detail', text: detail })
     ]));

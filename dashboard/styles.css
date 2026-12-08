@@ -144,3 +144,5 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
   .tip:focus::after { white-space: pre-wrap; word-break: break-all; width: min(80vw, 520px); }
   .mini, .diff table { display: block; overflow-x: auto; }
 }
+
+.sample-tag { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 4px; background: #FFF4D6; color: #7A5600; border: 1px solid #E8C96A; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }

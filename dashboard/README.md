@@ -72,6 +72,7 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
 - `kind` is `"table"` or `"proc"`; `status` is `"MATCH"` or `"DIFF"` (tables and columns).
 - Checksums and column hashes follow the canonical row hash in `databricks/CONTRACT.md`.
 - `databricks_run_ids` may be a list or a `{task: run_id}` object; if absent, the footer uses `databricks.runs[].run_id`.
+- `sample: true` marks fixtures; the verdict banner then shows "Sample data · not a live run".
 - `legacy` and `databricks` are optional; each run panel is shown only when its object is present.
   Only `http(s)` run URLs become links.
 - A column tick means the column holds the same canonical values on both platforms, duplicates included (timestamps to
