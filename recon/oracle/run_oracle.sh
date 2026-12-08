@@ -24,7 +24,7 @@ if [ ! -x "$VENV/bin/python" ]; then
 fi
 
 docker rm -f "$ORACLE_CONTAINER" >/dev/null 2>&1 || true
-docker run -d --name "$ORACLE_CONTAINER" \
+MSSQL_SA_PASSWORD="$ORACLE_SA_PASSWORD" docker run -d --name "$ORACLE_CONTAINER" \
   -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD \
   -p "127.0.0.1:${ORACLE_PORT}:1433" -v "$REPO:/repo:ro" "$IMAGE"
 trap '[ "${KEEP_ORACLE:-0}" = 1 ] || docker rm -f "$ORACLE_CONTAINER" >/dev/null 2>&1' EXIT
