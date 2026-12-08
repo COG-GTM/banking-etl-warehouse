@@ -151,7 +151,7 @@ EXTRACT_DIR = os.environ.get("KESTREL_SAMPLE_EXTRACT_DIR")
 def test_parity_with_sqlserver_dimcustomer(spark):
     def load(name, cols):
         with open(os.path.join(EXTRACT_DIR, f"{name}.json"), encoding="utf-8") as fh:
-            return bronze(spark, cols, [tuple(r[c] for c in cols) for r in json.load(fh)])
+            return bronze(spark, cols, [tuple(r.get(c) for c in cols) for r in json.load(fh)])
     out = job.transform(load("customer", CUSTOMER_COLS), load("city", CITY_COLS), load("state", STATE_COLS))
     rows = [tuple(r) for r in out.collect()]
     assert len(rows) == SQLSERVER_DIMCUSTOMER_ROWS
