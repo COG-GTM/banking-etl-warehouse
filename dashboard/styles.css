@@ -129,7 +129,7 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .mini .pill { font-size: 11px; padding: 2px 8px; }
 
 /* keyboard-accessible full hashes */
-.tip { position: relative; cursor: help; }
+.tip { position: relative; cursor: help; scroll-margin-bottom: 64px; }
 .tip:focus { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 3px; }
 .tip:focus::after {
   content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 10;

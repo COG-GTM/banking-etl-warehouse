@@ -176,6 +176,11 @@ test('fits a 400px phone screen without sideways scrolling', async ({ page }, te
   });
   expect(tip.left).toBeGreaterThanOrEqual(0);
   expect(tip.right).toBeLessThanOrEqual(400);
+  const low = page.locator('[data-testid="card"][data-name="dim_customer"] [data-testid="side-target"] .hash');
+  await low.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().bottom - window.innerHeight + 4));
+  await low.focus();
+  const lowBox = await low.boundingBox();
+  expect(lowBox.y + lowBox.height + 50).toBeLessThanOrEqual(page.viewportSize().height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
 });
 
