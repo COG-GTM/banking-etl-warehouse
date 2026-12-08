@@ -76,7 +76,7 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
 - `legacy` and `databricks` are optional; each run panel is shown only when its object is present.
   Only `http(s)` run URLs become links.
 - A column tick means the column holds the same canonical values on both platforms, duplicates included (timestamps to
-  the second, per the contract); which row holds each value is covered by the whole-object checksum.
+  the millisecond, per the contract); which row holds each value is covered by the whole-object checksum.
 - `diffs` is shown as-is under "Differences to review": a list of objects renders as a table, a list of
   strings as bullets, an object as labelled sections.
 
