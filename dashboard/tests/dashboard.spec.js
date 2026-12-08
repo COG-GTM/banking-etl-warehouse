@@ -124,11 +124,14 @@ test('hostile report content renders as text and unsafe links are dropped', asyn
   report.databricks.runs[1].status = 'TERMINATED';
   report.databricks.workspace_host = '';
   delete report.sample;
+  delete report.legacy;
   await page.route('**/hostile.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
   const errors = await open(page, 'hostile.json', testInfo);
   await expect(page.locator('[data-testid="card"]').first()).toContainText('<img src=x');
   await expect(page.getByTestId('diffs')).toContainText('<script>window.__pwned=1</script>');
   await expect(page.locator('img')).toHaveCount(0);
+  await expect(page.getByTestId('run-before')).toHaveCount(0);
+  await expect(page.getByTestId('runs')).toHaveCSS('display', 'grid');
   await expect(page.getByTestId('run-link')).toHaveCount(2);
   await expect(page.getByTestId('dbx-host').locator('a')).toHaveCount(0);
   await expect(page.getByTestId('run-after')).toContainText('Succeeded3/4');
@@ -149,6 +152,7 @@ test('malformed JSON shows an error instead of a blank page', async ({ page }, t
   await open(page, 'broken.json', testInfo);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'error');
   await expect(page.getByRole('link', { name: 'one-mismatch sample' })).toBeVisible();
+  for (const id of ['runs', 'kpis']) await expect(page.getByTestId(id)).toHaveCSS('display', 'none');
 });
 
 test('fits a 400px phone screen without sideways scrolling', async ({ page }, testInfo) => {

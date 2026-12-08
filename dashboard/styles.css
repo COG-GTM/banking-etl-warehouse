@@ -13,6 +13,7 @@
   color: var(--ink);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); }
 .topbar {
   background: linear-gradient(90deg, var(--dark), var(--green));
