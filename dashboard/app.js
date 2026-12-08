@@ -163,7 +163,7 @@
 
   function statusPill(status) {
     var v = String(status || '—').toUpperCase();
-    var cls = /^(SUCCESS|SUCCEEDED|OK|MATCH|TERMINATED)$/.test(v) ? 'ok' : (/FAIL|ERROR|CANCEL|TIMEDOUT/.test(v) ? 'bad' : 'neutral');
+    var cls = /^(SUCCESS|SUCCEEDED|OK|MATCH)$/.test(v) ? 'ok' : (/FAIL|ERROR|CANCEL|TIMEDOUT/.test(v) ? 'bad' : 'neutral');
     return el('span', { class: 'pill ' + cls, text: v });
   }
 
@@ -220,7 +220,7 @@
         facts([
           ['Workspace', host ? el('a', { href: host, target: '_blank', rel: 'noopener noreferrer', text: new URL(host).host }) : (dbx.workspace_host || '—'), 'dbx-host'],
           ['Runs', String(runs.length)],
-          ['Succeeded', runs.filter(function (r) { return /^(SUCCESS|SUCCEEDED|TERMINATED)$/i.test(r.status || ''); }).length + '/' + runs.length]
+          ['Succeeded', runs.filter(function (r) { return /^(SUCCESS|SUCCEEDED)$/i.test(r.status || ''); }).length + '/' + runs.length]
         ]),
         miniTable('dbx-runs', ['Task', 'Run', 'Started', 'Duration', 'Status'], runs.map(function (r) {
           var href = safeUrl(r.run_url);
