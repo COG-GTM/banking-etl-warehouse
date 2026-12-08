@@ -237,6 +237,11 @@ def test_run_writes_dq_results_and_returns_json(spark):
     assert json.loads(row["details"])["sample_keys"] == [1]
 
 
+def test_run_rejects_unknown_schema_override(spark):
+    with pytest.raises(ValueError, match="recn"):
+        checks.run(spark, "kdqt_", catalog="spark_catalog", schemas={"recn": "spark_catalog.kdqt_scratch"})
+
+
 def test_entrypoint_with_schema_overrides(spark, capsys):
     import importlib.util
 
@@ -274,6 +279,8 @@ def test_seed_scratch_real_extracts_clean_then_corrupt(spark):
     fact = clean["row_accounting_fact_transaction"]["details"]
     assert (fact["union_rows"], fact["cross_source_duplicates"], fact["expected_gold_rows"], fact["gold_rows"]) == (29, 4, 25, 22)
     assert fact["fk_rejected_keys"] == [23, 24, 25]
+    assert spark.table(f"{scratch}.dim_account").where("DateOpened IS NULL").count() == 0
+    assert spark.table(f"{scratch}.fact_transaction").where("TransactionDate IS NULL").count() == 0
 
     seed.main(["--scratch", scratch, "--mode", "corrupt"])
     bad = {n: r["status"] for n, r in by_name(checks.run(spark, catalog="spark_catalog", schemas=schemas)["checks"]).items()}

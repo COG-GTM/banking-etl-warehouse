@@ -254,6 +254,9 @@ def run(spark, prefix=None, catalog=config.CATALOG, schemas=None):
     `schemas` optionally overrides layer -> fully-qualified schema (e.g. a worker scratch schema).
     """
     schemas = schemas or {}
+    unknown = set(schemas) - {"bronze", "gold", "recon"}
+    if unknown:
+        raise ValueError(f"unknown schema override layer(s): {sorted(unknown)}; expected bronze, gold or recon")
     layer_schema = {layer: schemas.get(layer) or config.schema(layer, prefix, catalog) for layer in ("bronze", "gold", "recon")}
     gold = _load(spark, GOLD_TABLES, layer_schema["gold"])
     bronze = _load(spark, BRONZE_TABLES, layer_schema["bronze"])
