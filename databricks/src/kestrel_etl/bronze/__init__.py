@@ -81,14 +81,14 @@ def to_dataframe(spark, header, rows, source, ingested_at):
     return (
         spark.createDataFrame(rows, schema)
         .withColumn("_source", F.lit(source))
-        .withColumn("_ingested_at", F.lit(ingested_at).cast("timestamp"))
+        .withColumn("_ingested_at", F.lit(ingested_at))
     )
 
 
 def run(spark, prefix=None, source=None, catalog=None, tables=TABLES):
     """Overwrite <catalog>.<prefix>bronze.<name> for every source; returns {name: row_count}."""
     utils.create_schemas(spark, prefix, layers=("bronze",), catalog=catalog)
-    ingested_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    ingested_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)  # tz-aware: same instant in any session tz
     counts = {}
     for name in tables:
         header, rows, label = read_source(name, source)

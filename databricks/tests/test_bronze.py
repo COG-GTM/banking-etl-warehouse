@@ -60,6 +60,19 @@ def test_run_writes_all_string_tables(spark):
     assert acct["_source"] == "sample.bak:dbo.account"
 
 
+def test_ingested_at_is_utc_instant(spark):
+    import datetime as dt
+
+    from pyspark.sql import functions as F
+
+    df = bronze.to_dataframe(spark, ["a"], [["x"]], "t", dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc))
+    spark.conf.set("spark.sql.session.timeZone", "America/Chicago")
+    try:
+        assert df.select(F.unix_timestamp("_ingested_at")).first()[0] == 1704164645
+    finally:
+        spark.conf.set("spark.sql.session.timeZone", "UTC")
+
+
 def test_run_is_idempotent(spark):
     assert bronze.run(spark, PREFIX, tables=("branch",)) == {"branch": 5}
     assert spark.table(config.table("bronze", "branch", PREFIX)).count() == 5
