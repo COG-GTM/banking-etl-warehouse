@@ -71,7 +71,9 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
 }
 ```
 
-- `kind` is `"table"` or `"proc"`; `status` is `"MATCH"` or `"DIFF"` (tables and columns).
+- `kind` is `"table"` or `"proc"`; `status` is `"MATCH"`, `"DIFF"`/`"mismatch"` or `"missing"` (tables and columns,
+  case-insensitive). `missing` means no comparison was possible: the object gets a grey MISSING badge, the column a
+  grey `?` chip, and its drill-down shows only `diffs.reason`; its rows are left out of "Rows compared".
 - Checksums and column hashes follow the canonical row hash in `databricks/CONTRACT.md`.
 - `databricks_run_ids` may be a list or a `{task: run_id}` object; if absent, the footer uses `databricks.runs[].run_id`.
 - `sample: true` marks fixtures; the verdict banner then shows "Sample data · not a live run".
