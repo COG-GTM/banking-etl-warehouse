@@ -98,7 +98,8 @@ Read by `compare.py` (full schema in `recon/oracle/README.md`):
     "tsql_verified": true,                        // Python re-hash == SQL Server HASHBYTES
     "status": "match",                            // match | mismatch | missing
     "columns": [{"name": "Amount", "source_hash": "<sha256>", "target_hash": "<sha256>", "status": "match"}],
-    "type_mismatches": [],                        // [{name, expected, target_type}]: gold column of the wrong type family
+    "type_mismatches": [],                        // [{name, expected, target_type}]: gold column of the wrong type family,
+                                                  //   or a DECIMAL that is not DECIMAL(19,4) (expected "DECIMAL(19,4)")
     "diffs": {}                                   // on mismatch: {available, missing_in_target[], extra_in_target[],
                                                   //   changed[{key, source, source_hash, target_hash}], counts{}}; first 25 keys each
   }]
