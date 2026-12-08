@@ -84,7 +84,7 @@ def transform(customer: DataFrame, city: DataFrame, state: DataFrame) -> DataFra
     )
 
 
-def run(spark: SparkSession, prefix=None, catalog=config.CATALOG, source_schema=None, target_schema=None) -> dict:
+def run(spark: SparkSession, prefix=None, catalog=None, source_schema=None, target_schema=None) -> dict:
     """Read the latest batch of <prefix>bronze.{customer,city,state}, overwrite <prefix>gold.dim_customer, return row counts."""
     src = source_schema or config.schema("bronze", prefix, catalog)
     dst = target_schema or config.schema("gold", prefix, catalog)
