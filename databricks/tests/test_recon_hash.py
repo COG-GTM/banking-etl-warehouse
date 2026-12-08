@@ -74,3 +74,18 @@ def test_run_rejects_non_identifier_schema(spark):
     import pytest
     with pytest.raises(ValueError):
         recon.run(spark, prefix="kestrel_test_", catalog="spark_catalog", recon_schema="x LOCATION '/tmp/evil'")
+
+
+def test_run_restores_timezone_when_write_fails(spark, monkeypatch):
+    import pytest
+
+    def boom(*_):
+        raise RuntimeError("write failed")
+    monkeypatch.setattr(recon, "write_results", boom)
+    spark.conf.set("spark.sql.session.timeZone", "America/Chicago")
+    try:
+        with pytest.raises(RuntimeError):
+            recon.run(spark, prefix="kestrel_test_", catalog="spark_catalog")
+        assert spark.conf.get("spark.sql.session.timeZone") == "America/Chicago"
+    finally:
+        spark.conf.set("spark.sql.session.timeZone", "UTC")
