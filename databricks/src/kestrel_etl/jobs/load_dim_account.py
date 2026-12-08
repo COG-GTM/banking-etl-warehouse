@@ -108,14 +108,15 @@ def run(spark: SparkSession, prefix=None, catalog=config.CATALOG, scratch_schema
         for layer in ("silver", "gold"):
             spark.sql(f"CREATE SCHEMA IF NOT EXISTS {config.schema(layer, prefix, catalog)}")
 
-    gold_table = name(GOLD)
-    spark.sql(f"CREATE TABLE IF NOT EXISTS {gold_table} ({GOLD_DDL}) USING DELTA")
-    valid.select(*_gold_columns()).write.insertInto(gold_table, overwrite=True)
-
     valid.select(*_gold_columns(), *lineage).write.format("delta").mode("overwrite").option(
         "overwriteSchema", "true"
     ).saveAsTable(name(SILVER))
     rejects(source).write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(name(REJECTS))
+
+    # Gold is published last so a failed silver/quarantine write never leaves a newer gold behind.
+    gold_table = name(GOLD)
+    spark.sql(f"CREATE TABLE IF NOT EXISTS {gold_table} ({GOLD_DDL}) USING DELTA")
+    valid.select(*_gold_columns()).write.insertInto(gold_table, overwrite=True)
 
     counts = {
         "source_rows": source.count(),
