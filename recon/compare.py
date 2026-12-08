@@ -173,13 +173,14 @@ def fetch_run(run_id):
 
 
 def databricks_block(host, runs):
-    """AFTER panel: Databricks workspace + pipeline runs; run_url derived from the host when absent."""
+    """AFTER panel: Databricks workspace + pipeline runs; run_url must be on the workspace host, else derived."""
+    base = host.rstrip("/") if host else None
     norm_runs = []
     for r in runs:
         r = dict(r)
         r["run_id"] = str(r["run_id"])
-        if not r.get("run_url") and host and r["run_id"].isdigit():
-            r["run_url"] = f"{host.rstrip('/')}/jobs/runs/{r['run_id']}"
+        if not (base and str(r.get("run_url") or "").startswith(base + "/")):
+            r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if base and r["run_id"].isdigit() else None
         norm_runs.append({k: r.get(k) for k in ("run_id", "run_url", "task", "status", "started_at", "duration_s")}
                          | {k: v for k, v in r.items() if k in ("task_run_id", "note")})
     return {"workspace_host": host, "runs": norm_runs}
