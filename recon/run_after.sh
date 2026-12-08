@@ -59,6 +59,8 @@ JSON
 sys.exit(0 if s in ("TERMINATED", "SKIPPED", "INTERNAL_ERROR") else 1)' "$WORK/run.json" && break
         sleep 10
     done
+    "$PY" -c 'import json, sys; sys.exit(json.load(open(sys.argv[1]))["state"]["life_cycle_state"] not in
+    ("TERMINATED", "SKIPPED", "INTERNAL_ERROR"))' "$WORK/run.json" || { echo "run $RUN_ID still running after 60 min" >&2; exit 1; }
     TASK_RUN_ID=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["tasks"][-1]["run_id"])' "$WORK/run.json")
     echo "Databricks run $RUN_ID (task run $TASK_RUN_ID)"
     databricks jobs get-run-output "$TASK_RUN_ID" -o json > "$WORK/output.json"
