@@ -55,6 +55,8 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
   },
   "databricks": {
     "workspace_host": "https://<workspace>.cloud.databricks.com",
+    "execution": { "mode": "databricks-serverless", "label": "Executed on Databricks serverless · Unity Catalog" },
+    "row_counts": { "dim_branch": 5, "fact_transaction": 36 },
     "runs": [{ "run_id": 123, "run_url": "https://<workspace>.cloud.databricks.com/jobs/runs/123",
                "task": "recon_hash", "status": "SUCCESS", "started_at": "2026-12-08T17:40:40Z", "duration_s": 121 }]
   },
@@ -80,13 +82,19 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
 - `legacy` and `databricks` are optional; each run panel is shown only when its object is present.
 - `legacy.steps[].rows` is a number, `null` (no count; shown as —) or a `{table: count}` map (e.g. the restore step); a map shows its total with a
   per-table breakdown.
+- `databricks.execution` (optional) says where the AFTER pipeline ran. Its `label` is shown as a banner in the header
+  and in the AFTER panel: amber for `mode: "local-oss-spark"`, green for `"databricks-serverless"` (any other mode
+  is amber). Without `execution`, no banner is shown. Locally, `runs[]` holds one entry per pipeline stage with
+  `run_id` `local-<ts>` and no `run_url`, so the ID is shown as plain text.
+- `databricks.row_counts` (optional) is a `{table: count}` map, shown as a total with a per-table breakdown.
   Only `http(s)` run URLs become links.
 - A column tick means the column holds the same canonical values on both platforms, duplicates included (timestamps to
   the millisecond, per the contract); which row holds each value is covered by the whole-object checksum.
 - `diffs` is shown as-is under "Differences to review": a list of objects renders as a table, a list of
   strings as bullets, an object as labelled sections.
 
-The files in `sample/` are illustrative fixtures (hashes, container ID, workspace host and run IDs are
+`sample/reconciliation-local.json` is the all-match report as produced by a local OSS Spark/Delta run
+(`execution.mode: "local-oss-spark"`). The files in `sample/` are illustrative fixtures (hashes, container ID, workspace host and run IDs are
 placeholders, not output of a live run).
 
 ## Smoke test

@@ -28,25 +28,25 @@
         "status": "SUCCESS"
       },
       {
-        "name": "Talend replay \u00b7 Load_DimBranch",
+        "name": "Talend replay · Load_DimBranch",
         "rows": 5,
         "duration_s": 0.8,
         "status": "SUCCESS"
       },
       {
-        "name": "Talend replay \u00b7 Load_DimAccount",
+        "name": "Talend replay · Load_DimAccount",
         "rows": 24,
         "duration_s": 0.9,
         "status": "SUCCESS"
       },
       {
-        "name": "Talend replay \u00b7 Load_DimCustomer",
+        "name": "Talend replay · Load_DimCustomer",
         "rows": 20,
         "duration_s": 1.1,
         "status": "SUCCESS"
       },
       {
-        "name": "Talend replay \u00b7 Load_FactTransaction",
+        "name": "Talend replay · Load_FactTransaction",
         "rows": 36,
         "duration_s": 1.6,
         "status": "SUCCESS"
@@ -100,7 +100,19 @@
         "started_at": "2026-12-08T17:40:40Z",
         "duration_s": 121
       }
-    ]
+    ],
+    "execution": {
+      "mode": "databricks-serverless",
+      "label": "Executed on Databricks serverless · Unity Catalog"
+    },
+    "row_counts": {
+      "dim_branch": 5,
+      "dim_account": 24,
+      "dim_customer": 20,
+      "fact_transaction": 36,
+      "rpt_daily_transaction": 7,
+      "rpt_balance_per_customer": 3
+    }
   },
   "tables": [
     {

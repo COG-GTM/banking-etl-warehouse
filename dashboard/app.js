@@ -173,14 +173,18 @@
     return el('span', { class: 'pill ' + cls, text: v });
   }
 
-  function stepRows(r) {
-    if (!r || typeof r !== 'object') return el('td', { class: 'num', 'data-testid': 'step-rows', text: fmt(r) });
+  function rowsBreakdown(r) {
     var keys = Object.keys(r);
     var total = keys.reduce(function (n, k) { return n + (Number(r[k]) || 0); }, 0);
-    return el('td', { class: 'num', 'data-testid': 'step-rows' }, [
+    return [
       fmt(total),
       el('div', { class: 'step-rows-detail', text: keys.map(function (k) { return k + ' ' + (r[k] && typeof r[k] === 'object' ? diffValue(r[k]) : fmt(r[k])); }).join(' · ') })
-    ]);
+    ];
+  }
+
+  function stepRows(r) {
+    if (!r || typeof r !== 'object') return el('td', { class: 'num', 'data-testid': 'step-rows', text: fmt(r) });
+    return el('td', { class: 'num', 'data-testid': 'step-rows' }, rowsBreakdown(r));
   }
 
   function safeUrl(u) {
@@ -202,6 +206,30 @@
       el('thead', {}, [el('tr', {}, head.map(function (h) { return el('th', { text: h }); }))]),
       el('tbody', {}, rows)
     ]);
+  }
+
+  var LOCAL_LABEL = 'Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime engine)';
+
+  function execBanner(exec, testid) {
+    var live = /^databricks-serverless$/i.test(exec.mode || '');
+    var text = exec.label ? String(exec.label) : (live ? 'Executed on Databricks serverless' : LOCAL_LABEL);
+    return el('div', { class: 'exec-banner ' + (live ? 'live' : 'local'), 'data-testid': testid, 'data-mode': exec.mode || '', role: 'note' }, [
+      el('span', { class: 'exec-icon', 'aria-hidden': 'true', text: live ? '✓' : '!' }),
+      el('span', { text: text })
+    ]);
+  }
+
+  function renderExecution(data) {
+    var exec = data.databricks && typeof data.databricks === 'object' ? data.databricks.execution : null;
+    var header = document.getElementById('exec-header');
+    header.textContent = '';
+    header.hidden = !(exec && typeof exec === 'object');
+    if (!header.hidden) {
+      var b = execBanner(exec, 'execution-header-text');
+      header.className = b.className;
+      header.setAttribute('data-mode', exec.mode || '');
+      while (b.firstChild) header.appendChild(b.firstChild);
+    }
   }
 
   function renderRuns(data) {
@@ -234,11 +262,12 @@
       box.appendChild(el('section', { class: 'run-panel dbx', 'data-testid': 'run-after' }, [
         el('div', { class: 'run-tag', text: 'After' }),
         el('h2', { text: 'Databricks · Unity Catalog' }),
+        dbx.execution && typeof dbx.execution === 'object' ? execBanner(dbx.execution, 'execution-after') : null,
         facts([
           ['Workspace', host ? el('a', { href: host, target: '_blank', rel: 'noopener noreferrer', text: new URL(host).host }) : (dbx.workspace_host || '—'), 'dbx-host'],
           ['Runs', String(runs.length)],
           ['Succeeded', runs.filter(function (r) { return /^(SUCCESS|SUCCEEDED)$/i.test(r.status || ''); }).length + '/' + runs.length]
-        ]),
+        ].concat(dbx.row_counts && typeof dbx.row_counts === 'object' ? [['Rows', el('span', {}, rowsBreakdown(dbx.row_counts)), 'dbx-row-counts']] : [])),
         miniTable('dbx-runs', ['Task', 'Run', 'Started', 'Duration', 'Status'], runs.map(function (r) {
           var href = safeUrl(r.run_url);
           var id = r.run_id == null ? '—' : String(r.run_id);
@@ -402,6 +431,7 @@
       var tables = Array.isArray(data.tables) ? data.tables : [];
       if (!tables.length) throw new Error(dataUrl + ' contains no reconciled objects.');
       renderBanner(tables, data);
+      renderExecution(data);
       renderRuns(data);
       renderKpis(tables);
       renderCards(tables);
