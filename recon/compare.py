@@ -207,7 +207,7 @@ def legacy_block(oracle_dir=ORACLE_DIR):
                 "started_at": st.get("started_at"), "finished_at": st.get("ended_at"),
                 "duration_s": st.get("duration_s"), "rows": st.get("rows")}
         # one step per parameterised call (e.g. a customer name per sp_BalancePerCustomer EXEC): report the group only
-        m = re.match(r"(EXEC \S+) '.*'$", step["name"] or "") if step["kind"] == "proc_exec" else None
+        m = re.fullmatch(r"(EXEC \S+) '.*'", step["name"] or "", flags=re.S) if step["kind"] == "proc_exec" else None
         if m and steps and steps[-1].get("calls") and steps[-1]["name"].startswith(m.group(1) + " "):
             prev = steps[-1]
             prev["calls"] += 1
