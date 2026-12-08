@@ -144,7 +144,7 @@ def _run(args, spark):
         if failed:  # like the DAG: never run a stage on top of a failed upstream stage
             summary["stages"].append({"stage": stage, "status": "skipped", "detail": "an earlier stage failed"})
             continue
-        entry = {"stage": stage}
+        entry = {"stage": stage, "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
         t0 = time.perf_counter()
         try:
             module, reason = load_stage(candidates)
@@ -154,7 +154,10 @@ def _run(args, spark):
                 entry.update(status="failed" if args.strict else "missing", detail=reason)
             else:
                 entry["module"] = module.__name__
-                entry["result"] = describe_result(module.run(spark, prefix))
+                run_id = summary["run_context"].get("run_id")  # recon_results rows carry the job run id
+                result = (module.run(spark, prefix, databricks_run_id=run_id) if stage == "recon" and run_id
+                          else module.run(spark, prefix))
+                entry["result"] = describe_result(result)
                 entry["status"] = "ok"
         except Exception as exc:
             failed = True

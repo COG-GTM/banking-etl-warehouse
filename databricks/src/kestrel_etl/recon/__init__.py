@@ -57,7 +57,7 @@ def _run(spark, catalog, gold_schema, recon_schema, databricks_run_id, write, ro
     }
     if len(json.dumps(result)) > MAX_JSON_BYTES:
         for t in tables:
-            t.pop("rows", None)
+            t.pop("row_hashes", None)
         result["rows_dropped"] = True
     if write:
         write_results(spark, result)

@@ -28,8 +28,11 @@ def test_tsql_matches_python_and_spark(tricky, spark):
     p = canonical.table_metrics(ROWS, SPEC)
     s = hashing.table_metrics(spark.createDataFrame(ROWS, "id INT, amount DECIMAL(19,4), ts TIMESTAMP, d DATE, s STRING"),
                               SPEC)
-    for field in ("row_count", "checksum", "columns", "rows"):
+    for field in ("row_count", "checksum", "columns"):
         assert t[field] == p[field] == s[field], field
+    assert t["rows"] == p["rows"]
+    assert s["row_hashes"] == {(k if SPEC.key else canonical.sha256_hex(k)): canonical.sha256_hex(v)
+                               for k, v in p["rows"].items()}
 
 
 def test_tsql_datetime2_truncates_not_rounds(mssql):
