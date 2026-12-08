@@ -76,6 +76,7 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .chip { padding: 3px 8px; border-radius: 6px; background: var(--mint); color: var(--green); white-space: nowrap; }
 .chip.bad { background: var(--bad-bg); color: var(--bad); font-weight: 700; }
 .chip.missing { background: #EEF1F0; color: var(--muted); font-weight: 700; }
+.chip.type { background: #FFF4D6; color: #6B4300; font-weight: 700; }
 
 .diff { background: #fff; border: 1px solid #F2C4BF; border-left: 4px solid var(--bad); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
 .diff h3 { margin: 0 0 8px; font-size: 16px; color: var(--bad); }
@@ -171,6 +172,6 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 }
 
 .sample-tag { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 4px; background: #FFF4D6; color: #7A5600; border: 1px solid #E8C96A; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.chip { scroll-margin-bottom: 110px; }
+.chip { scroll-margin-bottom: 140px; }
 .chip:focus { outline: 2px solid var(--green); outline-offset: 1px; }
 .matrix-focus { position: sticky; bottom: 12px; z-index: 5; box-shadow: 0 4px 16px rgba(18,63,54,.25); margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--dark); color: #fff; white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }

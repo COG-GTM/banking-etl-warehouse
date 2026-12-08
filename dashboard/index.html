@@ -34,7 +34,7 @@
 
     <section id="matrix-section" hidden>
       <h2>Column-hash match matrix</h2>
-      <p class="hint">Each column of each object is hashed on both platforms (canonical hash per CONTRACT.md, timestamps to the millisecond). A tick means the column holds the same values on both, including how often each value occurs; which row holds each value is covered by the whole-object checksum. A ? means a hash is missing on one platform, so that column was not compared.</p>
+      <p class="hint">Each column of each object is hashed on both platforms (canonical hash per CONTRACT.md, timestamps to the millisecond). A tick means the column holds the same values on both, including how often each value occurs; which row holds each value is covered by the whole-object checksum. A ? means a hash is missing on one platform, so that column was not compared. A ≠ means the values match but the column type differs.</p>
       <div class="matrix-wrap"><table id="matrix" class="matrix" data-testid="matrix"></table></div>
       <p id="matrix-focus" class="matrix-focus" data-testid="matrix-focus" aria-hidden="true" hidden></p>
     </section>

@@ -80,7 +80,7 @@
       if (t.source_checksum != null && t.source_checksum === t.target_checksum) checksumOk++;
       (t.columns || []).forEach(function (c) {
         colTotal++;
-        if (isMatch(c.status)) colOk++;
+        if (/^(match|type_mismatch)$/i.test(c.status || '')) colOk++;
       });
     });
     var reconciled = tables.filter(function (t) { return isMatch(t.status); }).length;
@@ -124,7 +124,7 @@
       var rowsDiffer = !missing && t.source_rows !== t.target_rows;
       var sumDiffer = !missing && t.source_checksum !== t.target_checksum;
       var cols = t.columns || [];
-      var colOk = cols.filter(function (c) { return isMatch(c.status); }).length;
+      var colOk = cols.filter(function (c) { return /^(match|type_mismatch)$/i.test(c.status || ''); }).length;
       var foot = [colOk + ' of ' + cols.length + ' column hashes match'];
       if (!ok) {
         foot.push(' · ');
@@ -294,19 +294,21 @@
     var body = el('tbody');
     tables.forEach(function (t) {
       var cols = t.columns || [];
-      var okCount = cols.filter(function (c) { return isMatch(c.status); }).length;
-      var badCount = cols.filter(function (c) { return !isMatch(c.status) && !/^missing$/i.test(c.status || ''); }).length;
+      var okCount = cols.filter(function (c) { return /^(match|type_mismatch)$/i.test(c.status || ''); }).length;
+      var badCount = cols.filter(function (c) { return !/^(match|type_mismatch|missing)$/i.test(c.status || ''); }).length;
       var chips = el('div', { class: 'chips' });
       cols.forEach(function (c) {
         var ok = isMatch(c.status);
         var missing = !ok && /^missing$/i.test(c.status || '');
+        var typeOnly = !ok && /^type_mismatch$/i.test(c.status || '');
+        var typeNote = typeOnly ? 'type differs (values equal)\n' : '';
         chips.appendChild(el('span', {
-          class: 'chip' + (ok ? '' : (missing ? ' missing' : ' bad')),
-          'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : (missing ? 'MISSING' : 'DIFF'), tabindex: '0',
-          title: 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
-          'data-tip': t.name + ' · ' + c.name + '\nsource ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
-          'aria-label': c.name + (ok ? ' matches' : (missing ? ' was not compared' : ' differs')) + '. source hash ' + (c.source_hash || 'none') + ', target hash ' + (c.target_hash || 'none'),
-          text: (ok ? '✓ ' : (missing ? '? ' : '✗ ')) + c.name
+          class: 'chip' + (ok ? '' : (missing ? ' missing' : (typeOnly ? ' type' : ' bad'))),
+          'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : (missing ? 'MISSING' : (typeOnly ? 'TYPE' : 'DIFF')), tabindex: '0',
+          title: typeNote + 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
+          'data-tip': t.name + ' · ' + c.name + '\n' + typeNote + 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
+          'aria-label': c.name + (ok ? ' matches' : (missing ? ' was not compared' : (typeOnly ? ': type differs, values equal' : ' differs'))) + '. source hash ' + (c.source_hash || 'none') + ', target hash ' + (c.target_hash || 'none'),
+          text: (ok ? '✓ ' : (missing ? '? ' : (typeOnly ? '≠ ' : '✗ '))) + c.name
         }));
       });
       body.appendChild(el('tr', { 'data-testid': 'matrix-row', 'data-name': t.name }, [
@@ -384,10 +386,12 @@
       if (t.source_checksum !== t.target_checksum) reasons.push('Whole-object checksum differs.');
       var badCols = [], unhashed = [], typeCols = [];
       (t.columns || []).forEach(function (c) {
-        if (!isMatch(c.status)) (/^missing$/i.test(c.status || '') ? unhashed : /^type_mismatch$/i.test(c.status || '') ? typeCols : badCols).push(c.name);
+        if (!isMatch(c.status)) {
+          (/^missing$/i.test(c.status || '') ? unhashed : /^type_mismatch$/i.test(c.status || '') ? typeCols : badCols).push(c.name);
+        }
       });
       if (badCols.length) reasons.push('Columns with different values: ' + badCols.join(', ') + '.');
-      if (typeCols.length) reasons.push('Columns with equal values but a Databricks type that differs from the contract: ' + typeCols.join(', ') + '.');
+      if (typeCols.length) reasons.push('Columns whose type differs (values equal): ' + typeCols.join(', ') + '.');
       if (unhashed.length) reasons.push('Columns not compared (hash missing on one platform): ' + unhashed.join(', ') + '.');
       box.appendChild(el('div', { class: 'diff', id: 'diff-' + slug(t.name), 'data-testid': 'diff', 'data-name': t.name }, [
         el('h3', { text: t.name }),
@@ -411,7 +415,7 @@
     footer.textContent = '';
     [
       ['Databricks run IDs', runText, 'run-ids'],
-      ['Commit', data.commit_sha || '—', 'commit'],
+      [data.commit_sha_source === 'report_checkout' ? 'Commit (report checkout)' : 'Commit', data.commit_sha || '—', 'commit'],
       ['Generated', data.generated_at || '—', 'generated'],
       ['Data', dataUrl, 'source']
     ].forEach(function (f) {

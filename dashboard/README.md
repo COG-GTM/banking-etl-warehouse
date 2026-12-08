@@ -45,6 +45,7 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
 {
   "generated_at": "2026-12-08T17:45:00Z",
   "commit_sha": "…",
+  "commit_sha_source": "argument",
   "databricks_run_ids": [123, 456],
   "overall_status": "MATCH",
   "legacy": {
@@ -76,6 +77,10 @@ Opening `index.html` straight from disk (`file://`) won't work because browsers 
 - `kind` is `"table"` or `"proc"`; `status` is `"MATCH"`, `"DIFF"`/`"mismatch"` or `"missing"` (tables and columns,
   case-insensitive). `missing` means no comparison was possible: the object gets a grey MISSING badge, the column a
   grey `?` chip, and its drill-down shows only `diffs.reason`; its rows are left out of "Rows compared".
+- A column `status` of `"type_mismatch"` means the hashes match but the Databricks column type differs: it gets an
+  amber `≠` chip and is listed as "type differs (values equal)", not as different values.
+- `commit_sha_source` (optional) says where `commit_sha` came from; `"report_checkout"` is labelled
+  "Commit (report checkout)" in the footer.
 - Checksums and column hashes follow the canonical row hash in `databricks/CONTRACT.md`.
 - `databricks_run_ids` may be a list or a `{task: run_id}` object; if absent, the footer uses `databricks.runs[].run_id`.
 - `sample: true` marks fixtures; the verdict banner then shows "Sample data · not a live run".
