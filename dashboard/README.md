@@ -23,7 +23,9 @@ python -m http.server 8000 --bind 127.0.0.1
 
 `--bind 127.0.0.1` keeps a live report off the network. `http.server` has no authentication: anyone who can
 reach the port can download `reconciliation.json`, so only drop the bind for the bundled samples, or put the
-page behind an authenticated server.
+page behind an authenticated server. Loopback alone doesn't stop DNS rebinding, because `http.server` doesn't check
+the `Host` header, so a web page you visit could read the report. Stop the server once you've finished viewing a live
+report, or serve it from a server that validates `Host`.
 
 Then open:
 
