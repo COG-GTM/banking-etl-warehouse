@@ -1,6 +1,6 @@
 {
  "sqlserver_version": "SQL Server 2022 16.0.4315.2",
- "git_sha": "473e030",
+ "git_sha": "1f24598",
  "ranks_match": true,
  "fuzz": {
   "cases": 5000,
@@ -17,8 +17,8 @@
   {
    "dataset": "edge",
    "row_counts": {
-    "dim_customer": 20,
-    "dim_account": 26,
+    "dim_customer": 22,
+    "dim_account": 28,
     "fact_transaction": 16
    },
    "params": [
@@ -40,10 +40,10 @@
     },
     {
      "param": "KESTREL",
-     "sqlserver_rows": 16,
-     "databricks_rows": 16,
-     "sqlserver_checksum": "f92772b34d23fe023d1c8455be8600d3b45d56a210f4a1dc3e72789336793b53",
-     "databricks_checksum": "f92772b34d23fe023d1c8455be8600d3b45d56a210f4a1dc3e72789336793b53",
+     "sqlserver_rows": 18,
+     "databricks_rows": 18,
+     "sqlserver_checksum": "f3ca998eeb062befc36f24f877203af61c801f28339ab908278e0bc1e5760119",
+     "databricks_checksum": "f3ca998eeb062befc36f24f877203af61c801f28339ab908278e0bc1e5760119",
      "match": true
     },
     {
@@ -168,10 +168,10 @@
     },
     {
      "param": "[^]",
-     "sqlserver_rows": 19,
-     "databricks_rows": 19,
-     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
-     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "sqlserver_rows": 21,
+     "databricks_rows": 21,
+     "sqlserver_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
+     "databricks_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
      "match": true
     },
     {
@@ -296,34 +296,34 @@
     },
     {
      "param": "[^^]Ops",
-     "sqlserver_rows": 2,
-     "databricks_rows": 2,
-     "sqlserver_checksum": "c968dfdfc68624b2f40464c356ae13c86f5f7ddc6f4a9388ffbc07231309d77f",
-     "databricks_checksum": "c968dfdfc68624b2f40464c356ae13c86f5f7ddc6f4a9388ffbc07231309d77f",
+     "sqlserver_rows": 4,
+     "databricks_rows": 4,
+     "sqlserver_checksum": "77b30dc53850cad9ef84a62fc4b42d16fd8505c279eb546c3950564f6d56db31",
+     "databricks_checksum": "77b30dc53850cad9ef84a62fc4b42d16fd8505c279eb546c3950564f6d56db31",
      "match": true
     },
     {
      "param": "_",
-     "sqlserver_rows": 19,
-     "databricks_rows": 19,
-     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
-     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "sqlserver_rows": 21,
+     "databricks_rows": 21,
+     "sqlserver_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
+     "databricks_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
      "match": true
     },
     {
      "param": "%",
-     "sqlserver_rows": 19,
-     "databricks_rows": 19,
-     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
-     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "sqlserver_rows": 21,
+     "databricks_rows": 21,
+     "sqlserver_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
+     "databricks_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
      "match": true
     },
     {
      "param": "",
-     "sqlserver_rows": 19,
-     "databricks_rows": 19,
-     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
-     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "sqlserver_rows": 21,
+     "databricks_rows": 21,
+     "sqlserver_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
+     "databricks_checksum": "10219d09b4768a24a1321995ccb376d27daaf6c8505bcfc015022edb2de1fa71",
      "match": true
     },
     {
@@ -381,14 +381,46 @@
      "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
      "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
      "match": true
+    },
+    {
+     "param": "Kestrel\n",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "01714a68312bc0569ea2132032955b0c98c66b0f63faddad1c539e16c095508e",
+     "databricks_checksum": "01714a68312bc0569ea2132032955b0c98c66b0f63faddad1c539e16c095508e",
+     "match": true
+    },
+    {
+     "param": "Kestrel\\n",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "cc18d5a6e7cd20af4a379af9d71a05c89f5aa686ad1eb4a7bc95c0c19d1266e4",
+     "databricks_checksum": "cc18d5a6e7cd20af4a379af9d71a05c89f5aa686ad1eb4a7bc95c0c19d1266e4",
+     "match": true
+    },
+    {
+     "param": "Kestrel_Pipe",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "01714a68312bc0569ea2132032955b0c98c66b0f63faddad1c539e16c095508e",
+     "databricks_checksum": "01714a68312bc0569ea2132032955b0c98c66b0f63faddad1c539e16c095508e",
+     "match": true
+    },
+    {
+     "param": "|Ops",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "6f98fb9dbc7fe6fd8676fa36f0632639e73110b12becc5e8ef54784911553f37",
+     "databricks_checksum": "6f98fb9dbc7fe6fd8676fa36f0632639e73110b12becc5e8ef54784911553f37",
+     "match": true
     }
    ],
    "report": {
-    "sqlserver_rows": 39,
-    "databricks_rows": 39,
-    "distinct_params": 16,
-    "sqlserver_checksum": "928dd7034972873afd9843f625677cdb9675a8b0969bc70a80c67b532c0acd73",
-    "databricks_checksum": "928dd7034972873afd9843f625677cdb9675a8b0969bc70a80c67b532c0acd73",
+    "sqlserver_rows": 41,
+    "databricks_rows": 41,
+    "distinct_params": 18,
+    "sqlserver_checksum": "fc40e84b13293594776381250f7d7bf6a78d648f50adbb12107d7539ecaf404e",
+    "databricks_checksum": "fc40e84b13293594776381250f7d7bf6a78d648f50adbb12107d7539ecaf404e",
     "match": true
    }
   },

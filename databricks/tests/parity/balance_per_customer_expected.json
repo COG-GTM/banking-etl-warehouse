@@ -169,6 +169,18 @@
      "checking",
      "21.0000",
      "0.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
     ]
    ]
   },
@@ -598,6 +610,18 @@
      "checking",
      "21.0000",
      "0.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
     ]
    ]
   },
@@ -785,6 +809,18 @@
      null,
      "16.0000",
      "16.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
     ]
    ]
   },
@@ -904,6 +940,18 @@
      "checking",
      "21.0000",
      "0.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
     ]
    ]
   },
@@ -1023,6 +1071,18 @@
      "checking",
      "21.0000",
      "0.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
     ]
    ]
   },
@@ -1142,6 +1202,18 @@
      "checking",
      "21.0000",
      "0.0000"
+    ],
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
     ]
    ]
   },
@@ -1216,6 +1288,56 @@
   {
    "param": "Kestrel Tester  ",
    "rows": []
+  },
+  {
+   "param": "Kestrel\n",
+   "rows": [
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ]
+   ]
+  },
+  {
+   "param": "Kestrel\\n",
+   "rows": [
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
+    ]
+   ]
+  },
+  {
+   "param": "Kestrel_Pipe",
+   "rows": [
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ]
+   ]
+  },
+  {
+   "param": "|Ops",
+   "rows": [
+    [
+     "Kestrel\\nPipe\\|Ops",
+     "saving",
+     "22.0000",
+     "22.0000"
+    ],
+    [
+     "Kestrel\\\\nPipe\\|Ops",
+     "saving",
+     "23.0000",
+     "23.0000"
+    ]
+   ]
   }
  ],
  "report": [
@@ -1260,6 +1382,13 @@
    "saving",
    "17.0000",
    "17.0000"
+  ],
+  [
+   "Kestrel\\nPipe\\|Ops",
+   "Kestrel\\nPipe\\|Ops",
+   "saving",
+   "22.0000",
+   "22.0000"
   ],
   [
    "Kestrel Tester",
@@ -1372,6 +1501,13 @@
    "saving",
    "11.0000",
    "11.0000"
+  ],
+  [
+   "Kestrel\\\\nPipe\\|Ops",
+   "Kestrel\\\\nPipe\\|Ops",
+   "saving",
+   "23.0000",
+   "23.0000"
   ],
   [
    "Kestrel^Ops",

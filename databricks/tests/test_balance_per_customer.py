@@ -38,7 +38,7 @@ def test_run_matches_sqlserver(spark, case):
 def test_oracle_covers_case_variants_and_partial_matches():
     hits = {c["param"]: len(c["rows"]) for c in EXPECTED["params"]}
     assert hits["Kestrel Tester"] == hits["kestrel tester"] > 0
-    assert hits["estrel T"] > hits["Kestrel Tester"]
+    assert hits["estrel T"] >= hits["Kestrel Tester"] and hits["KESTREL"] > hits["Kestrel Tester"]
     assert hits[None] == 0 and hits["zzz"] == 0
 
 

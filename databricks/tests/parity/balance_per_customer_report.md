@@ -1,19 +1,19 @@
 # Kestrel Bank — sp_BalancePerCustomer parity (SQL Server 2022 vs Databricks port)
 
 - SQL Server: `SQL Server 2022 16.0.4315.2`, collation `SQL_Latin1_General_CP1_CI_AS`
-- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `473e030`
+- Port: `databricks/src/kestrel_etl/procs/balance_per_customer.py` at `1f24598`
 - Collation rank table matches SQL Server: **True**
 - LIKE / `=` fuzz: **5000 cases, 0 mismatches** (seed 4030; SQL Server true counts {'like_wrapped': 2595, 'like_bare': 389, 'equals': 263})
 
-## Dataset `edge` — 45/45 parameters identical, report identical
+## Dataset `edge` — 49/49 parameters identical, report identical
 
-Gold rows: {'dim_customer': 20, 'dim_account': 26, 'fact_transaction': 16}
+Gold rows: {'dim_customer': 22, 'dim_account': 28, 'fact_transaction': 16}
 
 | @customer_name | SQL Server rows | Databricks rows | match |
 |---|---|---|---|
 | `Kestrel␠Tester` | 5 | 5 | yes |
 | `kestrel␠tester` | 5 | 5 | yes |
-| `KESTREL` | 16 | 16 | yes |
+| `KESTREL` | 18 | 18 | yes |
 | `TESTER` | 9 | 9 | yes |
 | `Tester␠` | 1 | 1 | yes |
 | `tester␠␠` | 0 | 0 | yes |
@@ -29,7 +29,7 @@ Gold rows: {'dim_customer': 20, 'dim_account': 26, 'fact_transaction': 16}
 | `K[f-a]strel` | 0 | 0 | yes |
 | `Kestrel[` | 0 | 0 | yes |
 | `[]` | 0 | 0 | yes |
-| `[^]` | 19 | 19 | yes |
+| `[^]` | 21 | 21 | yes |
 | `æsir` | 1 | 1 | yes |
 | `ÆSIR` | 1 | 1 | yes |
 | `\Ops` | 1 | 1 | yes |
@@ -45,10 +45,10 @@ Gold rows: {'dim_customer': 20, 'dim_account': 26, 'fact_transaction': 16}
 | `[-]Ops` | 1 | 1 | yes |
 | `[a-]Ops` | 1 | 1 | yes |
 | `Kestrel^` | 1 | 1 | yes |
-| `[^^]Ops` | 2 | 2 | yes |
-| `_` | 19 | 19 | yes |
-| `%` | 19 | 19 | yes |
-| `` | 19 | 19 | yes |
+| `[^^]Ops` | 4 | 4 | yes |
+| `_` | 21 | 21 | yes |
+| `%` | 21 | 21 | yes |
+| `` | 21 | 21 | yes |
 | NULL | 0 | 0 | yes |
 | `Wren%%%%%%%%…` (104 chars) | 2 | 2 | yes |
 | `Wren%%%%%%%%…` (103 chars) | 0 | 0 | yes |
@@ -56,8 +56,13 @@ Gold rows: {'dim_customer': 20, 'dim_account': 26, 'fact_transaction': 16}
 | `zzz` | 0 | 0 | yes |
 | `estrel␠T` | 5 | 5 | yes |
 | `Kestrel␠Tester␠␠` | 0 | 0 | yes |
+| `Kestrel
+` | 1 | 1 | yes |
+| `Kestrel\n` | 1 | 1 | yes |
+| `Kestrel_Pipe` | 1 | 1 | yes |
+| `\|Ops` | 2 | 2 | yes |
 
-`rpt_balance_per_customer`: 16 distinct names, SQL Server 39 rows / Databricks 39 rows, checksum `928dd7034972873a…` vs `928dd7034972873a…`
+`rpt_balance_per_customer`: 18 distinct names, SQL Server 41 rows / Databricks 41 rows, checksum `fc40e84b13293594…` vs `fc40e84b13293594…`
 
 ## Dataset `sample` — 21/21 parameters identical, report identical
 
