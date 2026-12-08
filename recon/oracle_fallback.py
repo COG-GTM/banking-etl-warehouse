@@ -85,11 +85,13 @@ WHERE rn = 1
 
 
 def start_container():
-    pw = os.environ["MSSQL_SA_PASSWORD"]
+    if os.environ.get("KESTREL_MSSQL_HOST", "127.0.0.1") not in ("127.0.0.1", "localhost"):
+        raise SystemExit("--start-container targets the local container; unset KESTREL_MSSQL_HOST")
+    os.environ["MSSQL_SA_PASSWORD"]  # fail fast; docker reads the value from this process's env
     port = os.environ.get("KESTREL_MSSQL_PORT", "14332")
     subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True)
-    subprocess.run(["docker", "run", "-d", "--name", CONTAINER, "-e", "ACCEPT_EULA=Y", "-e", f"MSSQL_SA_PASSWORD={pw}",
-                    "-p", f"{port}:1433", "-v", f"{os.path.join(ROOT, 'data_sources')}:/data:ro", IMAGE], check=True)
+    subprocess.run(["docker", "run", "-d", "--name", CONTAINER, "-e", "ACCEPT_EULA=Y", "-e", "MSSQL_SA_PASSWORD",
+                    "-p", f"127.0.0.1:{port}:1433", "-v", f"{os.path.join(ROOT, 'data_sources')}:/data:ro", IMAGE], check=True)
     for _ in range(60):
         try:
             connect("master").close()
