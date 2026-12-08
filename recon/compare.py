@@ -239,8 +239,11 @@ def databricks_block(host, runs):
     for r in runs:
         r = dict(r)
         r["run_id"] = str(r["run_id"])
-        if not (base and str(r.get("run_url") or "").startswith(base + "/")):
-            r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if base and r["run_id"].isdigit() else None
+        url = str(r.get("run_url") or "")
+        if base and not url.startswith(base + "/"):
+            r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if r["run_id"].isdigit() else None
+        elif not base and not url.startswith("https://"):  # no host to check against: keep fetch_run's https URL
+            r["run_url"] = None
         norm_runs.append({k: r.get(k) for k in ("run_id", "run_url", "task", "status", "started_at", "duration_s")}
                          | {k: v for k, v in r.items() if k in ("task_run_id", "note")})
     return {"workspace_host": host, "runs": norm_runs}

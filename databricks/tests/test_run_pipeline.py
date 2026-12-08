@@ -64,6 +64,17 @@ def test_run_context_from_parameters():
     assert ctx["job_id"] == "11" and ctx["run_id"] == "22" and ctx["task_run_id"] == "33"
 
 
+def test_recon_stage_receives_run_id(spark, capsys, monkeypatch):
+    seen = {}
+    fake = types.ModuleType("kestrel_etl.fake_recon")
+    fake.run = lambda spark, prefix, databricks_run_id=None: seen.update(run_id=databricks_run_id) or {"tables": []}
+    monkeypatch.setitem(sys.modules, "kestrel_etl.fake_recon", fake)
+    monkeypatch.setitem(run_pipeline.STAGES, "recon", ("kestrel_etl.fake_recon",))
+    run_pipeline.main(["--prefix", PREFIX, "--stages", "recon", "--run-id", "4242"], spark=spark)
+    capsys.readouterr()
+    assert seen == {"run_id": "4242"}
+
+
 def test_stages_after_a_failure_are_skipped(spark, capsys, monkeypatch):
     monkeypatch.setitem(run_pipeline.STAGES, "dq", ("kestrel_etl.dq_absent",))
     with pytest.raises(SystemExit):

@@ -245,3 +245,12 @@ def test_untrusted_run_url_replaced_and_local_run_labelled(source):
     local = dict(_target(source), local_run={"warehouse": "local Delta (tmp)"}, databricks_run_id=None)
     doc = compare.reconcile(local, source=source)
     assert "stand-in" in report.render_html(doc) and doc["target_engine"]["local_run"]
+
+
+def test_databricks_block_keeps_fetched_run_url_without_host():
+    runs = [{"run_id": "1", "run_url": "https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", "task": "recon"},
+            {"run_id": "2", "run_url": "javascript:alert(1)", "task": "recon"}]
+    got = compare.databricks_block(None, runs)["runs"]
+    assert [r["run_url"] for r in got] == ["https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", None]
+    hosted = compare.databricks_block("https://dbc-y.cloud.databricks.com", runs)["runs"]
+    assert hosted[0]["run_url"] == "https://dbc-y.cloud.databricks.com/jobs/runs/1"
