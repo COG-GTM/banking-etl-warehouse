@@ -135,6 +135,9 @@ def _run(args, spark):
     for stage, candidates in STAGES.items():
         if stage not in wanted:
             continue
+        if failed:  # like the DAG: never run a stage on top of a failed upstream stage
+            summary["stages"].append({"stage": stage, "status": "skipped", "detail": "an earlier stage failed"})
+            continue
         entry = {"stage": stage}
         t0 = time.perf_counter()
         try:

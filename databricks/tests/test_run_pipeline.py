@@ -62,3 +62,11 @@ def test_run_context_from_parameters():
     args = run_pipeline.parse_args(["--job-id", "11", "--run-id", "22", "--task-run-id", "33", "--task-key", "bronze"])
     ctx = run_pipeline.run_context(None, args)
     assert ctx["job_id"] == "11" and ctx["run_id"] == "22" and ctx["task_run_id"] == "33"
+
+
+def test_stages_after_a_failure_are_skipped(spark, capsys, monkeypatch):
+    monkeypatch.setitem(run_pipeline.STAGES, "dq", ("kestrel_etl.dq_absent",))
+    with pytest.raises(SystemExit):
+        run_pipeline.main(["--prefix", PREFIX, "--stages", "dq,recon", "--strict"], spark=spark)
+    stages = {s["stage"]: s["status"] for s in json.loads(capsys.readouterr().out)["stages"]}
+    assert stages == {"dq": "failed", "recon": "skipped"}
