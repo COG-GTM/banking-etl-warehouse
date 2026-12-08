@@ -35,6 +35,7 @@
       <h2>Column-hash match matrix</h2>
       <p class="hint">Every column of every object is hashed on both platforms (canonical hash, timestamps to the second). A tick means the column holds the same values on both, including how often each value occurs; which row holds each value is covered by the whole-object checksum.</p>
       <div class="matrix-wrap"><table id="matrix" class="matrix" data-testid="matrix"></table></div>
+      <p id="matrix-focus" class="matrix-focus" data-testid="matrix-focus" aria-hidden="true" hidden></p>
     </section>
 
     <section id="diff-section" hidden>

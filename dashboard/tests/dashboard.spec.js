@@ -30,6 +30,7 @@ test('all-match sample shows a green 6/6 verdict', async ({ page }, testInfo) =>
   await expect(page.getByTestId('matrix-row')).toHaveCount(6);
   await expect(page.locator('[data-testid="matrix-cell"][data-status="MATCH"]')).toHaveCount(30);
   await expect(page.locator('#diff-section')).toBeHidden();
+  await expect(page.getByTestId('sample-tag')).toHaveText('Sample data · not a live run');
   await expect(page.getByTestId('footer-run-ids')).toHaveText('812345678901234, 812345678902345, 812345678903456, 812345678905678');
   await expect(page.getByTestId('footer-commit')).toHaveText('473e030a1b2c3d4e5f60718293a4b5c6d7e8f901');
   expect(errors).toEqual([]);
@@ -94,6 +95,15 @@ test('full checksum is reachable from the keyboard', async ({ page }, testInfo) 
   await expect(hash).toBeFocused();
   const tip = await hash.evaluate((n) => getComputedStyle(n, '::after').content);
   expect(tip).toContain(full);
+
+  const chip = page.locator('[data-testid="matrix-row"][data-name="dim_branch"] [data-testid="matrix-cell"]').first();
+  await expect(page.getByTestId('matrix-focus')).toBeHidden();
+  await chip.focus();
+  await expect(page.getByTestId('matrix-focus')).toBeVisible();
+  await expect(page.getByTestId('matrix-focus')).toContainText('dim_branch · BranchID');
+  await expect(page.getByTestId('matrix-focus')).toHaveText(/source [0-9a-f]{64}\s+target [0-9a-f]{64}/);
+  await chip.blur();
+  await expect(page.getByTestId('matrix-focus')).toBeHidden();
 });
 
 test('hostile report content renders as text and unsafe links are dropped', async ({ page }, testInfo) => {
@@ -101,12 +111,19 @@ test('hostile report content renders as text and unsafe links are dropped', asyn
   report.tables[0].name = '<img src=x onerror="window.__pwned=1">';
   report.tables[3].diffs = [{ key: '<script>window.__pwned=1</script>', column: 'Amount' }];
   report.databricks.runs[0].run_url = 'javascript:window.__pwned=1';
+  report.databricks.runs[1].run_url = null;
+  report.databricks.runs[1].status = 'TERMINATED';
+  report.databricks.workspace_host = '';
+  delete report.sample;
   await page.route('**/hostile.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
   const errors = await open(page, 'hostile.json', testInfo);
   await expect(page.locator('[data-testid="card"]').first()).toContainText('<img src=x');
   await expect(page.getByTestId('diffs')).toContainText('<script>window.__pwned=1</script>');
   await expect(page.locator('img')).toHaveCount(0);
-  await expect(page.getByTestId('run-link')).toHaveCount(3);
+  await expect(page.getByTestId('run-link')).toHaveCount(2);
+  await expect(page.getByTestId('dbx-host').locator('a')).toHaveCount(0);
+  await expect(page.getByTestId('run-after')).toContainText('Succeeded3/4');
+  await expect(page.getByTestId('sample-tag')).toHaveCount(0);
   await expect(page.getByTestId('run-after')).toContainText('812345678901234');
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
   expect(errors).toEqual([]);

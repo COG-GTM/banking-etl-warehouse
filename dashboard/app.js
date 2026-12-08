@@ -255,7 +255,7 @@
           class: 'chip' + (ok ? '' : ' bad'),
           'data-testid': 'matrix-cell', 'data-status': ok ? 'MATCH' : 'DIFF', tabindex: '0',
           title: 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
-          'data-tip': 'source ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
+          'data-tip': t.name + ' · ' + c.name + '\nsource ' + (c.source_hash || '—') + '\ntarget ' + (c.target_hash || '—'),
           'aria-label': c.name + (ok ? ' matches' : ' differs') + '. source hash ' + (c.source_hash || 'none') + ', target hash ' + (c.target_hash || 'none'),
           text: (ok ? '✓ ' : '✗ ') + c.name
         }));
@@ -267,6 +267,14 @@
       ]));
     });
     matrix.appendChild(body);
+    var focusBox = document.getElementById('matrix-focus');
+    matrix.addEventListener('focusin', function (e) {
+      var tip = e.target.getAttribute('data-tip');
+      if (!tip) return;
+      focusBox.textContent = tip;
+      focusBox.hidden = false;
+    });
+    matrix.addEventListener('focusout', function () { focusBox.hidden = true; });
     document.getElementById('matrix-section').hidden = false;
   }
 
