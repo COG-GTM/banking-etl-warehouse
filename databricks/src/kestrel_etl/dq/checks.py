@@ -190,11 +190,14 @@ def check_fact_accounting(gold, bronze):
     extra = gold_keys.join(expected, "k", "left_anti")
 
     # FK keys come from the gold dims when present, else bronze, as in load_fact_transaction.run.
-    refs = [gold[dim].select(key) if gold.get(dim) is not None
-            else bronze[src].select(src_key) if bronze.get(src) is not None else None
+    refs = {f"gold.{dim} or bronze.{src}": gold[dim].select(key) if gold.get(dim) is not None
+            else bronze[src].select(F.expr(lft._int_sql(src_key))) if bronze.get(src) is not None else None
             for dim, key, src, src_key in (("dim_account", "AccountID", "account", "account_id"),
-                                           ("dim_branch", "BranchID", "branch", "branch_id"))]
-    loader = lft.build(*[bronze[t] for t in FACT_SOURCES], *refs)
+                                           ("dim_branch", "BranchID", "branch", "branch_id"))}
+    absent = _absent(name, table, refs)
+    if absent:
+        return absent
+    loader = lft.build(*[bronze[t] for t in FACT_SOURCES], *refs.values())
     loadable = loader.gold.select(F.col("TransactionID").alias("k"))
     reasons = (loader.quarantine.where("_reject_reason <> 'duplicate_transaction_id'")
                .select(F.expr(lft._int_sql("transaction_id")).alias("k"), "_reject_reason")
