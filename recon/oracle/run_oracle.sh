@@ -16,13 +16,14 @@ export ORACLE_SA_PASSWORD="${ORACLE_SA_PASSWORD:-Kx$(openssl rand -hex 12)!a}"
 mkdir -p "$HERE/output"
 # extract-only runs keep their own record so they never replace the replay record/log
 RUN_NAME=oracle_run; [ "$COMMAND" = extract ] && RUN_NAME=oracle_extract_run
+rm -f "$HERE/output/$RUN_NAME.json"  # a run that dies before oracle.py writes its record must not leave the old one
 exec > >(tee "$HERE/output/$RUN_NAME.log") 2>&1
 echo "Kestrel Bank T-SQL oracle run: command=$COMMAND image=$IMAGE started=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 VENV="${ORACLE_VENV:-$HERE/.venv}"
 if [ ! -x "$VENV/bin/python" ]; then
   python3 -m venv "$VENV"
-  "$VENV/bin/pip" install -q pymssql==2.3.* openpyxl==3.1.*
+  "$VENV/bin/pip" install -q pymssql==2.3.* openpyxl==3.1.* || { rm -rf "$VENV"; exit 1; }
 fi
 
 docker rm -f "$ORACLE_CONTAINER" >/dev/null 2>&1 || true
