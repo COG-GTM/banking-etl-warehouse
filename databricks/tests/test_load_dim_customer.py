@@ -136,7 +136,7 @@ def test_run_overwrites_gold_and_reports_counts(spark, lookups, tmp_path):
     for _ in range(2):  # idempotent: second run overwrites instead of appending
         result = job.run(spark, source_schema="spark_catalog.kt_bronze", target_schema="spark_catalog.kt_gold")
     assert result == {"source_customer": 2, "target": "spark_catalog.kt_gold.dim_customer", "rows_written": 2,
-                      "rejected": 0, "unmatched_city": 1, "unmatched_state": 1}
+                      "rejected": 0, "null_city_name": 1, "null_state_name": 1}
     assert spark.table("kt_gold.dim_customer").columns == job.GOLD_COLUMNS
 
 

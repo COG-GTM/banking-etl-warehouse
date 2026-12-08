@@ -99,6 +99,6 @@ def run(spark: SparkSession, prefix=None, catalog=config.CATALOG, source_schema=
         "target": f"{dst}.{TARGET}",
         "rows_written": rows,
         "rejected": customers - rows,
-        "unmatched_city": written.where("CityName IS NULL").count(),
-        "unmatched_state": written.where("StateName IS NULL").count(),
+        "null_city_name": written.where("CityName IS NULL").count(),
+        "null_state_name": written.where("StateName IS NULL").count(),
     }
