@@ -11,29 +11,29 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from kestrel_etl.jobs import load_dim_account as job  # noqa: E402
 
-# dbo.account restored from data_sources/sample.bak, as bronze strings (21 rows).
+# dbo.account restored from data_sources/sample.bak, as bronze strings (21 rows; CONTRACT bronze date text).
 SAMPLE_ACCOUNT = [
-    ("1", "1", "saving", "1500000", "2020-05-01 09:00:00", "active"),
-    ("2", "2", "saving", "500000", "2020-06-01 10:00:00", "active"),
-    ("3", "1", "checking", "25000000", "2020-06-21 09:00:00", "active"),
-    ("4", "3", "checking", "4500000", "2021-06-24 11:00:00", "terminated"),
-    ("5", "4", "saving", "75000000", "2020-06-29 13:00:00", "active"),
-    ("6", "5", "checking", "1500000", "2020-07-01 09:00:00", "active"),
-    ("7", "6", "saving", "15000000", "2020-07-14 09:00:00", "terminated"),
-    ("8", "7", "checking", "25000000", "2020-07-15 09:00:00", "active"),
-    ("9", "8", "saving", "80000000", "2020-07-15 11:00:00", "active"),
-    ("10", "9", "checking", "25000000", "2020-07-16 10:00:00", "active"),
-    ("11", "10", "saving", "75000000", "2020-07-24 11:00:00", "active"),
-    ("12", "11", "checking", "25000000", "2020-08-08 10:00:00", "active"),
-    ("13", "12", "saving", "55000000", "2020-08-15 11:00:00", "active"),
-    ("14", "13", "checking", "25000000", "2020-08-15 14:00:00", "active"),
-    ("15", "14", "saving", "45000000", "2020-09-25 08:00:00", "terminated"),
-    ("16", "15", "checking", "25000000", "2020-09-26 09:00:00", "active"),
-    ("17", "15", "saving", "10000000", "2020-10-19 09:00:00", "active"),
-    ("18", "17", "checking", "25000000", "2020-10-21 10:00:00", "active"),
-    ("19", "18", "saving", "55000000", "2020-11-11 09:00:00", "active"),
-    ("20", "19", "checking", "25000000", "2020-11-19 08:00:00", "active"),
-    ("21", "20", "checking", "6000000", "2020-11-29 08:00:00", "active"),
+    ("1", "1", "saving", "1500000", "2020-05-01 09:00:00.000", "active"),
+    ("2", "2", "saving", "500000", "2020-06-01 10:00:00.000", "active"),
+    ("3", "1", "checking", "25000000", "2020-06-21 09:00:00.000", "active"),
+    ("4", "3", "checking", "4500000", "2021-06-24 11:00:00.000", "terminated"),
+    ("5", "4", "saving", "75000000", "2020-06-29 13:00:00.000", "active"),
+    ("6", "5", "checking", "1500000", "2020-07-01 09:00:00.000", "active"),
+    ("7", "6", "saving", "15000000", "2020-07-14 09:00:00.000", "terminated"),
+    ("8", "7", "checking", "25000000", "2020-07-15 09:00:00.000", "active"),
+    ("9", "8", "saving", "80000000", "2020-07-15 11:00:00.000", "active"),
+    ("10", "9", "checking", "25000000", "2020-07-16 10:00:00.000", "active"),
+    ("11", "10", "saving", "75000000", "2020-07-24 11:00:00.000", "active"),
+    ("12", "11", "checking", "25000000", "2020-08-08 10:00:00.000", "active"),
+    ("13", "12", "saving", "55000000", "2020-08-15 11:00:00.000", "active"),
+    ("14", "13", "checking", "25000000", "2020-08-15 14:00:00.000", "active"),
+    ("15", "14", "saving", "45000000", "2020-09-25 08:00:00.000", "terminated"),
+    ("16", "15", "checking", "25000000", "2020-09-26 09:00:00.000", "active"),
+    ("17", "15", "saving", "10000000", "2020-10-19 09:00:00.000", "active"),
+    ("18", "17", "checking", "25000000", "2020-10-21 10:00:00.000", "active"),
+    ("19", "18", "saving", "55000000", "2020-11-11 09:00:00.000", "active"),
+    ("20", "19", "checking", "25000000", "2020-11-19 08:00:00.000", "active"),
+    ("21", "20", "checking", "6000000", "2020-11-29 08:00:00.000", "active"),
 ]
 # Computed by SQL Server 2022 after running sql_scripts/01_create_tables.sql and the Talend job's
 # INSERT INTO DimAccount SELECT ... FROM sample.dbo.account, hashed per CONTRACT.md in T-SQL.
@@ -72,6 +72,8 @@ def _canonical(value):
         return "\\N"
     if isinstance(value, Decimal):
         return f"{value:.4f}"
+    if isinstance(value, str):
+        return value.translate({ord("\\"): "\\\\", ord("|"): "\\|", ord("\n"): "\\n", ord("\r"): "\\r"})
     return str(value)
 
 
@@ -95,6 +97,12 @@ def test_transform_matches_sqlserver_dim_account(spark):
     assert len(rows) == SQLSERVER_DIM_ACCOUNT_ROWS
     assert sum(r[3] for r in rows) == SQLSERVER_DIM_ACCOUNT_BALANCE_SUM
     assert _checksum(rows) == SQLSERVER_DIM_ACCOUNT_CHECKSUM
+
+
+def test_canonical_escapes_strings_per_contract():
+    assert _canonical(None) != _canonical("\\N")
+    assert _canonical("a\nb") != _canonical("a\\nb")
+    assert _canonical("a|b") == "a\\|b"
 
 
 def test_datetime2_text_with_fraction_truncates_to_date(spark):
@@ -163,6 +171,8 @@ def test_run_writes_gold_silver_and_rejects(spark, mode):
         SAMPLE_ACCOUNT + [("x1", "1", "saving", "10", "2020-01-01", "active")], BRONZE_SCHEMA
     )
     bronze = bronze.withColumn("_source", F.lit("sample.dbo.account")).withColumn("_ingested_at", F.current_timestamp())
+    older = bronze.withColumn("_ingested_at", F.expr("_ingested_at - INTERVAL 1 DAY"))
+    bronze = bronze.unionByName(older)  # retained older snapshot must not count or load
     if mode == "prefix":
         prefix, scratch = "t_pfx_", None
         spark.sql("CREATE SCHEMA IF NOT EXISTS spark_catalog.t_pfx_bronze")
