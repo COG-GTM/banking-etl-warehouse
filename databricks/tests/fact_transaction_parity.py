@@ -109,23 +109,32 @@ EDGE_ROWS = [
     ["109", "1", "2024-01-02 03:04:05", "10", "\\N", "1"],
     ["110", None, None, None, None, None],
     ["111", "1", "2024-01-02 03:04:05", "10", "Deposit ", "1"],
+    ["112", "1", "2024-01-02 03:04:05", "10", "D\u00e9p\u00f4t", "1"],
+    ["113", "1", "1960-01-02 03:04:05.005", "10", "Deposit", "1"],
+    ["114", "1", "2024-01-02 03:04:05.0016667", "10", "Deposit", "1"],
+    ["115", "1", "2024-01-02 03:04:05.0016666", "10", "Deposit", "1"],
 ]
 
 
 def compare_with_oracle(gold_rows, expected=None):
     """gold_rows: rows in DDL order. Returns a JSON-able parity summary against the SQL Server oracle."""
     expected = expected or oracle()
-    actual = {r[0]: row_string(r) for r in gold_rows}
+    strings = [(r[0], row_string(r)) for r in gold_rows]
+    actual = dict(strings)
     exp = {r["TransactionID"]: r["row_string"] for r in expected["rows"]}
-    actual_checksum = table_checksum(sha256(s) for s in actual.values())
+    actual_checksum = table_checksum(sha256(s) for _, s in strings)
+    ids = [k for k, _ in strings]
+    duplicated = sorted({k for k in ids if ids.count(k) > 1})
     mismatched = sorted(k for k in set(actual) | set(exp) if actual.get(k) != exp.get(k))
     row_hash_matches = sum(1 for r in expected["rows"] if sha256(actual.get(r["TransactionID"], "")) == r["row_hash"])
     return {
         "sqlserver_rows": expected["row_count"],
-        "databricks_rows": len(actual),
+        "databricks_rows": len(strings),
+        "duplicated_transaction_ids": duplicated,
         "row_hash_matches": row_hash_matches,
         "mismatched_transaction_ids": mismatched,
         "sqlserver_table_checksum": expected["table_checksum"],
         "databricks_table_checksum": actual_checksum,
-        "match": not mismatched and actual_checksum == expected["table_checksum"],
+        "match": not mismatched and not duplicated and len(strings) == expected["row_count"]
+        and actual_checksum == expected["table_checksum"],
     }

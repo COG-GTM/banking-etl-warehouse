@@ -96,15 +96,39 @@ def test_unparseable_rows_quarantined_and_do_not_shadow_later_sources(spark):
         ["33", "1", "02-04-2024 10:00:00", "12.5", "Deposit", "1"],
         ["34", "x", "02-04-2024 10:00:00", "10", "Deposit", "1"],
         ["35", "", "", "", "Deposit", ""],                          # empty values are NULLs, not rejects
+        ["36", "1", "02-04-2024 10:00:00", "2000000.0000001", "Deposit", "1"],  # fraction is not rounded away
+        ["37", "1", "02-04-2024 10:00:00", "50000.0", "Deposit", "1"],          # whole number as decimal text
     ]
     result = build(spark, transaction_excel=excel, transaction_csv=csv_rows)
     reasons = {r.transaction_id: r._reject_reason for r in result.quarantine.collect()}
     assert reasons == {"30": "invalid_transaction_date", "31": "invalid_transaction_date",
                        "32": "invalid_transaction_date", "abc": "invalid_transaction_id",
-                       "": "invalid_transaction_id", "33": "invalid_amount", "34": "invalid_account_id"}
+                       "": "invalid_transaction_id", "33": "invalid_amount", "34": "invalid_account_id",
+                       "36": "invalid_amount"}
     gold = {r.TransactionID: r for r in result.gold.collect()}
     assert gold[30].Amount == Decimal("20.0000") and gold[30].TransactionDate == dt.datetime(2024, 4, 2, 10)
     assert gold[35].AccountID is None and gold[35].TransactionDate is None and gold[35].BranchID is None
+    assert gold[37].Amount == Decimal("50000.0000")
+
+
+def test_sql_server_column_limits_quarantined(spark):
+    csv_rows = [
+        ["60", "1", "31-12-1752 23:59:59", "10", "Deposit", "1"],   # before DATETIME's 1753-01-01 minimum
+        ["61", "1", "01-01-1753 00:00:00", "10", "Deposit", "1"],
+        ["62", "1", "02-04-2024 10:00:00", "10", "x" * 51, "1"],    # longer than VARCHAR(50)
+        ["63", "1", "02-04-2024 10:00:00", "10", "x" * 50, "1"],
+    ]
+    result = build(spark, transaction_db=[], transaction_excel=[], transaction_csv=csv_rows)
+    reasons = {r.transaction_id: r._reject_reason for r in result.quarantine.collect()}
+    assert reasons == {"60": "out_of_range_transaction_date", "62": "transaction_type_too_long"}
+    assert sorted(r.TransactionID for r in result.gold.collect()) == [61, 63]
+
+
+def test_parity_rejects_duplicate_gold_rows(spark):
+    rows = build(spark).gold.collect()
+    summary = parity.compare_with_oracle(rows + rows[:1])
+    assert not summary["match"]
+    assert summary["duplicated_transaction_ids"] == [rows[0][0]]
 
 
 def test_excel_serial_decoding_matches_bronze_text():
@@ -116,6 +140,7 @@ def test_excel_serial_decoding_matches_bronze_text():
     ("2024-01-18 13:10:00", dt.datetime(2024, 1, 18, 13, 10)),   # bronze-decoded date cell
     ("18-01-2024 13:10:00", dt.datetime(2024, 1, 18, 13, 10)),   # text cell, Talend pattern
     ("45309.548611111109", None),                                 # raw serial is not a bronze format
+    ("2024", None),                                               # incomplete date is not filled in
 ])
 def test_excel_date_inputs(spark, raw, expected):
     result = build(spark, transaction_excel=[["40", "1", raw, "10", "Deposit", "1"]], transaction_csv=[])
@@ -136,7 +161,7 @@ def test_contract_edge_cases_match_sql_server(spark):
         gold.collect(), {"rows": edge, "row_count": len(edge),
                          "table_checksum": parity.table_checksum(r["row_hash"] for r in edge)})
     assert summary["match"], summary
-    assert summary["row_hash_matches"] == len(parity.EDGE_ROWS) == 11
+    assert summary["row_hash_matches"] == len(parity.EDGE_ROWS) == 15
 
 
 def test_row_order_column_and_latest_file_snapshot(spark):
