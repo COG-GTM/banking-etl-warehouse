@@ -202,6 +202,7 @@ def test_entrypoint_seeds_scratch_schema_and_runs(spark, tmp_path, monkeypatch, 
         ["--prefix", "p_", "--seed-csv", "/tmp/x.csv"],
         ["--prefix", "p_", "--scratch-schema", "p_scr_other;drop"],
         ["--prefix", "p_", "--scratch-schema", "p_gold"],
+        ["--prefix", "p_", "--scratch-schema", "p_scr_mba_4026"],
         ["--prefix", "p_; DROP SCHEMA x --"],
     ],
 )

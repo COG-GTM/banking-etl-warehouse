@@ -23,6 +23,7 @@ from kestrel_etl.jobs import load_dim_branch  # noqa: E402
 
 
 SEED_COLUMNS = ("branch_id", "branch_name", "branch_location")
+SCRATCH_SUFFIX = "scr_mba_4025"
 
 
 def seed_bronze(spark, csv_path, target):
@@ -71,8 +72,8 @@ def main(argv=None):
         parser.error("--prefix may only contain letters, digits and underscores")
     if args.seed_csv and not args.scratch_schema:
         parser.error("--seed-csv requires --scratch-schema (shared bronze is owned by the foundation job)")
-    if args.scratch_schema and not re.fullmatch(rf"{re.escape(prefix)}scr_[a-z0-9_]+", args.scratch_schema):
-        parser.error(f"--scratch-schema must look like {prefix}scr_<ticket_key_lower>")
+    if args.scratch_schema and args.scratch_schema != f"{prefix}{SCRATCH_SUFFIX}":
+        parser.error(f"--scratch-schema must be this ticket's scratch schema {prefix}{SCRATCH_SUFFIX}")
 
     spark = SparkSession.builder.getOrCreate()
     spark.conf.set("spark.sql.session.timeZone", "UTC")
