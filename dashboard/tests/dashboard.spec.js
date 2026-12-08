@@ -85,6 +85,59 @@ test('BEFORE and AFTER run panels show the legacy container run and Databricks r
   await expect(after).toContainText('4/4');
 });
 
+test('AFTER panel and header label where the pipeline ran, in both modes', async ({ page }, testInfo) => {
+  const localLabel = 'Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime engine)';
+  let errors = await open(page, 'sample/reconciliation-local.json', testInfo);
+  const header = page.getByTestId('execution-header');
+  await expect(header).toBeVisible();
+  await expect(header).toHaveClass(/\blocal\b/);
+  await expect(header).toHaveText('!' + localLabel);
+  const after = page.getByTestId('run-after');
+  await expect(after.getByTestId('execution-after')).toHaveClass(/\blocal\b/);
+  await expect(after.getByTestId('execution-after')).toContainText(localLabel);
+  expect(await header.evaluate((n) => getComputedStyle(n).backgroundColor)).toBe('rgb(255, 244, 214)');
+  const stages = ['bronze', 'load_dim_branch', 'load_dim_account', 'load_dim_customer', 'load_fact_transaction', 'daily_transaction', 'balance_per_customer', 'dq', 'recon'];
+  await expect(after.getByTestId('dbx-run')).toHaveCount(stages.length);
+  for (const [i, s] of stages.entries()) await expect(after.getByTestId('dbx-run').nth(i).locator('td').first()).toHaveText(s);
+  await expect(after.getByTestId('run-link')).toHaveCount(0);
+  await expect(after.getByTestId('dbx-run').first()).toContainText('local-1796751190');
+  await expect(after.getByTestId('dbx-run').first()).toContainText('31s');
+  await expect(after).toContainText('9/9');
+  await expect(after.getByTestId('dbx-row-counts')).toContainText('95');
+  await expect(after.getByTestId('dbx-row-counts')).toContainText('fact_transaction 36');
+  await expect(page.getByTestId('verdict-headline')).toHaveText('6/6 objects reconciled');
+  expect(errors).toEqual([]);
+
+  errors = await open(page, 'sample/reconciliation.json', testInfo);
+  await expect(header).toHaveClass(/\blive\b/);
+  await expect(header).toContainText('Executed on Databricks serverless · Unity Catalog');
+  await expect(page.getByTestId('execution-after')).toHaveClass(/\blive\b/);
+  await expect(page.getByTestId('run-link')).toHaveCount(4);
+  expect(errors).toEqual([]);
+
+  errors = await open(page, 'sample/reconciliation-diff.json', testInfo);
+  await expect(header).toBeHidden();
+  await expect(page.getByTestId('execution-after')).toHaveCount(0);
+  await expect(page.getByTestId('run-link')).toHaveCount(4);
+  expect(errors).toEqual([]);
+
+  const report = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'sample', 'reconciliation-local.json'), 'utf8'));
+  report.databricks.execution = { mode: 'databricks-classic' };
+  await page.route('**/unlabelled.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
+  errors = await open(page, 'unlabelled.json', testInfo);
+  await expect(header).toHaveClass(/\blocal\b/);
+  await expect(header).toHaveText('!Execution mode: databricks-classic');
+  await expect(header).not.toContainText('open-source');
+  expect(errors).toEqual([]);
+
+  report.databricks.execution = { mode: 'local-oss-spark', label: 'LongExecutionLabel'.repeat(28) };
+  await page.setViewportSize({ width: 400, height: 800 });
+  errors = await open(page, 'unlabelled.json', testInfo);
+  await expect(header).toContainText('LongExecutionLabel');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
+  expect(errors).toEqual([]);
+});
+
 test('full checksum is reachable from the keyboard', async ({ page }, testInfo) => {
   await open(page, 'sample/reconciliation.json', testInfo);
   const hash = page.locator('[data-testid="card"][data-name="dim_branch"] [data-testid="side-target"] .hash');

@@ -125,6 +125,17 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .run-panel h2 { margin: 2px 0 10px; font-size: 16px; }
 .run-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; color: #fff; background: #6B7B77; }
 .run-panel.dbx .run-tag { background: var(--green); }
+.exec-banner { display: flex; align-items: flex-start; gap: 8px; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; line-height: 1.35; border: 1px solid; margin: 0 0 10px; }
+.exec-banner > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.exec-banner.local { background: #FFF4D6; color: #6B4300; border-color: #E0A800; }
+.exec-banner.live { background: var(--mint); color: var(--dark); border-color: var(--green); }
+.exec-icon { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; background: #B57900; }
+.exec-banner.live .exec-icon { background: var(--green); }
+.topbar .exec-banner { flex-basis: 100%; margin: 0; }
+.topbar .exec-banner.live { background: #fff; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 10px; font-size: 13px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; word-break: break-all; }
@@ -133,6 +144,7 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .mini th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .mini td { padding: 5px 6px; border-bottom: 1px solid var(--line); }
 .mini td.num { font-variant-numeric: tabular-nums; }
+.mini code { white-space: nowrap; }
 .mini .pill { font-size: 11px; padding: 2px 8px; }
 
 /* keyboard-accessible full hashes */
