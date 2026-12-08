@@ -65,7 +65,8 @@ class RunRecord:
         self.doc["ended_at"] = now_iso()
         self.doc["status"] = status
         OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "oracle_run.json").write_text(json.dumps(self.doc, indent=2) + "\n", encoding="utf-8")
+        name = "oracle_extract_run.json" if self.doc["command"] == "extract" else "oracle_run.json"
+        (OUT / name).write_text(json.dumps(self.doc, indent=2) + "\n", encoding="utf-8")
 
 
 def container_info(container):

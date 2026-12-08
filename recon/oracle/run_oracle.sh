@@ -14,7 +14,9 @@ export ORACLE_PORT="${ORACLE_PORT:-14333}"
 export ORACLE_SA_PASSWORD="${ORACLE_SA_PASSWORD:-Kx$(openssl rand -hex 12)!a}"
 
 mkdir -p "$HERE/output"
-exec > >(tee "$HERE/output/oracle_run.log") 2>&1
+# extract-only runs keep their own record so they never replace the replay record/log
+RUN_NAME=oracle_run; [ "$COMMAND" = extract ] && RUN_NAME=oracle_extract_run
+exec > >(tee "$HERE/output/$RUN_NAME.log") 2>&1
 echo "Kestrel Bank T-SQL oracle run: command=$COMMAND image=$IMAGE started=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 VENV="${ORACLE_VENV:-$HERE/.venv}"
@@ -31,4 +33,4 @@ trap '[ "${KEEP_ORACLE:-0}" = 1 ] || docker rm -f "$ORACLE_CONTAINER" >/dev/null
 
 echo "container $ORACLE_CONTAINER started from $IMAGE"
 "$VENV/bin/python" -u "$HERE/oracle.py" "$COMMAND"
-echo "finished=$(date -u +%Y-%m-%dT%H:%M:%SZ) record=recon/oracle/output/oracle_run.json"
+echo "finished=$(date -u +%Y-%m-%dT%H:%M:%SZ) record=recon/oracle/output/$RUN_NAME.json"

@@ -33,5 +33,6 @@ Needs Docker and Python 3 (a venv with `pymssql`/`openpyxl` is created in `recon
 Result: `FactTransaction` 22 rows; transactions 23, 24 and 25 reference accounts 22/23 that are not in `DimAccount` and are rejected (`output/talend_rejects.json`).
 
 ## Output format
-Every result file has `columns` (name + SQL Server type), `row_count`, typed `rows`, `table_checksum`, `column_checksums`, `row_hashes` and `tsql_hashbytes`. Hashes follow `databricks/CONTRACT.md` → *Canonical row hash*. Python computes them from the typed values, and SQL Server recomputes them with `HASHBYTES('SHA2_256')` over UTF-8 text. The run fails if the two disagree.
+Every table/procedure result file has `columns` (name + SQL Server type), `row_count`, typed `rows`, `table_checksum`, `column_checksums`, `row_hashes` and `tsql_hashbytes`. Hashes follow `databricks/CONTRACT.md` → *Canonical row hash*. Python computes them from the typed values, and SQL Server recomputes them with `HASHBYTES('SHA2_256')` over UTF-8 text. The run fails if the two disagree.
+`talend_rejects.json` is `{name, row_count, rows[{job, target_table, key_value, error_number, error_message}]}`. `extract`-only runs write `oracle_extract_run.{json,log}` and leave the replay record untouched.
 `sp_BalancePerCustomer.json` holds the union of all calls plus `calls[]` with each customer's parameters, rows and checksum.
