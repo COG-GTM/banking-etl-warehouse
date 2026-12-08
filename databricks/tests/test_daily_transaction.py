@@ -80,6 +80,16 @@ def test_empty_fact_returns_no_rows(spark):
     assert spark.table(f"kestrel_dt_empty.{daily_transaction.REPORT_TABLE}").count() == 0
 
 
+@pytest.mark.parametrize("qualify", [False, True])
+def test_local_spark_catalog_skips_uc_function(spark, gold, qualify):
+    schema = gold["transaction_db"]
+    if qualify:
+        schema = f"{spark.catalog.currentCatalog()}.{schema}"
+    rows = daily_transaction.run(spark, gold_schema=schema).collect()
+    assert rows == daily_transaction.run(spark, gold_schema=schema, register_function=False).collect()
+    assert not spark.catalog.functionExists(f"{gold['transaction_db']}.{daily_transaction.PROC_NAME}")
+
+
 def test_default_gold_schema_and_function_ddl():
     gold = config.schema("gold", "kestrel_fs_1796750899_", catalog="migration_demo")
     assert gold == "migration_demo.kestrel_fs_1796750899_gold"

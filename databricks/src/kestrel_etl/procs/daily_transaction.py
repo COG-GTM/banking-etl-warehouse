@@ -11,7 +11,7 @@ import datetime
 
 from pyspark.sql import functions as F
 
-from kestrel_etl import config
+from kestrel_etl import config, utils
 
 PROC_NAME = "sp_daily_transaction"
 REPORT_TABLE = "rpt_daily_transaction"
@@ -60,17 +60,21 @@ def function_query(gold_schema, start_expr, end_expr):
   ORDER BY `Date`"""
 
 
-def run(spark, prefix=None, start_date=None, end_date=None, gold_schema=None, register_function=True):
+def run(spark, prefix=None, start_date=None, end_date=None, gold_schema=None, register_function=None):
     """Return the procedure result for [start_date, end_date] (defaults: full range of gold.fact_transaction).
 
     Also materialises ``<gold>.rpt_daily_transaction`` for the full range and (re)creates the UC table
     function ``<gold>.sp_daily_transaction``. ``gold_schema`` overrides ``<catalog>.<prefix>gold`` (scratch runs).
+    ``register_function=None`` registers the function except in the local ``spark_catalog`` (no Unity Catalog).
     """
     start_date, end_date = _as_date(start_date), _as_date(end_date)
     gold = gold_schema or config.schema("gold", prefix)
     fact = spark.table(f"{gold}.fact_transaction")
     (transform(fact).write.format("delta").mode("overwrite").option("overwriteSchema", "true")
      .saveAsTable(f"{gold}.{REPORT_TABLE}"))
+    if register_function is None:
+        parts = gold.replace("`", "").split(".")
+        register_function = (parts[0] if len(parts) > 2 else spark.catalog.currentCatalog()) != utils.LOCAL_CATALOG
     if register_function:
         spark.sql(function_ddl(gold))
     return transform(fact, start_date, end_date)
