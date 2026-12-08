@@ -18,6 +18,10 @@ Frozen interface shared by every worker on this integration branch. Change it on
 | gold | `rpt_daily_transaction`, `rpt_balance_per_customer` + UC SQL functions `sp_daily_transaction`, `sp_balance_per_customer` | proc workers |
 | recon | `dq_results`, `recon_*` | DQ / recon workers |
 
+Bronze `transaction_excel` (and every other source) stores date/time cells as `yyyy-MM-dd HH:mm:ss` text decoded from the workbook (never an Excel serial number); CSV dates stay exactly as in the file (`dd-MM-yyyy HH:mm:ss`).
+
+Proc ports must reproduce SQL Server default collation `SQL_Latin1_General_CP1_CI_AS`: case-insensitive `LIKE` and `=` (e.g. `Status = 'active'`, `TransactionType = 'Deposit'`), trailing spaces ignored in `=`.
+
 Gold column types: INT → INT, MONEY → DECIMAL(19,4), DATE → DATE, DATETIME → TIMESTAMP, VARCHAR(n) → STRING.
 
 ## Code layout (`databricks/`)
@@ -32,6 +36,7 @@ Gold column types: INT → INT, MONEY → DECIMAL(19,4), DATE → DATE, DATETIME
 - `dashboard/` (repo root) — Kestrel-branded reconciliation dashboard
 
 ## Canonical row hash (both engines must produce identical strings)
-Per column, canonical text: NULL → `\N`; INT → decimal digits; DECIMAL/MONEY → fixed 4 decimals (`1500000.0000`); DATE → `yyyy-MM-dd`; TIMESTAMP/DATETIME → `yyyy-MM-dd HH:mm:ss.SSS` (milliseconds, wall-clock value with no timezone conversion: run Spark with `spark.sql.session.timeZone=UTC`); STRING → value as-is (no trim) with `\` → `\\`, `|` → `\|`, LF → `\n`, CR → `\r` escaped, so a literal `\N` or `|` can't collide with NULL or the delimiter.
+Per column, canonical text: NULL → `\N`; INT → decimal digits; DECIMAL/MONEY → fixed 4 decimals (`1500000.0000`); DATE → `yyyy-MM-dd`; TIMESTAMP/DATETIME → `yyyy-MM-dd HH:mm:ss.SSS` (milliseconds, wall-clock value with no timezone conversion: run Spark with `spark.sql.session.timeZone=UTC`); STRING → value as-is (no trim) with `\` → `\\`, `|` → `\|`, LF → `\n`, CR → `\r` escaped, so a literal `\N` or `|` can't collide with NULL or the delimiter. Escape in one pass (equivalently: `\` first, then `|`, LF, CR) so a real newline and the literal text `\n` hash differently.
+Timestamps are hashed as stored in each engine: SQL Server `DATETIME` rounds to .000/.003/.007 s, so the Databricks load must produce the same stored value (the source data is whole seconds); shared parity fixtures must include `.003`/`.007` and real-newline vs literal `\n` cases.
 Row string = canonical columns joined with `|` in DDL order. Row hash = lowercase hex SHA-256 of the UTF-8 row string.
 Table checksum = SHA-256 of the row hashes sorted ascending and joined with `\n`. Column hash = same, over the single canonical column.
