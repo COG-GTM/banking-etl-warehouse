@@ -98,9 +98,11 @@ def test_varchar_conversion(spark, text, converted):
 
 def test_gold_schema_resolution(monkeypatch):
     monkeypatch.setenv("KESTREL_CATALOG", "migration_demo")
-    assert proc.gold_schema_name("kestrel_fs_1796750899_") == "migration_demo.kestrel_fs_1796750899_gold"
-    assert proc.gold_schema_name(catalog="other_cat", gold_schema="s1") == "other_cat.s1"
-    for bad in ("a`b", "x.y.z", "cat.sch` WHERE 1=1", "2026", "cat.1abc"):
+    assert proc.gold_schema_name("kestrel_fs_1796750899_") == "`migration_demo`.`kestrel_fs_1796750899_gold`"
+    assert proc.gold_schema_name(catalog="other_cat", gold_schema="s1") == "`other_cat`.`s1`"
+    assert proc.gold_schema_name("2026_") == "`migration_demo`.`2026_gold`"  # config.schema accepts digit prefixes
+    assert proc.gold_schema_name(gold_schema="`c`.`s`") == "`c`.`s`"
+    for bad in ("a`b", "x.y.z", "cat.sch` WHERE 1=1", "cat.", "a-b"):
         with pytest.raises(ValueError):
             proc.gold_schema_name(gold_schema=bad)
 
@@ -151,3 +153,9 @@ def test_money_overflow_raises(spark, expr):
     with pytest.raises(Exception, match="Arithmetic overflow"):
         spark.sql(f"SELECT {proc._money(expr)}").collect()
     assert spark.sql(f"SELECT {proc._money('CAST(922337203685477.5807 AS DECIMAL(19,4))')}").first()[0] is not None
+
+
+def test_digit_leading_schema_works(spark):
+    gold = "spark_catalog.2026_kestrel_test_mba_4030_gold"
+    fx.write_gold(spark, "`spark_catalog`.`2026_kestrel_test_mba_4030_gold`", fx.edge_tables())
+    assert proc.materialise(spark, gold_schema=gold)[proc.REPORT_TABLE] == len(EXPECTED["report"])

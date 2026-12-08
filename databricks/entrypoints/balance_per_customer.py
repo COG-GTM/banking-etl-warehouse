@@ -3,7 +3,8 @@
 Parameters: [--prefix <run prefix>] [--catalog <catalog>] [--gold-schema [catalog.]<schema>]
             [--customer-name <name> ...] [--skip-function] [--seed-edge-fixture]
 
---customer-name prints only row counts and the canonical checksum of each lookup (no balances in logs).
+--customer-name prints only the row count and canonical checksum of each lookup, in argument order
+(no names or balances in logs).
 --seed-edge-fixture writes the fictional edge-case gold rows (tests/balance_per_customer_fixture.py) into
 this ticket's scratch schema <prefix>scr_mba_4030 first and checks the report, run() and the UC function
 against the SQL Server 2022 oracle output committed in tests/parity/balance_per_customer_expected.json.
@@ -40,16 +41,16 @@ def main(argv=None):
     if args.seed_edge_fixture:
         import balance_per_customer_fixture as fx
 
-        if gold.split(".")[1] != config.resolve_prefix(args.prefix) + SCRATCH_SCHEMA_SUFFIX:
+        if gold.split(".")[1] != f"`{config.resolve_prefix(args.prefix)}{SCRATCH_SCHEMA_SUFFIX}`":
             raise SystemExit(f"--seed-edge-fixture overwrites gold tables: only allowed in <prefix>{SCRATCH_SCHEMA_SUFFIX}")
         fx.write_gold(spark, gold, fx.edge_tables())
     result = proc.materialise(spark, gold_schema=gold, register_function=not args.skip_function)
     if args.customer_name:
         from parity.balance_per_customer_sqlserver import checksum
 
-        lookups = {name: proc.run(spark, customer_name=name, gold_schema=gold, materialise_outputs=False).collect()
-                   for name in args.customer_name}
-        result["lookups"] = {name: {"rows": len(rows), "checksum": checksum(rows)} for name, rows in lookups.items()}
+        lookups = [proc.run(spark, customer_name=name, gold_schema=gold, materialise_outputs=False).collect()
+                   for name in args.customer_name]
+        result["lookups"] = [{"rows": len(rows), "checksum": checksum(rows)} for rows in lookups]  # in argument order
     if args.seed_edge_fixture:
         result["oracle_parity"] = fx.oracle_parity(
             lambda p: proc.run(spark, customer_name=p, gold_schema=gold, materialise_outputs=False).collect(),

@@ -72,17 +72,22 @@ _FOLD_TO = _sql_unicode_literal("".join(chr(_PUA_BASE + r) for r in _RANKS))
 _FOLDED_SPACE = _sql_unicode_literal(chr(_PUA_BASE + _RANKS[ord(" ") - 1]))
 
 
-_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
 MONEY_MAX = "922337203685477.5807"
 _CP1252_CLASS = "[^\\x{0}-\\x{7f}\\x{a0}-\\x{ff}" + "".join(
     f"\\x{{{ord(cp1252_char(b)):x}}}" for b in range(0x80, 0xA0)) + "]"
 
 
+_BEST_FIT_FROM_SQL = _sql_unicode_literal(BEST_FIT_FROM)
+_BEST_FIT_TO_SQL = _sql_unicode_literal(BEST_FIT_TO)
+_SUPPLEMENTARY_SQL = _sql_unicode_literal("[\\x{10000}-\\x{10FFFF}]")
+_NOT_CP1252_SQL = _sql_unicode_literal(_CP1252_CLASS)
+
+
 def varchar_sql(expr):
     """``CAST(expr AS VARCHAR)`` from NVARCHAR on SQL Server 2022 (code page 1252, Windows best fit)."""
-    best_fit = f"translate({expr}, {_sql_unicode_literal(BEST_FIT_FROM)}, {_sql_unicode_literal(BEST_FIT_TO)})"
-    supplementary = f"regexp_replace({best_fit}, {_sql_unicode_literal('[\\x{10000}-\\x{10FFFF}]')}, '??')"
-    return f"regexp_replace({supplementary}, {_sql_unicode_literal(_CP1252_CLASS)}, '?')"
+    best_fit = f"translate({expr}, {_BEST_FIT_FROM_SQL}, {_BEST_FIT_TO_SQL})"
+    return f"regexp_replace(regexp_replace({best_fit}, {_SUPPLEMENTARY_SQL}, '??'), {_NOT_CP1252_SQL}, '?')"
 
 
 def fold_sql(expr):
@@ -140,14 +145,14 @@ def like_sql(name_expr, param_expr):
 
 
 def gold_schema_name(prefix=None, gold_schema=None, catalog=None):
-    """``<catalog>.<prefix>gold`` (or ``[catalog.]gold_schema`` for scratch runs), validated for unquoted SQL."""
+    """`` `<catalog>`.`<prefix>gold` `` (or ``[catalog.]gold_schema`` for scratch runs), validated and quoted."""
     parts = gold_schema.split(".") if gold_schema else [f"{config.resolve_prefix(prefix)}gold"]
+    parts = [part[1:-1] if len(part) > 2 and part[0] == part[-1] == "`" else part for part in parts]
     if len(parts) == 1:
         parts.insert(0, config.resolve_catalog(catalog))
     if len(parts) != 2 or not all(_IDENTIFIER.fullmatch(part) for part in parts):
-        raise ValueError(f"invalid gold schema {'.'.join(parts)!r}: use [catalog.]schema identifiers "
-                         "of letters, digits and _ not starting with a digit")
-    return ".".join(parts)
+        raise ValueError(f"invalid gold schema {'.'.join(parts)!r}: use [catalog.]schema with letters, digits, _")
+    return ".".join(f"`{part}`" for part in parts)
 
 
 def _money(expr):
@@ -233,7 +238,7 @@ def materialise(spark, prefix=None, gold_schema=None, catalog=None, register_fun
     """Write ``<gold>.rpt_balance_per_customer`` and (Unity Catalog only) the table function."""
     gold = gold_schema_name(prefix, gold_schema, catalog)
     if register_function is None:
-        register_function = not gold.startswith(f"{utils.LOCAL_CATALOG}.")
+        register_function = not gold.startswith(f"`{utils.LOCAL_CATALOG}`.")
     spark.sql(report_sql(gold)).write.format("delta").mode("overwrite").option(
         "overwriteSchema", "true").saveAsTable(f"{gold}.{REPORT_TABLE}")
     if register_function:
