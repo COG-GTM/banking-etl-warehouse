@@ -172,8 +172,17 @@ def test_entrypoint_seeds_scratch_schema_and_runs(spark, tmp_path, monkeypatch, 
     entry = load_entrypoint()
     monkeypatch.setattr(entry.config, "CATALOG", "spark_catalog")
     csv = tmp_path / "branch.csv"
-    csv.write_text("branch_id,branch_name,branch_location,extra\n" + "".join(f"{a},{b},{c},x\n" for a, b, c in SOURCE_ROWS))
+    csv.write_text(
+        "branch_id,branch_name,branch_location,extra\n"
+        + "".join(f"{a},{b},{c},x\n" for a, b, c in SOURCE_ROWS)
+        + '6,"KC ""Multi""\nLine",x,x\n'
+    )
 
+    summary = entry.main(["--prefix", "p_", "--scratch-schema", "p_scr_mba_4025", "--seed-csv", str(csv)])
+    assert summary["counts"] == {"bronze": 6, "silver": 6, "quarantine": 0, "gold": 6}
+    assert summary["gold_rows"][-1]["BranchName"] == 'KC "Multi"\nLine'
+    # re-seed with only the five sample.bak rows covered by the SQL Server oracle
+    csv.write_text("branch_id,branch_name,branch_location\n" + "".join(f"{a},{b},{c}\n" for a, b, c in SOURCE_ROWS))
     summary = entry.main(["--prefix", "p_", "--scratch-schema", "p_scr_mba_4025", "--seed-csv", str(csv)])
     assert summary["counts"] == {"bronze": 5, "silver": 5, "quarantine": 0, "gold": 5}
     assert summary["tables"]["gold"] == "spark_catalog.p_scr_mba_4025.dim_branch"

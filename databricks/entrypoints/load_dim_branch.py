@@ -26,7 +26,13 @@ SEED_COLUMNS = ("branch_id", "branch_name", "branch_location")
 
 
 def seed_bronze(spark, csv_path, target):
-    df = spark.read.option("header", "true").option("inferSchema", "false").csv(csv_path)
+    df = (
+        spark.read.option("header", "true")
+        .option("inferSchema", "false")
+        .option("multiLine", "true")
+        .option("escape", '"')
+        .csv(csv_path)
+    )
     df = df.select(*[F.col(c).cast("string") for c in SEED_COLUMNS]).withColumn(
         "_source", F.lit("sample.bak:dbo.branch")
     ).withColumn("_ingested_at", F.current_timestamp())
