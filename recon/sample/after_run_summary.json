@@ -1,0 +1,794 @@
+{
+ "pipeline": "kestrel_etl",
+ "prefix": "kestrel_fs_1796750899_",
+ "catalog": "spark_catalog",
+ "started_at": "2026-12-08T19:01:38+00:00",
+ "run_context": {
+  "on_databricks": false
+ },
+ "stages": [
+  {
+   "stage": "bronze",
+   "started_at": "2026-12-08T19:01:39+00:00",
+   "module": "kestrel_etl.bronze",
+   "result": {
+    "customer": 20,
+    "city": 52,
+    "state": 9,
+    "account": 21,
+    "branch": 5,
+    "transaction_db": 10,
+    "transaction_csv": 12,
+    "transaction_excel": 7
+   },
+   "status": "ok",
+   "duration_s": 15.03
+  },
+  {
+   "stage": "load_dim_branch",
+   "started_at": "2026-12-08T19:01:54+00:00",
+   "module": "kestrel_etl.jobs.load_dim_branch",
+   "result": {
+    "bronze": 5,
+    "silver": 5,
+    "quarantine": 0,
+    "gold": 5
+   },
+   "status": "ok",
+   "duration_s": 16.36
+  },
+  {
+   "stage": "load_dim_account",
+   "started_at": "2026-12-08T19:02:10+00:00",
+   "module": "kestrel_etl.jobs.load_dim_account",
+   "result": {
+    "source_rows": 21,
+    "gold_rows": 21,
+    "rejected_rows": 0
+   },
+   "status": "ok",
+   "duration_s": 9.08
+  },
+  {
+   "stage": "load_dim_customer",
+   "started_at": "2026-12-08T19:02:19+00:00",
+   "module": "kestrel_etl.jobs.load_dim_customer",
+   "result": {
+    "source_customer": 20,
+    "target": "spark_catalog.kestrel_fs_1796750899_gold.dim_customer",
+    "rows_written": 20,
+    "rejected": 0,
+    "null_city_name": 0,
+    "null_state_name": 0
+   },
+   "status": "ok",
+   "duration_s": 10.33
+  },
+  {
+   "stage": "load_fact_transaction",
+   "started_at": "2026-12-08T19:02:30+00:00",
+   "module": "kestrel_etl.jobs.load_fact_transaction",
+   "result": {
+    "bronze_transaction_db": 10,
+    "bronze_transaction_excel": 7,
+    "bronze_transaction_csv": 12,
+    "silver_fact_transaction_typed": 22,
+    "silver_fact_transaction_quarantine": 7,
+    "gold_fact_transaction": 22,
+    "quarantine_by_reason": {
+     "duplicate_transaction_id": 4,
+     "fk_account_id": 3
+    },
+    "fk_reference": {
+     "account_id": "spark_catalog.kestrel_fs_1796750899_gold.dim_account",
+     "branch_id": "spark_catalog.kestrel_fs_1796750899_gold.dim_branch"
+    },
+    "target": "spark_catalog.kestrel_fs_1796750899_gold.fact_transaction"
+   },
+   "status": "ok",
+   "duration_s": 27.33
+  },
+  {
+   "stage": "daily_transaction",
+   "started_at": "2026-12-08T19:02:57+00:00",
+   "module": "kestrel_etl.procs.daily_transaction",
+   "result": {
+    "rows_returned": 9
+   },
+   "status": "ok",
+   "duration_s": 2.86
+  },
+  {
+   "stage": "balance_per_customer",
+   "started_at": "2026-12-08T19:03:00+00:00",
+   "module": "kestrel_etl.procs.balance_per_customer",
+   "result": {
+    "rows_returned": 0
+   },
+   "status": "ok",
+   "duration_s": 3.75
+  },
+  {
+   "stage": "dq",
+   "started_at": "2026-12-08T19:03:03+00:00",
+   "module": "kestrel_etl.dq.checks",
+   "result": {
+    "run_ts": "2026-12-08T19:04:26.611587+00:00",
+    "results_table": "spark_catalog.kestrel_fs_1796750899_recon.dq_results",
+    "schemas": {
+     "bronze": "spark_catalog.kestrel_fs_1796750899_bronze",
+     "gold": "spark_catalog.kestrel_fs_1796750899_gold",
+     "recon": "spark_catalog.kestrel_fs_1796750899_recon"
+    },
+    "overall_status": "WARN",
+    "summary": {
+     "PASS": 19,
+     "WARN": 1,
+     "FAIL": 0
+    },
+    "checks": [
+     {
+      "check_name": "pk_unique_dim_branch",
+      "table": "dim_branch",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "key": "BranchID",
+       "duplicate_keys": 0,
+       "sample_keys": []
+      }
+     },
+     {
+      "check_name": "pk_unique_dim_account",
+      "table": "dim_account",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "key": "AccountID",
+       "duplicate_keys": 0,
+       "sample_keys": []
+      }
+     },
+     {
+      "check_name": "pk_unique_dim_customer",
+      "table": "dim_customer",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "key": "CustomerID",
+       "duplicate_keys": 0,
+       "sample_keys": []
+      }
+     },
+     {
+      "check_name": "pk_unique_fact_transaction",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "key": "TransactionID",
+       "duplicate_keys": 0,
+       "sample_keys": []
+      }
+     },
+     {
+      "check_name": "not_null_dim_branch_BranchID",
+      "table": "dim_branch",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "BranchID",
+       "severity_on_failure": "FAIL"
+      }
+     },
+     {
+      "check_name": "not_null_dim_account_AccountID",
+      "table": "dim_account",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "AccountID",
+       "severity_on_failure": "FAIL"
+      }
+     },
+     {
+      "check_name": "not_null_dim_customer_CustomerID",
+      "table": "dim_customer",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "CustomerID",
+       "severity_on_failure": "FAIL"
+      }
+     },
+     {
+      "check_name": "not_null_fact_transaction_TransactionID",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "TransactionID",
+       "severity_on_failure": "FAIL"
+      }
+     },
+     {
+      "check_name": "not_null_fact_transaction_AccountID",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "AccountID",
+       "severity_on_failure": "WARN"
+      }
+     },
+     {
+      "check_name": "not_null_fact_transaction_BranchID",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "BranchID",
+       "severity_on_failure": "WARN"
+      }
+     },
+     {
+      "check_name": "not_null_dim_account_CustomerID",
+      "table": "dim_account",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "CustomerID",
+       "severity_on_failure": "WARN"
+      }
+     },
+     {
+      "check_name": "fk_fact_transaction_AccountID_dim_account",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "AccountID",
+       "references": "dim_account.AccountID",
+       "orphan_values": [],
+       "orphan_row_keys": [],
+       "row_key": "TransactionID"
+      }
+     },
+     {
+      "check_name": "fk_fact_transaction_BranchID_dim_branch",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "BranchID",
+       "references": "dim_branch.BranchID",
+       "orphan_values": [],
+       "orphan_row_keys": [],
+       "row_key": "TransactionID"
+      }
+     },
+     {
+      "check_name": "fk_dim_account_CustomerID_dim_customer",
+      "table": "dim_account",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "CustomerID",
+       "references": "dim_customer.CustomerID",
+       "orphan_values": [],
+       "orphan_row_keys": [],
+       "row_key": "AccountID"
+      }
+     },
+     {
+      "check_name": "domain_fact_transaction_TransactionType",
+      "table": "fact_transaction",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "TransactionType",
+       "allowed": [
+        "Deposit",
+        "Withdrawal",
+        "Transfer",
+        "Payment"
+       ],
+       "invalid_values": [],
+       "invalid_rows": 0,
+       "null_rows": 0
+      }
+     },
+     {
+      "check_name": "domain_dim_account_Status",
+      "table": "dim_account",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "column": "Status",
+       "allowed": [
+        "active",
+        "terminated"
+       ],
+       "invalid_values": [],
+       "invalid_rows": 0,
+       "null_rows": 0
+      }
+     },
+     {
+      "check_name": "row_accounting_dim_branch",
+      "table": "dim_branch",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "bronze_table": "branch",
+       "bronze_rows": 5,
+       "bronze_distinct_keys": 5,
+       "bronze_unparseable_keys": 0,
+       "gold_rows": 5,
+       "duplicate_or_null_key_rows": 0,
+       "missing_in_gold": 0,
+       "missing_keys": [],
+       "extra_in_gold": 0,
+       "extra_keys": []
+      }
+     },
+     {
+      "check_name": "row_accounting_dim_account",
+      "table": "dim_account",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "bronze_table": "account",
+       "bronze_rows": 21,
+       "bronze_distinct_keys": 21,
+       "bronze_unparseable_keys": 0,
+       "gold_rows": 21,
+       "duplicate_or_null_key_rows": 0,
+       "missing_in_gold": 0,
+       "missing_keys": [],
+       "extra_in_gold": 0,
+       "extra_keys": []
+      }
+     },
+     {
+      "check_name": "row_accounting_dim_customer",
+      "table": "dim_customer",
+      "status": "PASS",
+      "failing_rows": 0,
+      "details": {
+       "bronze_table": "customer",
+       "bronze_rows": 20,
+       "bronze_distinct_keys": 20,
+       "bronze_unparseable_keys": 0,
+       "gold_rows": 20,
+       "duplicate_or_null_key_rows": 0,
+       "missing_in_gold": 0,
+       "missing_keys": [],
+       "extra_in_gold": 0,
+       "extra_keys": []
+      }
+     },
+     {
+      "check_name": "row_accounting_fact_transaction",
+      "table": "fact_transaction",
+      "status": "WARN",
+      "failing_rows": 3,
+      "details": {
+       "sources": {
+        "transaction_db": {
+         "rows": 10,
+         "distinct_keys": 10,
+         "unparseable_keys": 0
+        },
+        "transaction_excel": {
+         "rows": 7,
+         "distinct_keys": 7,
+         "unparseable_keys": 0
+        },
+        "transaction_csv": {
+         "rows": 12,
+         "distinct_keys": 12,
+         "unparseable_keys": 0
+        }
+       },
+       "union_rows": 29,
+       "within_source_duplicates": 0,
+       "cross_source_duplicates": 4,
+       "expected_gold_rows": 25,
+       "gold_rows": 22,
+       "missing_in_gold": 3,
+       "duplicate_or_null_key_rows": 0,
+       "fk_rejected": 3,
+       "fk_rejected_keys": [
+        23,
+        24,
+        25
+       ],
+       "other_rejected": 0,
+       "other_rejected_keys": [],
+       "unexplained_missing": 0,
+       "unexplained_missing_keys": [],
+       "extra_in_gold": 0,
+       "extra_keys": []
+      }
+     }
+    ]
+   },
+   "status": "ok",
+   "duration_s": 83.09
+  },
+  {
+   "stage": "recon",
+   "started_at": "2026-12-08T19:04:27+00:00",
+   "module": "kestrel_etl.recon",
+   "result": {
+    "engine": "databricks",
+    "generated_at": "2026-12-08T19:04:32+00:00",
+    "databricks_run_id": null,
+    "catalog": "spark_catalog",
+    "gold_schema": "kestrel_fs_1796750899_gold",
+    "recon_schema": "kestrel_fs_1796750899_recon",
+    "spark_version": "4.0.1",
+    "tables": [
+     {
+      "name": "dim_branch",
+      "kind": "table",
+      "fqn": "spark_catalog.kestrel_fs_1796750899_gold.dim_branch",
+      "row_count": 5,
+      "checksum": "9cd1b76e960b755a0e9b65327fc9fe6d1ca88690196626a5bb41acf3bed98e86",
+      "columns": {
+       "BranchID": "228597088508b914a25a0845203cbf47aa658d087d1bdfb72c7f1cb2b0d334f7",
+       "BranchName": "9a24cc400e881b0110ac889629045da4b0cebcf1bca98cf9acfc2a7288e7ea03",
+       "BranchLocation": "2ba6ea0478226c8ae68a5cf1158607ffdddb2000041dd089f27cc20eca731b08"
+      },
+      "target_columns": {
+       "BranchID": {
+        "name": "BranchID",
+        "type": "int"
+       },
+       "BranchName": {
+        "name": "BranchName",
+        "type": "string"
+       },
+       "BranchLocation": {
+        "name": "BranchLocation",
+        "type": "string"
+       }
+      },
+      "row_hashes": {
+       "1": "fa708b12b0f6c78c94c264caba70de21a18b45fe1e22d32311a92b77cca68ac2",
+       "2": "32493ffb8d4a6170a090bafa758dd11635dac2811724acab468242d69eee7354",
+       "3": "617db62447b68dafdfadc6f761744f19ae3ddd24ff3161125b56985c97c87926",
+       "4": "a2fc37e55599120c4c48beaeb6b6191b157778e044dd7a63857732206b0e1f82",
+       "5": "a22d262cd110596cc83085ae8ca5c7a0d2fb5dca353cc69e8639663a90d0a950"
+      },
+      "status": "ok"
+     },
+     {
+      "name": "dim_account",
+      "kind": "table",
+      "fqn": "spark_catalog.kestrel_fs_1796750899_gold.dim_account",
+      "row_count": 21,
+      "checksum": "9e75918b3e238cf0b5849c7f7dcb557f08fed55e009f4533b7a226856d5ea3f4",
+      "columns": {
+       "AccountID": "af123c55b49712db00e00a8667e02607e77c3c8b8929b0b4a4bb42528c299083",
+       "CustomerID": "c9b331740606ea4953842afe6aa267a281991ad2fd56c45e609920e63d7f1934",
+       "AccountType": "cfb7c00703ecc439163048ba775e2dedcbed48b1909ee3f7af6d0d4168d9230c",
+       "Balance": "1d061872b5afb5bb630ae17a571298941fabc1b644f9e0890995316953f58d31",
+       "DateOpened": "f21fa735e834939d4bf7889c6c37274c3da8225acf3b739ad00c01cd7b7d54f8",
+       "Status": "36f6088bdd2ee05b2ecdac0fd3deddef288d686c69b1927feffe9c6168d268a8"
+      },
+      "target_columns": {
+       "AccountID": {
+        "name": "AccountID",
+        "type": "int"
+       },
+       "CustomerID": {
+        "name": "CustomerID",
+        "type": "int"
+       },
+       "AccountType": {
+        "name": "AccountType",
+        "type": "string"
+       },
+       "Balance": {
+        "name": "Balance",
+        "type": "decimal(19,4)"
+       },
+       "DateOpened": {
+        "name": "DateOpened",
+        "type": "date"
+       },
+       "Status": {
+        "name": "Status",
+        "type": "string"
+       }
+      },
+      "row_hashes": {
+       "1": "a52f9fbb28b58ca1bcad2184da152e58c45fa3da4d00294ff660e3be9bef6d42",
+       "10": "69fd532dc133435289b8b6fa8974ac871e91dfbf6eb264ab7a5a10bd38211e65",
+       "11": "42ee7655a3b75c8bad8c4fb84cebbff4e7b5de2709aeec00f808fc8dfd33d2c3",
+       "12": "210c18e15a0926b2ecde35edc7f155cbedfbc44116db9c1cdc362374a20be5af",
+       "13": "5959e05c6cec8e3ff61b4e3249b6185496cc45f82d183a644e572f240256657b",
+       "14": "0c6a1669920448c37b049eb79d57d192f705a0cfdf7f1c49c13cbb2f6b2a16ca",
+       "15": "0dff7e4375694964c85b85339e9be1a58e5f2970319d8185a2008c80600776d8",
+       "16": "5d9f8e3e09a073aaaa838b8a733b975af2d2bc0291ea18360b1f149585d3a78e",
+       "17": "dcdc41032cc3b6091ff5c3f7f23d14d7a322c0500e3879cb6059c1d5e78a29c4",
+       "18": "da3939d585f789a81d041b618ffe6801b00e80408731fae27df5d9454d23ab68",
+       "19": "e63dc7e6e093cb6a110ffd083c11ab9e7c66e386d771c3aa44dfcd1397218222",
+       "2": "8b70813f5d33ec50fcd3bf6d6607613fd62446b5aa5d6a6266daa002f1761638",
+       "20": "7d4f54ec46c496da37b1987e94c48e6e8bc4d7d9bee2b0b21613eb63c7ef2dac",
+       "21": "d9e93ea3d6abd1379e7d0faccc0781aadf191a62fec4a713c777c4d186c1cef2",
+       "3": "86ca9a51d3dc7e97d8cfcd59ff6f3ff4653168e006b85aee2c1a73de7b5ba62d",
+       "4": "b648aa9d5044703e32ee72ce25a5731fd5aa7eb0e5c7be7c6c786e9612f1d5d4",
+       "5": "f633a0b5970c8dcec18b4158a6aa700ba4a32d5ee797d00109918d68cce332b3",
+       "6": "0b3468ca814a732dc1609bfd14411ffb2a47f4e2044e5a63f3b4589ec639d1c1",
+       "7": "13c7e51f41b41f2b0a199762ca6c076f4d5014fd7eafb8bc981370257515d373",
+       "8": "ebe8e7d423deb2565666b63276966f7831371ceeb0b1316a6f9b2281ef3b66bb",
+       "9": "4f01c1d03015c1aa7089653ef2bdf71e70104c0e40002aa120e7012a86c82ee5"
+      },
+      "status": "ok"
+     },
+     {
+      "name": "dim_customer",
+      "kind": "table",
+      "fqn": "spark_catalog.kestrel_fs_1796750899_gold.dim_customer",
+      "row_count": 20,
+      "checksum": "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3",
+      "columns": {
+       "CustomerID": "1bf1eed988ce399ca104ac1053bf6a5386d9e9c93449740730bfd69290c13ec4",
+       "CustomerName": "5d9b0ec390a2e43030c592bb04306ef4cff9c2c188665881e3ed6a05df9a2cf4",
+       "Address": "39cf4f0aa321b2a3a8629fd88e4057a375bd06da74dae9de9d0ef5dac7169446",
+       "CityName": "c6307690a79a9d6e0b4e88e9b271398522feddb1ab7d27810e6b9cf4f13ffbb0",
+       "StateName": "9277292199e3f6774771797a90fe5148e8fce87c600de56c34f099dd65f8fe78",
+       "Age": "4c2ba856cf18c24ee4a2bb6a5a295ecb326ae48dbd363d5815629df1d3870035",
+       "Gender": "af8d9e2a9482a203b70efd88ccc64aed963ca2540d7d2ca67a437fc57a28953b",
+       "Email": "ca2f73e727ad1a02c856d30e3634dfaaa6dedd24872ac3c6cc4f023561792f64"
+      },
+      "target_columns": {
+       "CustomerID": {
+        "name": "CustomerID",
+        "type": "int"
+       },
+       "CustomerName": {
+        "name": "CustomerName",
+        "type": "string"
+       },
+       "Address": {
+        "name": "Address",
+        "type": "string"
+       },
+       "CityName": {
+        "name": "CityName",
+        "type": "string"
+       },
+       "StateName": {
+        "name": "StateName",
+        "type": "string"
+       },
+       "Age": {
+        "name": "Age",
+        "type": "int"
+       },
+       "Gender": {
+        "name": "Gender",
+        "type": "string"
+       },
+       "Email": {
+        "name": "Email",
+        "type": "string"
+       }
+      },
+      "row_hashes": {
+       "1": "4f1b083133fabf438404ef5d56ea388d367858026811bc2a0be9e5fbce885916",
+       "10": "974606a2f9cdc74808e80971331c116cb13c935e0a3f9941e921ee8822d5d8eb",
+       "11": "011549236b2448a0fd46501137c67de8554135038349e42524cef2d16461cf56",
+       "12": "c6bed838c47333fedadd66a02ea1b52b27d3cb9080a8a59e611961469033d1a5",
+       "13": "06daa233fb704cb87e6c960bd448f9e3289997b6b15a625e88612f5302bc9c3f",
+       "14": "43bf5abe492668bbbd09ae1ee4cdc7f91ab9854969eb430136f8ff37ec586127",
+       "15": "06d578b9db0d5e7bef32bbd8b4af1d42a0638244279f4c62b30eb18ad2c3d3d0",
+       "16": "9a81921c763c389fb62b3493ccf2fbd54d82bbf52260226411ea81cb5ac60424",
+       "17": "da9289b7a38d204664e70d0e3a01dd6431e6e83d0b534a7d2dd86b53ed29f71f",
+       "18": "1a9b9cb156f18a4dd3db9947125d90b9da69809a56f0197022892156c2939fb9",
+       "19": "9ee58a304c6307e2684afb4e026ea53f0844d6347ba0757937672523ad5511f7",
+       "2": "79e1a6a2a1b39ec800b625f1a6edec467726b79393e3fd3cae233c2bb5b68654",
+       "20": "2c7c9009e94dd106931a66867d725cfaaa3e2257d6224e9304ceb171d920534b",
+       "3": "1847928a139a5274daf561e66b260fbf67a1a36b2a47243cfcf5d650cbbf92cc",
+       "4": "43fe246a1b91714252dc846057fb06103f158184e521c4a94b35cf72790a5615",
+       "5": "e06c9cdde455de1ee1d2dd72a52c8ee2b4351a9c981cdad7b7dd4341ef5e8b89",
+       "6": "e18f951b7fc9ec5b6f9ebc69e96e9a59dc8a152b9f31e08ce4e8b7d6248b59b0",
+       "7": "d9f89dcf93ab3cc734228a40d91389fce13071e7fc691b49a1e83564e8180939",
+       "8": "62bf39ecd0f31cabb8e8fb44c08d390108ddc69fa5efc4156d96fd73c7e9a252",
+       "9": "58f902e547333e10e8d0e3251810ef66e5d039a13f4d16fca833d4a79be735b3"
+      },
+      "status": "ok"
+     },
+     {
+      "name": "fact_transaction",
+      "kind": "table",
+      "fqn": "spark_catalog.kestrel_fs_1796750899_gold.fact_transaction",
+      "row_count": 22,
+      "checksum": "b7d5480af3917514a31e074437cf68ec30bc367f3af64e26433cb7db85d596bf",
+      "columns": {
+       "TransactionID": "b969007b4fca19a2657222a49abb3c791fe67a60cc48d473d205589ef878c54d",
+       "AccountID": "9690979ce472263831e542d79851eecfc0e50d591e285024cae70a9aefab1842",
+       "TransactionDate": "5f79e908f06cb63a67ab205ad0695796f35d876819379fd6b6779bc18817abdd",
+       "Amount": "44411fb53e0db064537b1ae076e47ae710dc6199e3107593c77f47a29f8bb2c5",
+       "TransactionType": "96af6b9681dad037a8f2c99f1f021485711c448c0a714ae6599891167a605c4a",
+       "BranchID": "6a9bff14bebbce3af5da67463d9577417d68ab99f08e5ec1f2319c0ba7d23b9d"
+      },
+      "target_columns": {
+       "TransactionID": {
+        "name": "TransactionID",
+        "type": "int"
+       },
+       "AccountID": {
+        "name": "AccountID",
+        "type": "int"
+       },
+       "TransactionDate": {
+        "name": "TransactionDate",
+        "type": "timestamp"
+       },
+       "Amount": {
+        "name": "Amount",
+        "type": "decimal(19,4)"
+       },
+       "TransactionType": {
+        "name": "TransactionType",
+        "type": "string"
+       },
+       "BranchID": {
+        "name": "BranchID",
+        "type": "int"
+       }
+      },
+      "row_hashes": {
+       "1": "fd2768fa6de04dcda75f6340cfd111ebfba7a88c0b75c0b8592dcf324e78323d",
+       "10": "f5ced0e81d616c95b78fe25bef46a7f644176ef1860fe0c98f4f76b47c47f5e3",
+       "11": "ecd48e6f07f0acccfea49a036f10ca3d44406f786ad5f4999339c7fd8a6216f4",
+       "12": "1f54e641c482dc8e2ecb9272c20a3de61942d556a6dfcd87e57c00873b38d6f6",
+       "13": "ad29352d769decc80f4a553aa9c1b2e165cf094e1a682c9f3060ab2753ec0bb1",
+       "14": "83941bb15f372f74b4cec119ee090258d332917524bc73f25943c538c8662939",
+       "15": "124240c6f7ff40b02cc0674c6f05e2c37a7271b60ea3d0c837851818edbbbe50",
+       "16": "e600ab1dd64fea319f6190d93948094034ab392abe47d0e92df3c42daccee29d",
+       "17": "909dbdbc7987b3fe6a173396929fdef4d9a076e806161eabe2de883729711f05",
+       "18": "8cab45caad54f6b51d2c5822167e303a8c0015c426d484286f13a973c7f9596d",
+       "19": "97eac35b6ce3539079e2b3a00ba2c7e162d8c68a2a1ad70722246085ed6e8f22",
+       "2": "8cea3ea4e7ac14f483f9146be92c5bf412943bb6bf7126d0bd6d5e3272f634d1",
+       "20": "2f0b99aad41e35621de792bbed808851885eaf98b596639610620d1a27b2ff50",
+       "21": "bd5c4ad9b58e76c4c78cf65873a3ffdc72bec5220321f33bf450c68203ca2893",
+       "22": "2d18242d01e12e787098c31e6296d2a5a512e503237eb0aeb8bd303eb23a5e43",
+       "3": "61bef5dcda442a1b55ce71fbaf142efced1e680111bf5192dc4d55a03eef438d",
+       "4": "51d89cb6c8ab33fc46e166255b10366b568a5118993fcca45f9ae68b6861972c",
+       "5": "c7795c0baf80c3cfa5fd234986ef60bca9493d8f5570ab52eda3e6c0c13f8cc5",
+       "6": "6f2afaffe2f14bef4e3062300d195c7a66abbe2e5b51f72da0019705fc24a38c",
+       "7": "812ac69d259f27bdf190340b39c821c41299dc3174473b896d74b87820f24f73",
+       "8": "eeb8d9272a2ae5f8d15f77bb5c42b7830b91152bcf03de1211ecd4b406675bc0",
+       "9": "d77af35cad395b4b5cd629bc834760bd7f4a15930592832ccd44d390d3d0ef6d"
+      },
+      "status": "ok"
+     },
+     {
+      "name": "rpt_daily_transaction",
+      "kind": "proc",
+      "fqn": "spark_catalog.kestrel_fs_1796750899_gold.rpt_daily_transaction",
+      "row_count": 9,
+      "checksum": "3b28f353064371677a3c074a17e7b620083b8ab6707578b80c9aa0954caf1028",
+      "columns": {
+       "Date": "2af194e1995949a7a36401fac07b69b9441172639cf998495216a588d6d34d8f",
+       "TotalTransactions": "7a409976fa65360ef5a6314dffc16323ea0b399de6bf0e84af8fb9d017b45bb0",
+       "TotalAmount": "77de828f452f1d76be34570a00b2c2ddb9078f0e57a6d26cb43074419923ea96"
+      },
+      "target_columns": {
+       "Date": {
+        "name": "Date",
+        "type": "date"
+       },
+       "TotalTransactions": {
+        "name": "TotalTransactions",
+        "type": "int"
+       },
+       "TotalAmount": {
+        "name": "TotalAmount",
+        "type": "decimal(19,4)"
+       }
+      },
+      "row_hashes": {
+       "2022-01-01": "69e362218548963cc5648f353a1a41dc4c73a1547201a74d81bb05f99f4bdb16",
+       "2022-01-11": "5499ffcda7feee035b527e69eaedf203f3f8de44417c542bf81aa03e29e4537f",
+       "2022-02-21": "cf5439dadf23cb8d70ff6c00fd62feb3c9aa68ee298443bf92a7bdd4bfe58536",
+       "2022-03-05": "250ace8bce9284ad5cdd189ce2645746f69a5534714360e0ec1a582564a47369",
+       "2022-03-15": "c7fd23f3c62d3e4143575ead35d3716eef400d301fc84468b92b708ac01a297c",
+       "2022-03-24": "55bca981ba14345761cf33accd8ccbef4a4e9398b241c6fcc93e4519a14b8b00",
+       "2024-01-20": "26c789bbb2ed88c50189657b8f8c05ab75b08f46ff30ecf01d172f36c2336547",
+       "2024-01-21": "f3397dc0133833636e2ba90c2d3ee6ed6b55820276b61f1a6ea9f3dec2b00dc5",
+       "2024-01-22": "1f4ba8302cadf68232d942d9ff7671fd03137b20523d740803bfec346ab9779f"
+      },
+      "status": "ok"
+     },
+     {
+      "name": "rpt_balance_per_customer",
+      "kind": "proc",
+      "fqn": "spark_catalog.kestrel_fs_1796750899_gold.rpt_balance_per_customer",
+      "row_count": 18,
+      "checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+      "columns": {
+       "CustomerName": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+       "AccountType": "4194a197d7ec9b1eae3a50644285bd4650af3f11336484d57ebacb627b50e2a2",
+       "InitialBalance": "ffc1b89fb8571e013e723ce3a93c609e73866faf8fea25e5909f350343c38e4b",
+       "CurrentBalance": "55e1500f348e6b1bda617adbbb545baa4bc55fa72e768392b4c985dc8c31d37c"
+      },
+      "target_columns": {
+       "CustomerName": {
+        "name": "CustomerName",
+        "type": "string"
+       },
+       "AccountType": {
+        "name": "AccountType",
+        "type": "string"
+       },
+       "InitialBalance": {
+        "name": "InitialBalance",
+        "type": "decimal(19,4)"
+       },
+       "CurrentBalance": {
+        "name": "CurrentBalance",
+        "type": "decimal(19,4)"
+       }
+      },
+      "row_hashes": {
+       "6238c97251c07401fa88fa85ddcd7095c5e856d1587165713e485ddf1862adbf": "6238c97251c07401fa88fa85ddcd7095c5e856d1587165713e485ddf1862adbf",
+       "64cf1d5a8567ba152a7c716375888da82d70fd48e54099a717317c7eb04ffe56": "64cf1d5a8567ba152a7c716375888da82d70fd48e54099a717317c7eb04ffe56",
+       "f5fce57282b54007800f511d7f51b0b960e47f95076d31400968040277fd2ec9": "f5fce57282b54007800f511d7f51b0b960e47f95076d31400968040277fd2ec9",
+       "1720b3a6117a796e8b86e972254b180fcc57262c5ca1a8b986982fa12370ad29": "1720b3a6117a796e8b86e972254b180fcc57262c5ca1a8b986982fa12370ad29",
+       "84380af386233823d57e8a1c1f46c37d95705d16ad4a32e7e680402df66dbfa7": "84380af386233823d57e8a1c1f46c37d95705d16ad4a32e7e680402df66dbfa7",
+       "e286a5d10cdd05aa01c1e751f135892f0b0b97b30672df501f7bc764e79c34b9": "e286a5d10cdd05aa01c1e751f135892f0b0b97b30672df501f7bc764e79c34b9",
+       "0111cb0640c11f5eed7aa53dfe9e6aa2c9ad9e08c601477b51088bbdd24aa3e2": "0111cb0640c11f5eed7aa53dfe9e6aa2c9ad9e08c601477b51088bbdd24aa3e2",
+       "94e5e782bd7dfa693a737d586fa564cd6b08c563150adc7bc48a3e1eda10228a": "94e5e782bd7dfa693a737d586fa564cd6b08c563150adc7bc48a3e1eda10228a",
+       "c26bc86f71ef2e17c60a532247ce5cafda18b662170f86b3391d6d614548f35f": "c26bc86f71ef2e17c60a532247ce5cafda18b662170f86b3391d6d614548f35f",
+       "5d2e188f5a4f19a3bdf319553b64ea26ae445233e446bf30f6df410d3942c5d7": "5d2e188f5a4f19a3bdf319553b64ea26ae445233e446bf30f6df410d3942c5d7",
+       "9a121df45cc710ac47f7bdd70bf41e14e644facf1f8940d3574eb70f2c6bccc7": "9a121df45cc710ac47f7bdd70bf41e14e644facf1f8940d3574eb70f2c6bccc7",
+       "ec62cf10d644e48d97fbce5eed1f2f8b2d8c6cccc0868cab28a5c20407374f9e": "ec62cf10d644e48d97fbce5eed1f2f8b2d8c6cccc0868cab28a5c20407374f9e",
+       "65cf7ed200083d109703424f5bd085b8f0c8cf49b8d33d5bd594279b6eda9cec": "65cf7ed200083d109703424f5bd085b8f0c8cf49b8d33d5bd594279b6eda9cec",
+       "8401d58377e97838e05be35c507cb2421dd1734fd7829f5c9aabd38e3e0e96a7": "8401d58377e97838e05be35c507cb2421dd1734fd7829f5c9aabd38e3e0e96a7",
+       "cc3432e4b9c636061bd9cabb69f2fa654a08538eab5f118310176d464d6ee7ce": "cc3432e4b9c636061bd9cabb69f2fa654a08538eab5f118310176d464d6ee7ce",
+       "6fa694c4068e28027c743e0f409131e1d8b79ccef4c1744be8eed49860873200": "6fa694c4068e28027c743e0f409131e1d8b79ccef4c1744be8eed49860873200",
+       "861a37d55a4179df7a842c87b1685fe108b9fdc8950f4f4246882b915f31782c": "861a37d55a4179df7a842c87b1685fe108b9fdc8950f4f4246882b915f31782c",
+       "b35e2a792d16ac7f6dba9bae38453ea523a95b3d7a59de5978af521f47c4e445": "b35e2a792d16ac7f6dba9bae38453ea523a95b3d7a59de5978af521f47c4e445"
+      },
+      "status": "ok"
+     }
+    ]
+   },
+   "status": "ok",
+   "duration_s": 6.43
+  }
+ ],
+ "row_counts": {
+  "bronze.account": 21,
+  "bronze.branch": 5,
+  "bronze.city": 52,
+  "bronze.customer": 20,
+  "bronze.state": 9,
+  "bronze.transaction_csv": 12,
+  "bronze.transaction_db": 10,
+  "bronze.transaction_excel": 7,
+  "silver.account": 21,
+  "silver.account_rejects": 0,
+  "silver.branch": 5,
+  "silver.branch_quarantine": 0,
+  "silver.fact_transaction_quarantine": 7,
+  "silver.fact_transaction_typed": 22,
+  "gold.dim_account": 21,
+  "gold.dim_branch": 5,
+  "gold.dim_customer": 20,
+  "gold.fact_transaction": 22,
+  "gold.rpt_balance_per_customer": 18,
+  "gold.rpt_daily_transaction": 9,
+  "recon.dq_results": 20,
+  "recon.recon_results": 42
+ },
+ "ended_at": "2026-12-08T19:04:41+00:00",
+ "status": "succeeded"
+}

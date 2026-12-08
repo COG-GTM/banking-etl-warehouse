@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# AFTER system for the FS Demo 6 reconciliation: run the Kestrel pipeline (bronze -> 4 loaders -> 2 procs -> dq -> recon),
+# save its summary to recon/sample/after_run_summary.json and render recon/sample/{fsdemo6-reconciliation-report.html,
+# reconciliation.json} (also copied to dashboard/reconciliation.json for the dashboard).
+#   recon/run_after.sh local       OSS Spark 4.0.1 + Delta 4.0.0 in a fresh temp warehouse (deleted afterwards)
+#   recon/run_after.sh databricks  one serverless spark_python_task (service-principal OAuth; no bundle deploy)
+set -euo pipefail
+MODE=${1:-local}
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+PY=${PYTHON:-python}
+PREFIX=${KESTREL_PREFIX:-kestrel_fs_1796750899_}
+SAMPLE=$ROOT/recon/sample
+SUMMARY=$SAMPLE/after_run_summary.json
+WORK=$(mktemp -d -t kestrel-after-XXXXXX)
+trap 'rm -rf "$WORK"' EXIT
+summary_from() {  # stdout / get-run-output JSON -> run_pipeline summary JSON
+    "$PY" -c 'import json, sys; sys.path.insert(0, sys.argv[2]); import compare
+print(json.dumps(compare.pipeline_summary(open(sys.argv[1], encoding="utf-8").read()), indent=1))' "$1" "$ROOT/recon"
+}
+REPORT_ARGS=()
+
+case "$MODE" in
+local)
+    # cwd = temp dir: the default spark-warehouse/ and metastore_db/ land there and are removed by the trap
+    (cd "$WORK" && KESTREL_SPARK_MODE=local "$PY" "$ROOT/databricks/entrypoints/run_pipeline.py" \
+        --prefix "$PREFIX" --strict) > "$WORK/stdout.log"
+    summary_from "$WORK/stdout.log" > "$SUMMARY"
+    ;;
+databricks)
+    unset DATABRICKS_TOKEN
+    export DATABRICKS_AUTH_TYPE=oauth-m2m
+    : "${DATABRICKS_HOST:?}" "${DATABRICKS_CLIENT_ID:?}" "${DATABRICKS_CLIENT_SECRET:?}"
+    SP=$(databricks current-user me -o json | "$PY" -c 'import json, sys; print(json.load(sys.stdin)["userName"])')
+    DEST="/Workspace/Users/$SP/$PREFIX/$(date +%s)"
+    # repo layout kept (bronze reads <repo root>/data_sources); only the code and sources are uploaded
+    mkdir -p "$WORK/upload/databricks"
+    cp -r "$ROOT/databricks/src" "$ROOT/databricks/entrypoints" "$WORK/upload/databricks/"
+    cp -r "$ROOT/data_sources" "$WORK/upload/"
+    find "$WORK/upload" -name __pycache__ -prune -exec rm -rf {} +
+    databricks workspace mkdirs "$DEST"
+    databricks workspace import-dir --overwrite "$WORK/upload" "$DEST"
+    cat > "$WORK/submit.json" <<JSON
+{"run_name": "kestrel-after-run-pipeline",
+ "tasks": [{"task_key": "run_pipeline", "environment_key": "default",
+            "spark_python_task": {"python_file": "$DEST/databricks/entrypoints/run_pipeline.py",
+                                  "parameters": ["--prefix", "$PREFIX", "--strict", "--run-id", "{{job.run_id}}",
+                                                 "--task-run-id", "{{task.run_id}}", "--task-key", "run_pipeline"]}}],
+ "environments": [{"environment_key": "default", "spec": {"client": "2", "dependencies": ["openpyxl"]}}]}
+JSON
+    # submit waits for the run to terminate; never re-submit on failure (serverless already retries once)
+    databricks jobs submit --json @"$WORK/submit.json" --timeout 60m -o json > "$WORK/run.json" || true
+    RUN_ID=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["run_id"])' "$WORK/run.json")
+    TASK_RUN_ID=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["tasks"][-1]["run_id"])' "$WORK/run.json")
+    echo "Databricks run $RUN_ID (task run $TASK_RUN_ID)"
+    databricks jobs get-run-output "$TASK_RUN_ID" -o json > "$WORK/output.json"
+    summary_from "$WORK/output.json" > "$SUMMARY"
+    REPORT_ARGS=(--fetch-run "$RUN_ID" --host "$DATABRICKS_HOST")
+    ;;
+*)
+    echo "usage: $0 [local|databricks]" >&2
+    exit 2
+    ;;
+esac
+
+rc=0
+"$PY" "$ROOT/recon/report.py" --databricks-json "$SUMMARY" --out-dir "$SAMPLE" "${REPORT_ARGS[@]}" || rc=$?
+cp "$SAMPLE/reconciliation.json" "$ROOT/dashboard/reconciliation.json"
+exit "$rc"

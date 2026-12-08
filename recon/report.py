@@ -30,7 +30,7 @@ border-radius:8px;box-shadow:0 1px 3px #0001;margin-bottom:20px}}.verdict .big{{
 .badge{{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px}}
 .panels{{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}}.panel{{background:#fff;border-radius:8px;
 box-shadow:0 1px 3px #0001;overflow-x:auto}}.panel h2{{margin:0;padding:10px 16px;font-size:15px;color:#fff}}
-.legacy h2{{background:#5b6770}}.dbx h2{{background:{GREEN}}}.panel .body{{padding:12px 16px}}dl{{display:grid;
+.exec{{margin:0 0 10px;padding:10px 12px;border-radius:6px;font-weight:700;background:#e8f1ee;color:{DARK};border-left:5px solid {GREEN}}}.exec-local-oss-spark{{background:#fff4e0;color:#7a4a00;border-left-color:#d98e04}}.legacy h2{{background:#5b6770}}.dbx h2{{background:{GREEN}}}.panel .body{{padding:12px 16px}}dl{{display:grid;
 grid-template-columns:120px 1fr;gap:2px 10px;margin:0 0 10px}}dt{{color:#5b6770}}dd{{margin:0;word-break:break-all}}
 table{{border-collapse:collapse;width:100%;background:#fff}}th,td{{padding:6px 8px;border-bottom:1px solid #e3e9e7;
 text-align:left;vertical-align:top}}th{{background:#eef3f1;color:{DARK};font-size:12px;text-transform:uppercase;
@@ -75,16 +75,23 @@ def _dbx_panel(dbx):
         run_id, url = escape(str(r["run_id"])), str(r.get("run_url") or "")
         link = f'<a href="{escape(url)}">{run_id}</a>' if url.startswith(("https://", "http://")) else run_id
         note = f"<div class=note>{escape(r['note'])}</div>" if r.get("note") else ""
-        ok = "match" if r.get("status") in ("SUCCESS", "SUCCEEDED") else "mismatch"
+        ok = "match" if r.get("status") in ("SUCCESS", "SUCCEEDED", "ok") else "mismatch"
         rows.append(f"<tr><td class='mono'>{link}</td><td>{escape(str(r.get('task') or ''))}{note}</td>"
                     f"<td>{_badge(ok)} <span class='note'>{escape(str(r.get('status') or ''))}</span></td>"
                     f"<td>{escape(str(r.get('started_at') or ''))}</td>"
                     f"<td class='num'>{escape(str(r.get('duration_s') or ''))}</td></tr>")
     rows = "".join(rows)
-    return f"""<section class="panel dbx"><h2>AFTER — Databricks pipeline runs</h2><div class="body"><dl>
+    execution = dbx.get("execution") or {}
+    counts = dbx.get("row_counts") if isinstance(dbx.get("row_counts"), dict) else {}
+    counts = "".join(f"<tr><td class='mono'>{escape(str(k))}</td><td class='num'>{escape(str(v))}</td></tr>"
+                     for k, v in counts.items())
+    counts = (f"<details><summary>Pipeline row counts ({escape(str(len(dbx['row_counts'])))} tables)</summary>"
+              f"<table><tr><th>Table</th><th class='num'>Rows</th></tr>{counts}</table></details>") if counts else ""
+    return f"""<section class="panel dbx"><h2>AFTER — Databricks pipeline runs</h2><div class="body">
+<div class="exec exec-{escape(execution.get('mode') or 'unknown')}">{escape(execution.get('label') or '')}</div><dl>
 <dt>Workspace</dt><dd class="mono">{escape(dbx.get('workspace_host') or '—')}</dd></dl>
 <table><tr><th>Run ID</th><th>Task</th><th>Status</th><th>Started (UTC)</th><th class="num">Secs</th></tr>
-{rows or '<tr><td colspan=5 class="note">no Databricks runs recorded</td></tr>'}</table></div></section>"""
+{rows or '<tr><td colspan=5 class="note">no Databricks runs recorded</td></tr>'}</table>{counts}</div></section>"""
 
 
 def _diffs(diffs):

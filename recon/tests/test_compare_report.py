@@ -254,3 +254,52 @@ def test_databricks_block_keeps_fetched_run_url_without_host():
     assert [r["run_url"] for r in got] == ["https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", None]
     hosted = compare.databricks_block("https://dbc-y.cloud.databricks.com", runs)["runs"]
     assert hosted[0]["run_url"] == "https://dbc-y.cloud.databricks.com/jobs/runs/1"
+
+
+def _get_run_output(target, on_databricks):
+    target = {**target, "databricks_run_id": None}  # run_pipeline's recon stage only knows run_context.run_id
+    ctx = {"on_databricks": on_databricks}
+    if on_databricks:
+        ctx.update(job_id="7", run_id="555", task_key="run_pipeline",
+                   run_page_url="https://dbc-x.cloud.databricks.com/jobs/7/runs/555")
+    stages = [{"stage": "bronze", "status": "ok", "started_at": "2026-12-08T19:00:00+00:00", "duration_s": 40.1,
+               "result": {"customer": 20}},
+              {"stage": "recon", "status": "ok", "started_at": "2026-12-08T19:02:00+00:00", "duration_s": 9.5,
+               "result": target}]
+    summary = {"pipeline": "kestrel_etl", "status": "succeeded", "started_at": "2026-12-08T19:00:00+00:00",
+               "run_context": ctx, "stages": stages, "row_counts": {"gold.dim_branch": 5, "gold.fact_transaction": 22}}
+    logs = "Using existing session\n" + json.dumps(summary, indent=2, default=str) + "\n"
+    return json.dumps({"logs": logs, "logs_truncated": False, "metadata": {"run_id": 556, "job_id": 7}})
+
+
+def test_after_from_fake_get_run_output_on_databricks(source):
+    text = _get_run_output(_target(source), on_databricks=True)
+    assert compare.pipeline_summary(text)["run_context"]["run_id"] == "555"
+    doc = compare.reconcile(compare.load_target(text), source=source, host="https://dbc-x.cloud.databricks.com")
+    dbx = doc["databricks"]
+    assert doc["overall_status"] == "pass" and doc["databricks_run_ids"] == ["555"]
+    assert dbx["execution"] == {"mode": "databricks-serverless",
+                                "label": "Databricks serverless (workspace https://dbc-x.cloud.databricks.com)"}
+    assert [(r["run_id"], r["task"], r["status"], r["duration_s"]) for r in dbx["runs"]] == [
+        ("555", "bronze", "ok", 40.1), ("555", "recon", "ok", 9.5)]
+    assert {r["run_url"] for r in dbx["runs"]} == {"https://dbc-x.cloud.databricks.com/jobs/7/runs/555"}
+    assert dbx["row_counts"] == {"gold.dim_branch": 5, "gold.fact_transaction": 22}
+
+
+def test_after_from_local_pipeline_summary(source, tmp_path):
+    summary = compare.pipeline_summary(_get_run_output(_target(source), on_databricks=False))
+    doc = compare.reconcile(compare.load_target(json.dumps(summary)), source=source, host="")
+    dbx = doc["databricks"]
+    assert dbx["execution"] == compare.LOCAL_EXECUTION and doc["databricks_run_ids"] == []
+    assert {r["run_id"] for r in dbx["runs"]} == {"local-2026-12-08T19:00:00+00:00"}
+    html, _ = report.write(doc, str(tmp_path))
+    page = open(html, encoding="utf-8").read()
+    assert ("Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime "
+            "engine)") in page and "gold.fact_transaction" in page
+
+
+def test_run_after_script_is_valid_bash():
+    import subprocess
+    script = compare.os.path.join(compare.HERE, "run_after.sh")
+    assert subprocess.run(["bash", "-n", script]).returncode == 0
+    assert subprocess.run(["bash", script, "nope"], capture_output=True).returncode == 2

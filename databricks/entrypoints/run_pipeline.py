@@ -144,7 +144,7 @@ def _run(args, spark):
         if failed:  # like the DAG: never run a stage on top of a failed upstream stage
             summary["stages"].append({"stage": stage, "status": "skipped", "detail": "an earlier stage failed"})
             continue
-        entry = {"stage": stage}
+        entry = {"stage": stage, "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
         t0 = time.perf_counter()
         try:
             module, reason = load_stage(candidates)

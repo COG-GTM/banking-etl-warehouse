@@ -27,6 +27,23 @@ Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables
    `KESTREL_RECON_JSON_BEGIN` / `KESTREL_RECON_JSON_END` (per-key row hashes are dropped above 900 kB to stay under the
    job-output limit). `--gold-schema/--recon-schema` point it at a scratch schema.
    Local stand-in (OSS Spark 4.0.1 + Delta 4.0.0): `python recon/local_spark_run.py --out ... --runs-out ...`.
+   **One command** (`recon/run_after.sh [local|databricks]`, the pipeline end to end + report):
+   * `local`: `KESTREL_SPARK_MODE=local run_pipeline.py --prefix kestrel_fs_1796750899_ --strict` in a fresh temp
+     warehouse (deleted afterwards). `reconciliation.json` gets `databricks.execution = {"mode": "local-oss-spark",
+     "label": "Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime
+     engine)"}` and the AFTER panel prints that label. Run ids are `local-<started_at>`.
+   * `databricks`: OAuth M2M (`DATABRICKS_AUTH_TYPE=oauth-m2m`, `DATABRICKS_TOKEN` unset), `workspace mkdirs` +
+     `workspace import-dir` of `databricks/{src,entrypoints}` + `data_sources/` to
+     `/Workspace/Users/<sp userName>/kestrel_fs_1796750899_/<ts>/` (no `bundle deploy`), one `jobs submit` of a
+     serverless `spark_python_task` (environment client `2` + `openpyxl`) running `run_pipeline.py --strict
+     --run-id {{job.run_id}}`, then `jobs get-run-output` on the task run and `report.py --fetch-run <run_id> --host
+     $DATABRICKS_HOST`. Mode `databricks-serverless`, label `Databricks serverless (workspace <host>)`. Not yet run
+     live (service principal returns `invalid_client`); the parsing is unit-tested with a fake `get-run-output`.
+   Both save the run_pipeline summary to `recon/sample/after_run_summary.json`, write
+   `recon/sample/{fsdemo6-reconciliation-report.html,reconciliation.json}` and copy `reconciliation.json` to
+   `dashboard/reconciliation.json` (git-ignored, what `dashboard/index.html` loads by default). From a
+   run_pipeline summary the AFTER block gets one run entry per stage (`task` = stage, status, started_at,
+   duration_s; `run_url` = `run_context.run_page_url`) and `databricks.row_counts` = the pipeline's row counts.
 3. **Compare + report**
    ```bash
    python recon/report.py --databricks-json <recon JSON, recon.py or run_pipeline.py stdout (recon payload under stages[stage=recon].result), or `databricks jobs get-run-output` JSON> \
@@ -103,7 +120,10 @@ pytest databricks/tests recon/tests
 
 ## Sample (`recon/sample/`)
 
-Local run: SQL Server 2022 container oracle vs `local_spark_run.py` (gold loaded with contract types from the
+`after_run_summary.json`, `fsdemo6-reconciliation-report.html`, `reconciliation.json`: `recon/run_after.sh local`
+(Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime engine));
+`recon/run_after.sh databricks` overwrites them with real run ids once the service principal authenticates.
+`databricks_recon_local.json` / `mismatch_demo/`: SQL Server 2022 container oracle vs `local_spark_run.py` (gold loaded with contract types from the
 oracle export, hashed by the same `kestrel_etl.recon.run` code that runs on Databricks). It proves the three
 hash implementations agree; the live Databricks run (gold produced by the migrated jobs) replaces
 `databricks_recon_local.json` once the service principal can authenticate.

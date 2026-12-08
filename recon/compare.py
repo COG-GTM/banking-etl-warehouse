@@ -26,6 +26,8 @@ ORACLE_DIR = os.path.join(HERE, "oracle", "output")
 BEGIN, END = "KESTREL_RECON_JSON_BEGIN", "KESTREL_RECON_JSON_END"
 LEGACY_ENGINE = "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)"
 MAX_DIFF_KEYS = 25
+LOCAL_EXECUTION = {"mode": "local-oss-spark", "label": "Databricks runtime pending credential; executed on open-source "
+                                                        "Spark/Delta (the Databricks runtime engine)"}
 # gold column type families per contract type: the canonical text alone can't tell 3 from '3'
 SPARK_TYPES = {INT: ("tinyint", "smallint", "int", "bigint"), DECIMAL: ("decimal",), DATE: ("date",),
                TIMESTAMP: ("timestamp", "timestamp_ntz"), STRING: ("string", "varchar", "char")}
@@ -83,22 +85,33 @@ def load_target(path_or_text):
     return parse_target(text)
 
 
+def last_json(text):
+    """The whole text as JSON, else the last top-level JSON document in it (run_pipeline prints its summary last)."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        for start in reversed([m.start() for m in re.finditer(r"^\{", text, flags=re.M)]):
+            try:
+                return json.JSONDecoder().raw_decode(text[start:])[0]
+            except ValueError:
+                continue
+    raise ValueError("no JSON document found in the task output")
+
+
+def pipeline_summary(text):
+    """run_pipeline.py summary from its stdout or a `databricks jobs get-run-output` response."""
+    doc = last_json(text)
+    doc = last_json(doc["logs"]) if "stages" not in doc and doc.get("logs") else doc
+    if "stages" not in doc:
+        raise ValueError("no run_pipeline summary (with stages[]) found")
+    return doc
+
+
 def parse_target(text):
     m = re.search(re.escape(BEGIN) + r"\s*(.*?)\s*^" + re.escape(END) + r"\s*$", text, flags=re.S | re.M)
     if m:
         return json.loads(m.group(1))
-    try:
-        doc = json.loads(text)
-    except ValueError:  # task logs: take the last top-level JSON document (run_pipeline prints it last)
-        doc = None
-        for start in reversed([m.start() for m in re.finditer(r"^\{", text, flags=re.M)]):
-            try:
-                doc = json.JSONDecoder().raw_decode(text[start:])[0]
-                break
-            except ValueError:
-                continue
-        if doc is None:
-            raise ValueError("no recon JSON found in the task output") from None
+    doc = last_json(text)
     if "tables" in doc:
         return doc
     if "stages" in doc:  # run_pipeline.py summary: the recon payload is stages[stage=recon].result
@@ -108,7 +121,11 @@ def parse_target(text):
             raise ValueError("run_pipeline output has no successful recon stage: "
                              + json.dumps([(s.get("stage"), s.get("status")) for s in doc["stages"]]))
         ctx = doc.get("run_context") or {}
-        return {**rec, "databricks_run_id": rec.get("databricks_run_id") or ctx.get("run_id"), "run_context": ctx}
+        pipeline = {k: doc.get(k) for k in ("status", "started_at", "ended_at", "row_counts")}
+        pipeline["stages"] = [{k: v for k, v in s.items() if k in ("stage", "status", "started_at", "duration_s")}
+                              for s in doc["stages"]]
+        return {**rec, "databricks_run_id": rec.get("databricks_run_id") or ctx.get("run_id"), "run_context": ctx,
+                "pipeline": pipeline}
     if doc.get("logs"):  # raw `databricks jobs get-run-output` response
         return parse_target(doc["logs"])
     raise ValueError("no recon JSON found: expected the recon document, entrypoint stdout, or get-run-output with logs "
@@ -264,14 +281,22 @@ def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), co
             by_name[spec.name] = t
     tables = [compare_table(spec, source.get(spec.name), by_name.get(spec.name)) for spec in SPECS]
     statuses = {t["status"] for t in tables}
-    runs = list(runs)
+    ctx, pipeline = target.get("run_context") or {}, target.get("pipeline")
+    # run_pipeline summary: one AFTER run entry per stage, under the job run id (or local-<started_at> off Databricks)
+    runs = [{"run_id": ctx.get("run_id") or f"local-{pipeline.get('started_at')}", "run_url": ctx.get("run_page_url"),
+             "task": s.get("stage"), "status": s.get("status"), "started_at": s.get("started_at"),
+             "duration_s": s.get("duration_s")} for s in (pipeline or {}).get("stages", [])] + list(runs)
     if target.get("databricks_run_id") and not any(str(r["run_id"]) == str(target["databricks_run_id"]) for r in runs):
-        ctx = target.get("run_context") or {}
         runs.append({"run_id": target["databricks_run_id"], "run_url": ctx.get("run_page_url"),
                      "task": ctx.get("task_key") or "recon", "status": "SUCCESS"})
     if target.get("local_run") and not runs:
         runs.append({"run_id": "local", "task": "recon (local PySpark stand-in, not a Databricks run)", "status": "LOCAL"})
     dbx = databricks_block(host if host is not None else os.environ.get("DATABRICKS_HOST"), runs)
+    local = bool(target.get("local_run")) or (pipeline is not None and not ctx.get("on_databricks"))
+    dbx["execution"] = LOCAL_EXECUTION if local else {
+        "mode": "databricks-serverless", "label": f"Databricks serverless (workspace {dbx['workspace_host'] or '—'})"}
+    if pipeline:
+        dbx["row_counts"] = pipeline.get("row_counts")
     sha_source = "argument" if commit_sha else "databricks_output" if target.get("commit_sha") else "report_checkout"
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
