@@ -1,6 +1,7 @@
 {
- "generated_at": "2026-12-08T18:28:50+00:00",
- "commit_sha": "5bc065495ca42238bf5ffb631525a16a86af948e",
+ "generated_at": "2026-12-08T18:47:00+00:00",
+ "commit_sha": "77bdaf08b0cfa236ca3b91330f6663895c613e0b",
+ "commit_sha_source": "report_checkout",
  "databricks_run_ids": [],
  "overall_status": "pass",
  "summary": {
@@ -13,7 +14,7 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_local_gold",
-  "generated_at": "2026-12-08T18:28:47+00:00",
+  "generated_at": "2026-12-08T18:46:57+00:00",
   "local_run": {
    "recon_results_rows": 42,
    "warehouse": "local Delta (tmp)"
@@ -231,184 +232,14 @@
     "rows": 9
    },
    {
-    "name": "EXEC sp_BalancePerCustomer 'ADAM MALIK'",
+    "name": "EXEC sp_BalancePerCustomer (one call per parameter value)",
     "kind": "proc_exec",
     "status": "ok",
     "started_at": "2026-12-08T18:20:44.770+00:00",
-    "finished_at": "2026-12-08T18:20:44.780+00:00",
-    "duration_s": 0.01,
-    "rows": 0
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'AGUNG MULYONO'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.780+00:00",
-    "finished_at": "2026-12-08T18:20:44.781+00:00",
-    "duration_s": 0.001,
-    "rows": 0
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.781+00:00",
-    "finished_at": "2026-12-08T18:20:44.782+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'AJI PANGESTU'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.782+00:00",
-    "finished_at": "2026-12-08T18:20:44.783+00:00",
-    "duration_s": 0.001,
-    "rows": 0
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'ANI NURAINI'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.783+00:00",
-    "finished_at": "2026-12-08T18:20:44.784+00:00",
-    "duration_s": 0.001,
-    "rows": 2
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'BOBI RINALDO'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.784+00:00",
-    "finished_at": "2026-12-08T18:20:44.784+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'BUNGA MALIKA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.784+00:00",
-    "finished_at": "2026-12-08T18:20:44.785+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'CINTYA GABRIELA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.785+00:00",
-    "finished_at": "2026-12-08T18:20:44.786+00:00",
-    "duration_s": 0.0,
-    "rows": 0
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'DIMAS PRASETYO'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.786+00:00",
-    "finished_at": "2026-12-08T18:20:44.787+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'KHANSA AUDYA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.787+00:00",
-    "finished_at": "2026-12-08T18:20:44.787+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'LISA WULANDARI'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.787+00:00",
-    "finished_at": "2026-12-08T18:20:44.788+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'LUTFI AULIA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.788+00:00",
-    "finished_at": "2026-12-08T18:20:44.789+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'MALIKA CANTIKA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.789+00:00",
-    "finished_at": "2026-12-08T18:20:44.789+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'MARIO ROBERT'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.789+00:00",
-    "finished_at": "2026-12-08T18:20:44.790+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'RATNA SARIASIH'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.790+00:00",
-    "finished_at": "2026-12-08T18:20:44.790+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'RIA ADDINI'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.791+00:00",
-    "finished_at": "2026-12-08T18:20:44.792+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'RIAN WIBOWO'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.792+00:00",
-    "finished_at": "2026-12-08T18:20:44.793+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'RIO WIJAYA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.793+00:00",
-    "finished_at": "2026-12-08T18:20:44.793+00:00",
-    "duration_s": 0.001,
-    "rows": 1
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'SHELLY JUWITA'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.793+00:00",
-    "finished_at": "2026-12-08T18:20:44.794+00:00",
-    "duration_s": 0.001,
-    "rows": 2
-   },
-   {
-    "name": "EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI'",
-    "kind": "proc_exec",
-    "status": "ok",
-    "started_at": "2026-12-08T18:20:44.794+00:00",
     "finished_at": "2026-12-08T18:20:44.795+00:00",
-    "duration_s": 0.001,
-    "rows": 1
+    "duration_s": 0.028,
+    "rows": 18,
+    "calls": 20
    }
   ]
  },
@@ -416,12 +247,12 @@
   "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
   "runs": [
    {
-    "run_id": "local-20261208T182815Z",
+    "run_id": "local-20261208T184634Z",
     "run_url": null,
     "task": "recon (local PySpark 4.0.1 + Delta, stand-in for serverless spark_python_task)",
     "status": "SUCCESS",
-    "started_at": "2026-12-08T18:28:15+00:00",
-    "duration_s": 34.3,
+    "started_at": "2026-12-08T18:46:34+00:00",
+    "duration_s": 24.4,
     "note": "local run; live Databricks run pending (service principal auth: invalid_client)"
    }
   ]
@@ -460,6 +291,7 @@
      "status": "match"
     }
    ],
+   "type_mismatches": [],
    "diffs": {}
   },
   {
@@ -513,6 +345,7 @@
      "status": "match"
     }
    ],
+   "type_mismatches": [],
    "diffs": {}
   },
   {
@@ -578,6 +411,7 @@
      "status": "match"
     }
    ],
+   "type_mismatches": [],
    "diffs": {}
   },
   {
@@ -631,6 +465,7 @@
      "status": "match"
     }
    ],
+   "type_mismatches": [],
    "diffs": {}
   },
   {
@@ -666,12 +501,13 @@
      "status": "match"
     }
    ],
+   "type_mismatches": [],
    "diffs": {}
   },
   {
    "name": "rpt_balance_per_customer",
    "kind": "proc",
-   "source_object": "dbo.sp_BalancePerCustomer @customer_name=''",
+   "source_object": "dbo.sp_BalancePerCustomer (one call per distinct CustomerName, unioned; = @customer_name='' while no name contains another; compare.load_source enforces that)",
    "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_balance_per_customer",
    "source_rows": 18,
    "target_rows": 18,
@@ -707,6 +543,7 @@
      "status": "match"
     }
    ],
+   "type_mismatches": [],
    "diffs": {}
   }
  ]
