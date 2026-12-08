@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from pyspark.sql import SparkSession  # noqa: E402
+from pyspark.sql import functions as F  # noqa: E402
 from pyspark.sql import types as T  # noqa: E402
 
 from kestrel_etl.dq import checks  # noqa: E402
@@ -197,6 +198,22 @@ def test_bronze_append_history_and_bad_keys_do_not_inflate_expected(spark):
     assert fact["details"]["sources"]["transaction_csv"]["unparseable_keys"] == 1
     assert results["row_accounting_dim_branch"]["status"] == "PASS"
     assert results["row_accounting_dim_branch"]["details"]["bronze_rows"] == 4
+
+
+def test_row_accounting_reads_only_latest_bronze_batch(spark):
+    gold, bronze = clean_rows()
+    old = {"branch": [("99", "Old Branch", "Nowhere")],
+           "transaction_csv": [("98", "1", "01-01-2023 09:00:00", "1", "Deposit", "1")]}
+    gold_df, bronze_df = frames(spark, gold, bronze)
+    _, old_df = frames(spark, {}, old)
+    for name, df in bronze_df.items():
+        df = df.withColumn("_ingested_at", F.lit("2026-12-08 10:00:00").cast("timestamp"))
+        if name in old_df:
+            df = df.unionByName(old_df[name].withColumn("_ingested_at", F.lit("2026-12-01 10:00:00").cast("timestamp")))
+        bronze_df[name] = df
+    results = by_name(checks.evaluate(gold_df, bronze_df))
+    assert results["row_accounting_dim_branch"]["status"] == "PASS"
+    assert results["row_accounting_fact_transaction"]["status"] == "PASS"
 
 
 def test_missing_tables_fail(spark):

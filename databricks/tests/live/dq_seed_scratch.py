@@ -42,6 +42,9 @@ def seed_bronze(spark, scratch, bronze_schema, source_dir):
 
 def build_gold(spark, scratch):
     b = {t: spark.table(f"{scratch}.{t}") for t in BRONZE}
+    # Loaders read only the latest bronze batch (CONTRACT.md).
+    b = {t: df.join(df.agg(F.max("_ingested_at").alias("_ingested_at")), "_ingested_at", "left_semi")
+         for t, df in b.items()}
     to_int = lambda c: F.expr(f"try_cast(trim({c}) AS INT)")  # noqa: E731
     to_money = lambda c: F.expr(f"try_cast(trim({c}) AS DECIMAL(19,4))")  # noqa: E731
 

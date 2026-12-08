@@ -229,6 +229,10 @@ def check_fact_accounting(gold, bronze):
 
 def evaluate(gold, bronze):
     """Run every check. `gold`/`bronze` map table name -> DataFrame (None or absent = missing table)."""
+    # Bronze is append-only history; gold is loaded from each table's latest batch only (CONTRACT.md).
+    bronze = {n: df.join(df.agg(F.max("_ingested_at").alias("_ingested_at")), "_ingested_at", "left_semi")
+              if df is not None and "_ingested_at" in df.columns else df
+              for n, df in bronze.items()}
     results = [check_primary_key(gold, t) for t in GOLD_TABLES]
     results += [check_not_null(gold, t, pk, "FAIL") for t, pk in PRIMARY_KEYS.items()]
     # SQL Server lets a FOREIGN KEY column be NULL, so a NULL FK is a WARN rather than an orphan.
