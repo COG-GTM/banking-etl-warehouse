@@ -1,0 +1,122 @@
+{
+  "customer": [
+    {
+      "name": "customer_id",
+      "type": "INT"
+    },
+    {
+      "name": "customer_name",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "address",
+      "type": "VARCHAR(MAX)"
+    },
+    {
+      "name": "city_id",
+      "type": "INT"
+    },
+    {
+      "name": "age",
+      "type": "VARCHAR(3)"
+    },
+    {
+      "name": "gender",
+      "type": "VARCHAR(10)"
+    },
+    {
+      "name": "email",
+      "type": "VARCHAR(50)"
+    }
+  ],
+  "city": [
+    {
+      "name": "city_id",
+      "type": "INT"
+    },
+    {
+      "name": "city_name",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "state_id",
+      "type": "INT"
+    }
+  ],
+  "state": [
+    {
+      "name": "state_id",
+      "type": "INT"
+    },
+    {
+      "name": "state_name",
+      "type": "VARCHAR(50)"
+    }
+  ],
+  "account": [
+    {
+      "name": "account_id",
+      "type": "INT"
+    },
+    {
+      "name": "customer_id",
+      "type": "INT"
+    },
+    {
+      "name": "account_type",
+      "type": "VARCHAR(10)"
+    },
+    {
+      "name": "balance",
+      "type": "INT"
+    },
+    {
+      "name": "date_opened",
+      "type": "DATETIME2"
+    },
+    {
+      "name": "status",
+      "type": "VARCHAR(10)"
+    }
+  ],
+  "branch": [
+    {
+      "name": "branch_id",
+      "type": "INT"
+    },
+    {
+      "name": "branch_name",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "branch_location",
+      "type": "VARCHAR(50)"
+    }
+  ],
+  "transaction_db": [
+    {
+      "name": "transaction_id",
+      "type": "INT"
+    },
+    {
+      "name": "account_id",
+      "type": "INT"
+    },
+    {
+      "name": "transaction_date",
+      "type": "DATETIME2"
+    },
+    {
+      "name": "amount",
+      "type": "INT"
+    },
+    {
+      "name": "transaction_type",
+      "type": "VARCHAR(50)"
+    },
+    {
+      "name": "branch_id",
+      "type": "INT"
+    }
+  ]
+}
