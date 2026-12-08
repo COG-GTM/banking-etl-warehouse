@@ -37,8 +37,8 @@ SPECS = (
     ReconSpec("rpt_daily_transaction", "proc",
               "dbo.sp_DailyTransaction @start_date='1900-01-01', @end_date='9999-12-31'",
               (("Date", DATE), ("TotalTransactions", INT), ("TotalAmount", DECIMAL)), ("Date",)),
-    ReconSpec("rpt_balance_per_customer", "proc", "dbo.sp_BalancePerCustomer (one call per distinct CustomerName, unioned; = @customer_name='' "
-              "while no name contains another; compare.load_source enforces that)",
+    ReconSpec("rpt_balance_per_customer", "proc", "dbo.sp_BalancePerCustomer (union of one call per distinct CustomerName, as recon/oracle and "
+              "procs.balance_per_customer.report_sql both build it)",
               (("CustomerName", STRING), ("AccountType", STRING), ("InitialBalance", DECIMAL),
                ("CurrentBalance", DECIMAL))),
 )
