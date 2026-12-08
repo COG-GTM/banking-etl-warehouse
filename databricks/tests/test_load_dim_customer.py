@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from kestrel_etl.jobs import load_dim_customer as job  # noqa: E402
 
-# DimCustomer canonical table checksum (CONTRACT.md) computed by SQL Server 2022 with HASHBYTES('SHA2_256', ...)
+# DimCustomer canonical table checksum (CONTRACT.md, with string escaping) computed by SQL Server 2022 with HASHBYTES('SHA2_256', ...)
 # after restoring data_sources/sample.bak and running the tMap as T-SQL into sql_scripts/01_create_tables.sql DWH.
 SQLSERVER_DIMCUSTOMER_ROWS = 20
 SQLSERVER_DIMCUSTOMER_CHECKSUM = "65edefdf42da78215c6db787414420a92f64d310725a9dda77108e6efa7a14a3"
@@ -42,7 +42,11 @@ def bronze(spark, cols, rows, ingested_at=T0):
 
 def canonical_checksum(rows):
     def text(v):
-        return "\\N" if v is None else str(v)
+        if v is None:
+            return "\\N"
+        if isinstance(v, str):
+            return v.replace("\\", "\\\\").replace("|", "\\|").replace("\n", "\\n").replace("\r", "\\r")
+        return str(v)
     hashes = sorted(hashlib.sha256("|".join(text(v) for v in r).encode("utf-8")).hexdigest() for r in rows)
     return hashlib.sha256("\n".join(hashes).encode("utf-8")).hexdigest()
 
@@ -152,3 +156,8 @@ def test_parity_with_sqlserver_dimcustomer(spark):
     rows = [tuple(r) for r in out.collect()]
     assert len(rows) == SQLSERVER_DIMCUSTOMER_ROWS
     assert canonical_checksum(rows) == SQLSERVER_DIMCUSTOMER_CHECKSUM
+
+
+def test_canonical_text_escapes_per_contract():
+    assert canonical_checksum([("a|b", None)]) != canonical_checksum([("a", "b")])
+    assert canonical_checksum([("\\N",)]) != canonical_checksum([(None,)])
