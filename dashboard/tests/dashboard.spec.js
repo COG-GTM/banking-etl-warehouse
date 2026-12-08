@@ -96,6 +96,10 @@ test('full checksum is reachable from the keyboard', async ({ page }, testInfo) 
   const tip = await hash.evaluate((n) => getComputedStyle(n, '::after').content);
   expect(tip).toContain(full);
 
+  const last = page.locator('[data-testid="card"]').last().locator('[data-testid="side-target"] .hash');
+  await last.focus();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1360);
+
   const chip = page.locator('[data-testid="matrix-row"][data-name="dim_branch"] [data-testid="matrix-cell"]').first();
   await expect(page.getByTestId('matrix-focus')).toBeHidden();
   await chip.focus();
