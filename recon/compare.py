@@ -204,6 +204,8 @@ def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), co
     runs = list(runs)
     if target.get("databricks_run_id") and not any(str(r["run_id"]) == str(target["databricks_run_id"]) for r in runs):
         runs.append({"run_id": target["databricks_run_id"], "task": "recon", "status": "SUCCESS"})
+    if target.get("local_run") and not runs:
+        runs.append({"run_id": "local", "task": "recon (local PySpark stand-in, not a Databricks run)", "status": "LOCAL"})
     dbx = databricks_block(host if host is not None else os.environ.get("DATABRICKS_HOST"), runs)
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -211,7 +213,7 @@ def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), co
         "databricks_run_ids": list(dict.fromkeys(r["run_id"] for r in dbx["runs"] if r["run_id"].isdigit())),
         "overall_status": "pass" if statuses == {"match"} else ("fail" if "mismatch" in statuses else "incomplete"),
         "summary": {s: sum(t["status"] == s for t in tables) for s in ("match", "mismatch", "missing")},
-        "target_engine": {k: target.get(k) for k in ("engine", "spark_version", "catalog", "gold_schema", "generated_at")},
+        "target_engine": {k: target.get(k) for k in ("engine", "spark_version", "catalog", "gold_schema", "generated_at", "local_run")},
         "legacy": legacy_block(oracle_dir),
         "databricks": dbx,
         "tables": tables,
