@@ -1,7 +1,8 @@
 """Kestrel Bank port of T-SQL ``sp_DailyTransaction(@start_date DATE, @end_date DATE)``.
 
 T-SQL semantics kept exactly:
-- day = ``CAST(TransactionDate AS DATE)`` (time of day dropped), filter ``BETWEEN`` both ends inclusive;
+- day = ``CAST(TransactionDate AS DATE)`` (time of day dropped); gold stores the legacy wall clock as UTC, so the
+  day is taken from the UTC epoch day (``DAY_SQL``), independent of ``spark.sql.session.timeZone``, filter ``BETWEEN`` both ends inclusive;
   a reversed range or a range without transactions returns no rows; NULL TransactionDate never matches.
 - ``COUNT(TransactionID)`` (non-NULL ids) as INT and ``SUM(Amount)`` as MONEY -> DECIMAL(19,4); a day whose
   amounts are all NULL keeps its row with a NULL TotalAmount.
@@ -16,6 +17,8 @@ from kestrel_etl import config, utils
 PROC_NAME = "sp_daily_transaction"
 REPORT_TABLE = "rpt_daily_transaction"
 RESULT_COLUMNS = ("Date", "TotalTransactions", "TotalAmount")
+DAY_SQL = ("date_from_unix_date(CAST((unix_micros(TransactionDate) - pmod(unix_micros(TransactionDate), 86400000000))"
+           " div 86400000000 AS INT))")
 
 
 def _as_date(value):
@@ -26,7 +29,7 @@ def _as_date(value):
 
 def transform(fact, start_date=None, end_date=None):
     """Daily totals of a gold ``fact_transaction`` DataFrame; missing bounds default to its full date range."""
-    day = F.to_date("TransactionDate")
+    day = F.expr(DAY_SQL)
     start_date, end_date = _as_date(start_date), _as_date(end_date)
     if start_date is None or end_date is None:
         bounds = fact.agg(F.min(day).alias("lo"), F.max(day).alias("hi")).first()
@@ -51,12 +54,12 @@ RETURN
 
 
 def function_query(gold_schema, start_expr, end_expr):
-    return f"""SELECT CAST(TransactionDate AS DATE) AS `Date`,
+    return f"""SELECT {DAY_SQL} AS `Date`,
          CAST(COUNT(TransactionID) AS INT) AS TotalTransactions,
          CAST(SUM(Amount) AS DECIMAL(19,4)) AS TotalAmount
   FROM {gold_schema}.fact_transaction
-  WHERE CAST(TransactionDate AS DATE) BETWEEN {start_expr} AND {end_expr}
-  GROUP BY CAST(TransactionDate AS DATE)
+  WHERE {DAY_SQL} BETWEEN {start_expr} AND {end_expr}
+  GROUP BY {DAY_SQL}
   ORDER BY `Date`"""
 
 
