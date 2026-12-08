@@ -119,7 +119,7 @@ def run(spark: SparkSession, prefix=None, catalog=config.CATALOG, scratch_schema
     valid.select(*_gold_columns()).write.insertInto(gold_table, overwrite=True)
 
     counts = {
-        "source_rows": source.count(),
+        "source_rows": typed.count(),
         "gold_rows": spark.table(gold_table).count(),
         "rejected_rows": spark.table(name(REJECTS)).count(),
     }
