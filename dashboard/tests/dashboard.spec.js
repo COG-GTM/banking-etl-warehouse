@@ -236,6 +236,28 @@ test('objects or columns that could not be compared are shown as not compared, n
   expect(errors).toEqual([]);
 });
 
+test('type-only column differences and report-checkout commits are labelled', async ({ page }, testInfo) => {
+  const report = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'sample', 'reconciliation.json'), 'utf8'));
+  const t = report.tables.find((x) => x.name === 'dim_account');
+  t.status = 'mismatch';
+  t.columns[1].status = 'type_mismatch';
+  report.commit_sha_source = 'report_checkout';
+  await page.route('**/typed.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
+  const errors = await open(page, 'typed.json', testInfo);
+  const chip = page.locator('[data-testid="matrix-row"][data-name="dim_account"] [data-testid="matrix-cell"]').nth(1);
+  await expect(chip).toHaveAttribute('data-status', 'TYPE');
+  await expect(chip).toHaveText('≠ ' + t.columns[1].name);
+  const diff = page.locator('[data-testid="diff"][data-name="dim_account"]');
+  await expect(diff).toContainText('Columns whose type differs (values equal): ' + t.columns[1].name + '.');
+  await expect(diff).not.toContainText('Columns with different values');
+  await expect(page.locator('#footer')).toContainText('Commit (report checkout): ');
+  expect(errors).toEqual([]);
+
+  delete report.commit_sha_source;
+  await open(page, 'typed.json', testInfo);
+  await expect(page.locator('#footer')).not.toContainText('report checkout');
+});
+
 test('reports from another origin are refused', async ({ page }, testInfo) => {
   await open(page, 'https://example.com/reconciliation.json', testInfo);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'error');

@@ -76,6 +76,7 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .chip { padding: 3px 8px; border-radius: 6px; background: var(--mint); color: var(--green); white-space: nowrap; }
 .chip.bad { background: var(--bad-bg); color: var(--bad); font-weight: 700; }
 .chip.missing { background: #EEF1F0; color: var(--muted); font-weight: 700; }
+.chip.type { background: #FFF4D6; color: #6B4300; font-weight: 700; }
 
 .diff { background: #fff; border: 1px solid #F2C4BF; border-left: 4px solid var(--bad); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
 .diff h3 { margin: 0 0 8px; font-size: 16px; color: var(--bad); }
