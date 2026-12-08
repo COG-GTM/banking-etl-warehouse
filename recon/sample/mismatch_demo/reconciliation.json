@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T17:55:13+00:00",
- "commit_sha": "a2231527db2688d6294c056a71c59c3bce79b52c",
+ "generated_at": "2026-12-08T18:00:04+00:00",
+ "commit_sha": "ed2cd29fea61a7275c6afebd851962c5cccd94a1",
  "databricks_run_ids": [],
  "overall_status": "fail",
  "summary": {
@@ -13,7 +13,11 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_local_gold",
-  "generated_at": "2026-12-08T17:47:39+00:00"
+  "generated_at": "2026-12-08T17:47:39+00:00",
+  "local_run": {
+   "recon_results_rows": 42,
+   "warehouse": "local Delta (tmp)"
+  }
  },
  "legacy": {
   "engine": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)",
