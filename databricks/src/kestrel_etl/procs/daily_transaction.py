@@ -66,6 +66,7 @@ def run(spark, prefix=None, start_date=None, end_date=None, gold_schema=None, re
     Also materialises ``<gold>.rpt_daily_transaction`` for the full range and (re)creates the UC table
     function ``<gold>.sp_daily_transaction``. ``gold_schema`` overrides ``<catalog>.<prefix>gold`` (scratch runs).
     """
+    start_date, end_date = _as_date(start_date), _as_date(end_date)
     gold = gold_schema or config.schema("gold", prefix)
     fact = spark.table(f"{gold}.fact_transaction")
     (transform(fact).write.format("delta").mode("overwrite").option("overwriteSchema", "true")
