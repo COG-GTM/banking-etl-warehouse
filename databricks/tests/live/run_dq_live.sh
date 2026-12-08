@@ -17,14 +17,15 @@ task() { # key, depends_on, file, params
   local dep=""; [ -n "$2" ] && dep="\"depends_on\": [{\"task_key\": \"$2\"}],"
   echo "{\"task_key\": \"$1\", $dep \"environment_key\": \"default\", \"spark_python_task\": {\"python_file\": \"$ROOT/databricks/$3\", \"parameters\": [$4]}}"
 }
-cat > /tmp/mba4031_submit.json <<JSON
+JOB=$(mktemp); trap 'rm -f "$JOB"' EXIT
+cat > "$JOB" <<JSON
 {"run_name": "kestrel-mba-4031-dq-live",
  "environments": [{"environment_key": "default", "spec": {"client": "2"}}],
  "tasks": [
   $(task seed_clean "" tests/live/dq_seed_scratch.py "\"--scratch\", \"$SCRATCH\", \"--bronze-schema\", \"migration_demo.${PREFIX}bronze\", \"--source-dir\", \"$ROOT/seed_data\""),
-  $(task dq_clean seed_clean entrypoints/dq.py "$OV"),
+  $(task dq_clean seed_clean entrypoints/dq.py "$OV, \"--fail-on-fail\""),
   $(task seed_corrupt dq_clean tests/live/dq_seed_scratch.py "\"--scratch\", \"$SCRATCH\", \"--mode\", \"corrupt\""),
   $(task dq_corrupt seed_corrupt entrypoints/dq.py "$OV")
  ]}
 JSON
-databricks jobs submit --no-wait --json @/tmp/mba4031_submit.json
+databricks jobs submit --no-wait --json "@$JOB"
