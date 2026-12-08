@@ -38,14 +38,14 @@ def tables(prefix=None, scratch_schema=None):
     }
 
 
-def transform(bronze: DataFrame):
+def split(bronze: DataFrame):
     """bronze.branch (all STRING) -> (silver, quarantine) DataFrames.
 
-    Bronze is append-only ingestion history, so only the latest ingestion of each
-    branch_id is kept. Rows are quarantined when branch_id is missing or not an INT
-    (source column is INT NOT NULL / DimBranch PK), when the same branch_id appears
-    more than once in its latest ingestion (PK violation), or when a value exceeds the
-    DimBranch VARCHAR length.
+    Bronze is append-only ingestion history of full dbo.branch extracts, so only the
+    latest ingestion batch (max _ingested_at) is the current source snapshot. Rows are
+    quarantined when branch_id is missing or not an INT (source column is INT NOT NULL /
+    DimBranch PK), when the same branch_id appears with different values in that batch
+    (PK violation), or when a value exceeds the DimBranch VARCHAR length.
     """
     if "_source" not in bronze.columns:
         bronze = bronze.withColumn("_source", F.lit(None).cast("string"))
@@ -60,6 +60,8 @@ def transform(bronze: DataFrame):
         F.col("_ingested_at").cast("timestamp").alias("_ingested_at"),
         F.expr("try_cast(branch_id AS INT)").alias("branch_id_int"),
     )
+    latest_batch = typed.agg(F.max("_ingested_at").alias("_latest_at"))
+    typed = typed.crossJoin(latest_batch).filter(F.col("_ingested_at").eqNullSafe(F.col("_latest_at")))
 
     reason = (
         F.when(F.col("branch_id").isNull() | (F.trim(F.col("branch_id")) == ""), F.lit("branch_id_missing"))
@@ -69,15 +71,10 @@ def transform(bronze: DataFrame):
     )
     checked = typed.withColumn("reject_reason", reason)
 
-    valid = checked.filter(F.col("reject_reason").isNull())
-    latest = Window.partitionBy("branch_id_int")
-    valid = valid.withColumn("_latest_at", F.max("_ingested_at").over(latest)).filter(
-        F.col("_ingested_at").eqNullSafe(F.col("_latest_at"))
+    by_key = Window.partitionBy("branch_id_int")
+    valid = checked.filter(F.col("reject_reason").isNull()).withColumn(
+        "_distinct_rows", F.size(F.collect_set(F.struct("branch_name", "branch_location")).over(by_key))
     )
-    valid = valid.withColumn(
-        "_distinct_rows",
-        F.size(F.collect_set(F.struct("branch_name", "branch_location")).over(latest)),
-    ).withColumn("_rows", F.count(F.lit(1)).over(latest))
     # identical re-deliveries within one ingestion collapse to one row; conflicting ones are rejected
     duplicate = F.col("_distinct_rows") > 1
 
@@ -98,6 +95,11 @@ def transform(bronze: DataFrame):
     return silver, quarantine
 
 
+def transform(bronze: DataFrame) -> DataFrame:
+    """bronze.branch -> gold.dim_branch rows (pure; rejected rows are dropped, see split)."""
+    return to_gold(split(bronze)[0])
+
+
 def to_gold(silver: DataFrame) -> DataFrame:
     """silver.branch -> gold.dim_branch, column names/order of sql_scripts/01_create_tables.sql DimBranch."""
     return silver.select(
@@ -111,13 +113,14 @@ def run(spark, prefix=None, scratch_schema=None) -> dict:
     """Run bronze.branch -> silver.branch -> gold.dim_branch and return row counts."""
     names = tables(prefix, scratch_schema)
     bronze = spark.table(names["bronze"])
-    silver, quarantine = transform(bronze)
+    silver, quarantine = split(bronze)
 
     silver.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(names["silver"])
     quarantine.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(names["quarantine"])
     silver_saved = spark.table(names["silver"])
-    spark.sql(f"CREATE OR REPLACE TABLE {names['gold']} ({GOLD_DDL}) USING DELTA")
-    to_gold(silver_saved).write.format("delta").mode("append").saveAsTable(names["gold"])
+    spark.sql(f"CREATE TABLE IF NOT EXISTS {names['gold']} ({GOLD_DDL}) USING DELTA")
+    # single atomic overwrite commit: readers never see an empty dimension
+    to_gold(silver_saved).write.insertInto(names["gold"], overwrite=True)
 
     return {
         "bronze": bronze.count(),

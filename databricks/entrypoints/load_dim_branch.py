@@ -9,6 +9,7 @@ import argparse
 import inspect
 import json
 import os
+import re
 import sys
 
 _here = os.path.dirname(os.path.abspath(inspect.currentframe().f_code.co_filename))
@@ -21,9 +22,12 @@ from kestrel_etl import config  # noqa: E402
 from kestrel_etl.jobs import load_dim_branch  # noqa: E402
 
 
+SEED_COLUMNS = ("branch_id", "branch_name", "branch_location")
+
+
 def seed_bronze(spark, csv_path, target):
     df = spark.read.option("header", "true").option("inferSchema", "false").csv(csv_path)
-    df = df.select(*[F.col(c).cast("string") for c in df.columns]).withColumn(
+    df = df.select(*[F.col(c).cast("string") for c in SEED_COLUMNS]).withColumn(
         "_source", F.lit("sample.bak:dbo.branch")
     ).withColumn("_ingested_at", F.current_timestamp())
     df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(target)
@@ -49,6 +53,10 @@ def main(argv=None):
     parser.add_argument("--seed-csv", default=None)
     args = parser.parse_args(argv)
     prefix = config.resolve_prefix(args.prefix)
+    if args.seed_csv and not args.scratch_schema:
+        parser.error("--seed-csv requires --scratch-schema (shared bronze is owned by the foundation job)")
+    if args.scratch_schema and not re.fullmatch(rf"{re.escape(prefix)}scr_[a-z0-9_]+", args.scratch_schema):
+        parser.error(f"--scratch-schema must look like {prefix}scr_<ticket_key_lower>")
 
     spark = SparkSession.builder.getOrCreate()
     names = load_dim_branch.tables(prefix, args.scratch_schema)
