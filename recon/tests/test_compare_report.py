@@ -119,6 +119,9 @@ def test_target_column_type_change_fails_table(source):
     t = next(t for t in compare.reconcile(target, source=source)["tables"] if t["name"] == "fact_transaction")
     assert t["checksum_match"] and t["status"] == "mismatch"
     assert t["type_mismatches"] == [{"name": "TransactionID", "expected": "INT", "target_type": "string"}]
+    assert [c["status"] for c in t["columns"] if c["name"] == "TransactionID"] == ["type_mismatch"]
+    assert t["diffs"]["type_mismatches"] == t["type_mismatches"] and t["diffs"]["counts"]["changed"] == 0
+    assert "Databricks type string, contract type INT" in report.render_html(compare.reconcile(target, source=source))
 
 
 def test_source_rejects_stale_exports_after_failed_replay(tmp_path):

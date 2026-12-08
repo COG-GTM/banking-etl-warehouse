@@ -97,6 +97,11 @@ def _dbx_panel(dbx):
 def _diffs(diffs):
     if not diffs:
         return ""
+    types = "".join(f"<p class='note bad' style='padding:0 16px'>Column {escape(m['name'])}: Databricks type "
+                    f"{escape(str(m['target_type']))}, contract type {escape(m['expected'])}</p>"
+                    for m in diffs.get("type_mismatches", []))
+    if types:
+        return types + _diffs({k: v for k, v in diffs.items() if k != "type_mismatches"})
     if not diffs.get("available"):
         return f"<p class='note' style='padding:0 16px'>{escape(diffs.get('reason', ''))}</p>"
     items = [f"<li>Missing in Databricks: {', '.join(map(escape, diffs['missing_in_target'])) or '—'}</li>",

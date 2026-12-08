@@ -166,7 +166,8 @@ def compare_table(spec, src, tgt):
         if not type_ok:
             type_mismatches.append({"name": name, "expected": ctype, "target_type": target_type})
         columns.append({"name": name, "source_hash": s, "target_hash": t,
-                        "status": "match" if s and s == t and type_ok else ("missing" if not s or not t else "mismatch")})
+                        "status": "missing" if not s or not t else "mismatch" if s != t
+                        else "match" if type_ok else "type_mismatch"})
     if not src or not tgt_ok:
         status = "missing"
     elif (src["row_count"] == tgt["row_count"] and src["checksum"] == tgt["checksum"]
@@ -191,6 +192,8 @@ def compare_table(spec, src, tgt):
         "type_mismatches": type_mismatches,
         "diffs": row_diffs(spec, src.get("rows"), tgt_hashes) if status == "mismatch" else {},
     }
+    if type_mismatches and status == "mismatch":  # values may hash equal while the gold column type drifted
+        entry["diffs"]["type_mismatches"] = type_mismatches
     if status == "missing":
         entry["diffs"] = {"available": False, "reason": "not found on " + ("source" if not src else f"target ({tgt_error})")}
     return entry
