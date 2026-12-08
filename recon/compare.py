@@ -63,18 +63,25 @@ def load_source(oracle_dir=ORACLE_DIR, require_tsql=True):
 
 
 def load_target(path_or_text):
-    """Databricks recon JSON from a file, raw JSON text, or job stdout containing the BEGIN/END markers."""
+    """Databricks recon JSON from a file, raw JSON text, job stdout with the BEGIN/END markers, or get-run-output JSON."""
     text = path_or_text
     if os.path.exists(path_or_text):
         with open(path_or_text, encoding="utf-8") as fh:
             text = fh.read()
+    return parse_target(text)
+
+
+def parse_target(text):
     m = re.search(re.escape(BEGIN) + r"\s*(.*?)\s*^" + re.escape(END) + r"\s*$", text, flags=re.S | re.M)
     if m:
         return json.loads(m.group(1))
     doc = json.loads(text)
-    if "logs" in doc and "tables" not in doc:  # raw `databricks jobs get-run-output` response
-        return load_target(doc["logs"])
-    return doc
+    if "tables" in doc:
+        return doc
+    if doc.get("logs"):  # raw `databricks jobs get-run-output` response
+        return parse_target(doc["logs"])
+    raise ValueError("no recon JSON found: expected the recon document, entrypoint stdout, or get-run-output with logs "
+                     "(otherwise read <prefix>recon.recon_results)")
 
 
 def row_diffs(src_rows, tgt_rows, limit=MAX_DIFF_KEYS):

@@ -122,3 +122,20 @@ def test_report_escapes_untrusted_values(source):
         {"run_id": "<img src=x>", "run_url": "javascript:alert(1)", "duration_s": "<b>", "status": "SUCCESS"}])
     html = report.render_html(doc)
     assert "<script>alert" not in html and "<img src=x>" not in html and "javascript:" not in html and "<b><" not in html
+
+
+def test_load_target_rejects_envelope_without_output(tmp_path):
+    local = tmp_path / "other.json"
+    local.write_text("{}")
+    with pytest.raises(ValueError):
+        compare.load_target(json.dumps({"metadata": {"run_id": 1}}))
+    with pytest.raises(Exception):
+        compare.load_target(json.dumps({"logs": str(local)}))
+
+
+def test_checksum_row_badge_tracks_checksum(source):
+    tgt = _target(source)
+    tgt["tables"][0]["columns"][next(iter(tgt["tables"][0]["columns"]))] = "f" * 64
+    html = report.render_html(compare.reconcile(tgt, source=source))
+    row = html.split("<b>table checksum</b>")[1].split("</tr>")[0]
+    assert "MATCH" in row.upper() and "DIFF" not in row.upper()
