@@ -49,9 +49,18 @@ databricks)
                                                  "--task-run-id", "{{task.run_id}}", "--task-key", "run_pipeline"]}}],
  "environments": [{"environment_key": "default", "spec": {"client": "2", "dependencies": ["openpyxl"]}}]}
 JSON
-    # submit waits for the run to terminate; never re-submit on failure (serverless already retries once)
-    databricks jobs submit --json @"$WORK/submit.json" --timeout 60m -o json > "$WORK/run.json" || true
-    RUN_ID=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["run_id"])' "$WORK/run.json")
+    # one submit, never re-submitted on failure (serverless already retries once); the run id is printed before waiting
+    databricks jobs submit --no-wait --json @"$WORK/submit.json" -o json > "$WORK/submitted.json"
+    RUN_ID=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["run_id"])' "$WORK/submitted.json")
+    echo "Databricks run $RUN_ID submitted: $DATABRICKS_HOST/jobs/runs/$RUN_ID"
+    for _ in $(seq 360); do  # up to 60 min
+        databricks jobs get-run "$RUN_ID" -o json > "$WORK/run.json"
+        "$PY" -c 'import json, sys; s = json.load(open(sys.argv[1]))["state"]["life_cycle_state"]
+sys.exit(0 if s in ("TERMINATED", "SKIPPED", "INTERNAL_ERROR") else 1)' "$WORK/run.json" && break
+        sleep 10
+    done
+    "$PY" -c 'import json, sys; sys.exit(json.load(open(sys.argv[1]))["state"]["life_cycle_state"] not in
+    ("TERMINATED", "SKIPPED", "INTERNAL_ERROR"))' "$WORK/run.json" || { echo "run $RUN_ID still running after 60 min" >&2; exit 1; }
     TASK_RUN_ID=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1]))["tasks"][-1]["run_id"])' "$WORK/run.json")
     echo "Databricks run $RUN_ID (task run $TASK_RUN_ID)"
     databricks jobs get-run-output "$TASK_RUN_ID" -o json > "$WORK/output.json"

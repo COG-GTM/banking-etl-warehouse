@@ -178,9 +178,12 @@ def compare_table(spec, src, tgt):
     for name, ctype in spec.columns:
         s, t = src.get("columns", {}).get(name), tgt.get("columns", {}).get(name)
         target_type = ((tgt.get("target_columns") or {}).get(name) or {}).get("type")
-        type_ok = target_type is None or target_type.split("(")[0] in SPARK_TYPES[ctype]
+        exact = "decimal(19,4)" if ctype == DECIMAL else None  # CONTRACT.md: MONEY -> DECIMAL(19,4)
+        type_ok = target_type is None or (target_type.replace(" ", "") == exact if exact
+                                          else target_type.split("(")[0] in SPARK_TYPES[ctype])
         if not type_ok:
-            type_mismatches.append({"name": name, "expected": ctype, "target_type": target_type})
+            type_mismatches.append({"name": name, "expected": exact.upper() if exact else ctype,
+                                    "target_type": target_type})
         columns.append({"name": name, "source_hash": s, "target_hash": t,
                         "status": "missing" if not s or not t else "mismatch" if s != t
                         else "match" if type_ok else "type_mismatch"})
@@ -277,9 +280,15 @@ def databricks_block(host, runs):
         url = str(r.get("run_url") or "")
         if base and not url.startswith(base + "/"):
             r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if r["run_id"].isdigit() else None
-        elif not base and not (url.startswith("https://")
-                               and (urlparse(url).hostname or "").endswith(DATABRICKS_DOMAINS)):
-            r["run_url"] = None  # no host to check against: keep only https links on a Databricks domain
+        elif not base:  # no host to check against: keep only plain https links on a Databricks domain, rebuilt
+            try:
+                p = urlparse(url)
+                p.hostname  # noqa: B018 - raises on malformed hosts such as "https://[x/"
+            except ValueError:
+                p = urlparse("")
+            plain = (p.scheme == "https" and "\\" not in url and "@" not in p.netloc and p.netloc == p.hostname
+                     and (p.hostname or "").endswith(DATABRICKS_DOMAINS))
+            r["run_url"] = p._replace(netloc=p.hostname).geturl() if plain else None
         norm_runs.append({k: r.get(k) for k in ("run_id", "run_url", "task", "status", "started_at", "duration_s")}
                          | {k: v for k, v in r.items() if k in ("task_run_id", "note")})
     return {"workspace_host": host, "runs": norm_runs}

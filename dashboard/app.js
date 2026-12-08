@@ -382,11 +382,12 @@
         reasons.push('Row count differs: ' + fmt(t.source_rows) + ' in SQL Server vs ' + fmt(t.target_rows) + ' in Databricks.');
       }
       if (t.source_checksum !== t.target_checksum) reasons.push('Whole-object checksum differs.');
-      var badCols = [], unhashed = [];
+      var badCols = [], unhashed = [], typeCols = [];
       (t.columns || []).forEach(function (c) {
-        if (!isMatch(c.status)) (/^missing$/i.test(c.status || '') ? unhashed : badCols).push(c.name);
+        if (!isMatch(c.status)) (/^missing$/i.test(c.status || '') ? unhashed : /^type_mismatch$/i.test(c.status || '') ? typeCols : badCols).push(c.name);
       });
       if (badCols.length) reasons.push('Columns with different values: ' + badCols.join(', ') + '.');
+      if (typeCols.length) reasons.push('Columns with equal values but a Databricks type that differs from the contract: ' + typeCols.join(', ') + '.');
       if (unhashed.length) reasons.push('Columns not compared (hash missing on one platform): ' + unhashed.join(', ') + '.');
       box.appendChild(el('div', { class: 'diff', id: 'diff-' + slug(t.name), 'data-testid': 'diff', 'data-name': t.name }, [
         el('h3', { text: t.name }),

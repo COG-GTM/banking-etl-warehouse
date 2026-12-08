@@ -35,7 +35,7 @@ with its call's parameter as `ParamCustomerName`, from the export's `calls`) (pr
      engine)"}` and the AFTER panel prints that label. Run ids are `local-<started_at>`.
    * `databricks`: OAuth M2M (`DATABRICKS_AUTH_TYPE=oauth-m2m`, `DATABRICKS_TOKEN` unset), `workspace mkdirs` +
      `workspace import-dir` of `databricks/{src,entrypoints}` + `data_sources/` to
-     `/Workspace/Users/<sp userName>/kestrel_fs_1796750899_/<ts>/` (no `bundle deploy`), one `jobs submit` of a
+     `/Workspace/Users/<sp userName>/kestrel_fs_1796750899_/<ts>/` (no `bundle deploy`), one `jobs submit --no-wait` (run id printed, then `jobs get-run` polled) of a
      serverless `spark_python_task` (environment client `2` + `openpyxl`) running `run_pipeline.py --strict
      --run-id {{job.run_id}}`, then `jobs get-run-output` on the task run and `report.py --fetch-run <run_id> --host
      $DATABRICKS_HOST`. Mode `databricks-serverless`, label `Databricks serverless (workspace <host>)`. Not yet run
@@ -98,7 +98,8 @@ Read by `compare.py` (full schema in `recon/oracle/README.md`):
     "tsql_verified": true,                        // Python re-hash == SQL Server HASHBYTES
     "status": "match",                            // match | mismatch | missing
     "columns": [{"name": "Amount", "source_hash": "<sha256>", "target_hash": "<sha256>", "status": "match"}],
-    "type_mismatches": [],                        // [{name, expected, target_type}]: gold column of the wrong type family
+    "type_mismatches": [],                        // [{name, expected, target_type}]: gold column of the wrong type family,
+                                                  //   or a DECIMAL that is not DECIMAL(19,4) (expected "DECIMAL(19,4)")
     "diffs": {}                                   // on mismatch: {available, missing_in_target[], extra_in_target[],
                                                   //   changed[{key, source, source_hash, target_hash}], counts{}}; first 25 keys each
   }]

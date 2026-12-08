@@ -124,6 +124,22 @@ def test_target_column_type_change_fails_table(source):
     assert "Databricks type string, contract type INT" in report.render_html(compare.reconcile(target, source=source))
 
 
+def test_decimal_scale_change_fails_table(source):
+    target = _target(source)
+    fact = next(t for t in target["tables"] if t["name"] == "fact_transaction")
+    fact["target_columns"] = {"Amount": {"name": "amount", "type": "decimal(19,0)"}}
+    t = next(t for t in compare.reconcile(target, source=source)["tables"] if t["name"] == "fact_transaction")
+    assert t["checksum_match"] and t["status"] == "mismatch"
+    assert t["type_mismatches"] == [{"name": "Amount", "expected": "DECIMAL(19,4)", "target_type": "decimal(19,0)"}]
+    assert "contract type DECIMAL(19,4)" in report.render_html(compare.reconcile(target, source=source))
+    status = {}
+    for typ in ("decimal(29,4)", "decimal(19,4)"):
+        fact["target_columns"] = {"Amount": {"name": "amount", "type": typ}}
+        status[typ] = next(t for t in compare.reconcile(target, source=source)["tables"]
+                           if t["name"] == "fact_transaction")["status"]
+    assert status == {"decimal(29,4)": "mismatch", "decimal(19,4)": "match"}
+
+
 def test_source_rejects_stale_exports_after_failed_replay(tmp_path):
     for f in compare.os.listdir(compare.ORACLE_DIR):
         (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
@@ -254,9 +270,15 @@ def test_untrusted_run_url_replaced_and_local_run_labelled(source):
 def test_databricks_block_keeps_fetched_run_url_without_host():
     runs = [{"run_id": "1", "run_url": "https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", "task": "recon"},
             {"run_id": "2", "run_url": "javascript:alert(1)", "task": "recon"},
-            {"run_id": "3", "run_url": "https://evil.example.com/x.cloud.databricks.com", "task": "recon"}]
+            {"run_id": "3", "run_url": "https://evil.example.com/x.cloud.databricks.com", "task": "recon"},
+            {"run_id": "4", "run_url": "https://evil.example.com\\@dbc-x.cloud.databricks.com/", "task": "recon"},
+            {"run_id": "5", "run_url": "https://u:p@dbc-x.cloud.databricks.com/jobs/runs/5", "task": "recon"},
+            {"run_id": "6", "run_url": "https://dbc-x.cloud.databricks.com:8443/jobs/runs/6", "task": "recon"},
+            {"run_id": "7", "run_url": "https://DBC-X.cloud.databricks.com/jobs/runs/7", "task": "recon"},
+            {"run_id": "8", "run_url": "http://[dbc-x.cloud.databricks.com/jobs/runs/8", "task": "recon"}]
     got = compare.databricks_block(None, runs)["runs"]
-    assert [r["run_url"] for r in got] == ["https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", None, None]
+    assert [r["run_url"] for r in got] == ["https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", None, None,
+                                           None, None, None, None, None]
     hosted = compare.databricks_block("https://dbc-y.cloud.databricks.com", runs)["runs"]
     assert hosted[0]["run_url"] == "https://dbc-y.cloud.databricks.com/jobs/runs/1"
 
