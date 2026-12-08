@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T19:04:41+00:00",
- "commit_sha": "8f202fcae85ffc0252a6540b69cc26a715b4ab1c",
+ "generated_at": "2026-12-08T19:07:59+00:00",
+ "commit_sha": "a42682d0df76d7bc67114cefa729746a79d0cedc",
  "commit_sha_source": "report_checkout",
  "databricks_run_ids": [],
  "overall_status": "pass",
@@ -14,7 +14,7 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_gold",
-  "generated_at": "2026-12-08T19:04:32+00:00",
+  "generated_at": "2026-12-08T19:07:52+00:00",
   "local_run": null
  },
  "legacy": {
@@ -244,76 +244,76 @@
   "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
   "runs": [
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "bronze",
     "status": "ok",
-    "started_at": "2026-12-08T19:01:39+00:00",
-    "duration_s": 15.03
+    "started_at": "2026-12-08T19:05:20+00:00",
+    "duration_s": 14.16
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "load_dim_branch",
     "status": "ok",
-    "started_at": "2026-12-08T19:01:54+00:00",
-    "duration_s": 16.36
+    "started_at": "2026-12-08T19:05:34+00:00",
+    "duration_s": 13.05
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "load_dim_account",
     "status": "ok",
-    "started_at": "2026-12-08T19:02:10+00:00",
-    "duration_s": 9.08
+    "started_at": "2026-12-08T19:05:47+00:00",
+    "duration_s": 10.88
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "load_dim_customer",
     "status": "ok",
-    "started_at": "2026-12-08T19:02:19+00:00",
-    "duration_s": 10.33
+    "started_at": "2026-12-08T19:05:58+00:00",
+    "duration_s": 10.13
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "load_fact_transaction",
     "status": "ok",
-    "started_at": "2026-12-08T19:02:30+00:00",
-    "duration_s": 27.33
+    "started_at": "2026-12-08T19:06:08+00:00",
+    "duration_s": 22.68
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "daily_transaction",
     "status": "ok",
-    "started_at": "2026-12-08T19:02:57+00:00",
-    "duration_s": 2.86
+    "started_at": "2026-12-08T19:06:31+00:00",
+    "duration_s": 4.74
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "balance_per_customer",
     "status": "ok",
-    "started_at": "2026-12-08T19:03:00+00:00",
-    "duration_s": 3.75
+    "started_at": "2026-12-08T19:06:36+00:00",
+    "duration_s": 3.14
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "dq",
     "status": "ok",
-    "started_at": "2026-12-08T19:03:03+00:00",
-    "duration_s": 83.09
+    "started_at": "2026-12-08T19:06:39+00:00",
+    "duration_s": 68.28
    },
    {
-    "run_id": "local-2026-12-08T19:01:38+00:00",
+    "run_id": "local-2026-12-08T19:05:19+00:00",
     "run_url": null,
     "task": "recon",
     "status": "ok",
-    "started_at": "2026-12-08T19:04:27+00:00",
-    "duration_s": 6.43
+    "started_at": "2026-12-08T19:07:47+00:00",
+    "duration_s": 5.44
    }
   ],
   "execution": {
@@ -595,7 +595,7 @@
   {
    "name": "rpt_balance_per_customer",
    "kind": "proc",
-   "source_object": "dbo.sp_BalancePerCustomer (one call per distinct CustomerName, unioned; = @customer_name='' while no name contains another; compare.load_source enforces that)",
+   "source_object": "dbo.sp_BalancePerCustomer (union of one call per distinct CustomerName, as recon/oracle and procs.balance_per_customer.report_sql both build it)",
    "target_object": "spark_catalog.kestrel_fs_1796750899_gold.rpt_balance_per_customer",
    "source_rows": 18,
    "target_rows": 18,

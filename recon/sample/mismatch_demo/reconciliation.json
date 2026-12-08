@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T18:47:33+00:00",
- "commit_sha": "77bdaf08b0cfa236ca3b91330f6663895c613e0b",
+ "generated_at": "2026-12-08T19:05:14+00:00",
+ "commit_sha": "a42682d0df76d7bc67114cefa729746a79d0cedc",
  "commit_sha_source": "report_checkout",
  "databricks_run_ids": [],
  "overall_status": "fail",
@@ -255,7 +255,11 @@
     "duration_s": 24.4,
     "note": "local run; live Databricks run pending (service principal auth: invalid_client)"
    }
-  ]
+  ],
+  "execution": {
+   "mode": "local-oss-spark",
+   "label": "Databricks runtime pending credential; executed on open-source Spark/Delta (the Databricks runtime engine)"
+  }
  },
  "tables": [
   {
@@ -524,7 +528,7 @@
   {
    "name": "rpt_balance_per_customer",
    "kind": "proc",
-   "source_object": "dbo.sp_BalancePerCustomer (one call per distinct CustomerName, unioned; = @customer_name='' while no name contains another; compare.load_source enforces that)",
+   "source_object": "dbo.sp_BalancePerCustomer (union of one call per distinct CustomerName, as recon/oracle and procs.balance_per_customer.report_sql both build it)",
    "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_balance_per_customer",
    "source_rows": 18,
    "target_rows": 18,
