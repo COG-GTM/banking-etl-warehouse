@@ -36,6 +36,7 @@ databricks)
     mkdir -p "$WORK/upload/databricks"
     cp -r "$ROOT/databricks/src" "$ROOT/databricks/entrypoints" "$WORK/upload/databricks/"
     cp -r "$ROOT/data_sources" "$WORK/upload/"
+    rm -f "$WORK/upload/data_sources/"*.bak  # bronze reads extracted/ + the CSV/Excel feeds, never the backup
     find "$WORK/upload" -name __pycache__ -prune -exec rm -rf {} +
     databricks workspace mkdirs "$DEST"
     databricks workspace import-dir --overwrite "$WORK/upload" "$DEST"
