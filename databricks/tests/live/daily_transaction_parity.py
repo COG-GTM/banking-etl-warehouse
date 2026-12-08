@@ -26,7 +26,7 @@ from kestrel_etl.procs import daily_transaction  # noqa: E402
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--scratch_schema", required=True)
-    args, _ = ap.parse_known_args(argv)
+    args = ap.parse_args(argv)
     scratch = args.scratch_schema
     spark = SparkSession.builder.getOrCreate()
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {scratch}")
