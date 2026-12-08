@@ -254,9 +254,14 @@ def test_untrusted_run_url_replaced_and_local_run_labelled(source):
 def test_databricks_block_keeps_fetched_run_url_without_host():
     runs = [{"run_id": "1", "run_url": "https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", "task": "recon"},
             {"run_id": "2", "run_url": "javascript:alert(1)", "task": "recon"},
-            {"run_id": "3", "run_url": "https://evil.example.com/x.cloud.databricks.com", "task": "recon"}]
+            {"run_id": "3", "run_url": "https://evil.example.com/x.cloud.databricks.com", "task": "recon"},
+            {"run_id": "4", "run_url": "https://evil.example.com\\@dbc-x.cloud.databricks.com/", "task": "recon"},
+            {"run_id": "5", "run_url": "https://u:p@dbc-x.cloud.databricks.com/jobs/runs/5", "task": "recon"},
+            {"run_id": "6", "run_url": "https://dbc-x.cloud.databricks.com:8443/jobs/runs/6", "task": "recon"},
+            {"run_id": "7", "run_url": "https://DBC-X.cloud.databricks.com/jobs/runs/7", "task": "recon"}]
     got = compare.databricks_block(None, runs)["runs"]
-    assert [r["run_url"] for r in got] == ["https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", None, None]
+    assert [r["run_url"] for r in got] == ["https://dbc-x.cloud.databricks.com/?o=1#job/7/run/1", None, None,
+                                           None, None, None, None]
     hosted = compare.databricks_block("https://dbc-y.cloud.databricks.com", runs)["runs"]
     assert hosted[0]["run_url"] == "https://dbc-y.cloud.databricks.com/jobs/runs/1"
 

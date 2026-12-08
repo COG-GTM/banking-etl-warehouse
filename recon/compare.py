@@ -277,9 +277,11 @@ def databricks_block(host, runs):
         url = str(r.get("run_url") or "")
         if base and not url.startswith(base + "/"):
             r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if r["run_id"].isdigit() else None
-        elif not base and not (url.startswith("https://")
-                               and (urlparse(url).hostname or "").endswith(DATABRICKS_DOMAINS)):
-            r["run_url"] = None  # no host to check against: keep only https links on a Databricks domain
+        elif not base:  # no host to check against: keep only plain https links on a Databricks domain, rebuilt
+            p = urlparse(url)
+            plain = (p.scheme == "https" and "\\" not in url and "@" not in p.netloc and p.netloc == p.hostname
+                     and (p.hostname or "").endswith(DATABRICKS_DOMAINS))
+            r["run_url"] = p._replace(netloc=p.hostname).geturl() if plain else None
         norm_runs.append({k: r.get(k) for k in ("run_id", "run_url", "task", "status", "started_at", "duration_s")}
                          | {k: v for k, v in r.items() if k in ("task_run_id", "note")})
     return {"workspace_host": host, "runs": norm_runs}
