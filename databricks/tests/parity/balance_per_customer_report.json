@@ -1,0 +1,582 @@
+{
+ "sqlserver_version": "SQL Server 2022 16.0.4315.2",
+ "git_sha": "473e030",
+ "ranks_match": true,
+ "fuzz": {
+  "cases": 5000,
+  "seed": 4030,
+  "sqlserver_true_counts": {
+   "like_wrapped": 2595,
+   "like_bare": 389,
+   "equals": 263
+  },
+  "mismatches": [],
+  "mismatch_count": 0
+ },
+ "datasets": [
+  {
+   "dataset": "edge",
+   "row_counts": {
+    "dim_customer": 20,
+    "dim_account": 26,
+    "fact_transaction": 16
+   },
+   "params": [
+    {
+     "param": "Kestrel Tester",
+     "sqlserver_rows": 5,
+     "databricks_rows": 5,
+     "sqlserver_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "databricks_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "match": true
+    },
+    {
+     "param": "kestrel tester",
+     "sqlserver_rows": 5,
+     "databricks_rows": 5,
+     "sqlserver_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "databricks_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "match": true
+    },
+    {
+     "param": "KESTREL",
+     "sqlserver_rows": 16,
+     "databricks_rows": 16,
+     "sqlserver_checksum": "f92772b34d23fe023d1c8455be8600d3b45d56a210f4a1dc3e72789336793b53",
+     "databricks_checksum": "f92772b34d23fe023d1c8455be8600d3b45d56a210f4a1dc3e72789336793b53",
+     "match": true
+    },
+    {
+     "param": "TESTER",
+     "sqlserver_rows": 9,
+     "databricks_rows": 9,
+     "sqlserver_checksum": "25f2347c8bb405c6ca60db22f5aefe0ae484f76193eb362afc472b7ebbbe5166",
+     "databricks_checksum": "25f2347c8bb405c6ca60db22f5aefe0ae484f76193eb362afc472b7ebbbe5166",
+     "match": true
+    },
+    {
+     "param": "Tester ",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "ee3368c754d0a547749a8a9511f34abce47b963c6b4bfbea98f2aa54df489d56",
+     "databricks_checksum": "ee3368c754d0a547749a8a9511f34abce47b963c6b4bfbea98f2aa54df489d56",
+     "match": true
+    },
+    {
+     "param": "tester  ",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "Kestrel_Tester",
+     "sqlserver_rows": 7,
+     "databricks_rows": 7,
+     "sqlserver_checksum": "55b3b9d2cf576462c9580083c892e13c56666cf5cfc865db5b38383a265004e3",
+     "databricks_checksum": "55b3b9d2cf576462c9580083c892e13c56666cf5cfc865db5b38383a265004e3",
+     "match": true
+    },
+    {
+     "param": "Kestrel[_]Tester",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "7e14ae04ecedc466609ac9a472eda7985ea66cd2e19c61043a809be9dac37616",
+     "databricks_checksum": "7e14ae04ecedc466609ac9a472eda7985ea66cd2e19c61043a809be9dac37616",
+     "match": true
+    },
+    {
+     "param": "Kestrel[%]Tester",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "9be7180382a9c261726162c46ab9955f11c46b39833c858f317a8909949277d7",
+     "databricks_checksum": "9be7180382a9c261726162c46ab9955f11c46b39833c858f317a8909949277d7",
+     "match": true
+    },
+    {
+     "param": "Kestrel%Tester",
+     "sqlserver_rows": 8,
+     "databricks_rows": 8,
+     "sqlserver_checksum": "d5bf2082fe8bafa357343ec8161a72851f8663dabb83bda0a54aa125aabb7a6e",
+     "databricks_checksum": "d5bf2082fe8bafa357343ec8161a72851f8663dabb83bda0a54aa125aabb7a6e",
+     "match": true
+    },
+    {
+     "param": "Kestrel[1]",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "[[]1]",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "db90c3187fbe2401a97b43c7a4f1c554f03051de18ef9ab2bdb1cb47f83c5c95",
+     "databricks_checksum": "db90c3187fbe2401a97b43c7a4f1c554f03051de18ef9ab2bdb1cb47f83c5c95",
+     "match": true
+    },
+    {
+     "param": "K[e-f]strel T",
+     "sqlserver_rows": 6,
+     "databricks_rows": 6,
+     "sqlserver_checksum": "52793086900c67e16560585768e37860a7bbdbf8bf0006d808eaca707d35fcee",
+     "databricks_checksum": "52793086900c67e16560585768e37860a7bbdbf8bf0006d808eaca707d35fcee",
+     "match": true
+    },
+    {
+     "param": "K[e-e]strel T",
+     "sqlserver_rows": 5,
+     "databricks_rows": 5,
+     "sqlserver_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "databricks_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "match": true
+    },
+    {
+     "param": "K[^e]strel",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "9c3aa2f5869f9615dee4fdbb14c0bce56cab89e902666d1ed497a6cc77a8e5de",
+     "databricks_checksum": "9c3aa2f5869f9615dee4fdbb14c0bce56cab89e902666d1ed497a6cc77a8e5de",
+     "match": true
+    },
+    {
+     "param": "K[f-a]strel",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "Kestrel[",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "[]",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "[^]",
+     "sqlserver_rows": 19,
+     "databricks_rows": 19,
+     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "match": true
+    },
+    {
+     "param": "æsir",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "a638155e30db4451d0906f7e373c828256efb6909f5edb03c55ae5e135a2bec7",
+     "databricks_checksum": "a638155e30db4451d0906f7e373c828256efb6909f5edb03c55ae5e135a2bec7",
+     "match": true
+    },
+    {
+     "param": "ÆSIR",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "a638155e30db4451d0906f7e373c828256efb6909f5edb03c55ae5e135a2bec7",
+     "databricks_checksum": "a638155e30db4451d0906f7e373c828256efb6909f5edb03c55ae5e135a2bec7",
+     "match": true
+    },
+    {
+     "param": "\\Ops",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "7c700765cf5de57f9d199ab48c6e40e201d815c92e9c1751946a1ff15aa37ffd",
+     "databricks_checksum": "7c700765cf5de57f9d199ab48c6e40e201d815c92e9c1751946a1ff15aa37ffd",
+     "match": true
+    },
+    {
+     "param": "o'k",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "be24a04326935604c8a6a93efcfdd0e95293e5ee438cdf230e465625d5232167",
+     "databricks_checksum": "be24a04326935604c8a6a93efcfdd0e95293e5ee438cdf230e465625d5232167",
+     "match": true
+    },
+    {
+     "param": " Kestrel Lead",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "6f24beb188ed813f84df65156356fd8f6439c0191b6fa24dad7bb30905c3514e",
+     "databricks_checksum": "6f24beb188ed813f84df65156356fd8f6439c0191b6fa24dad7bb30905c3514e",
+     "match": true
+    },
+    {
+     "param": "Kestrel Lead",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "6f24beb188ed813f84df65156356fd8f6439c0191b6fa24dad7bb30905c3514e",
+     "databricks_checksum": "6f24beb188ed813f84df65156356fd8f6439c0191b6fa24dad7bb30905c3514e",
+     "match": true
+    },
+    {
+     "param": "Wren",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "ce65af1f015c8fbcea4eaa7ee3749bd4f394f83bbd6bcae2afc2d0371830f1c0",
+     "databricks_checksum": "ce65af1f015c8fbcea4eaa7ee3749bd4f394f83bbd6bcae2afc2d0371830f1c0",
+     "match": true
+    },
+    {
+     "param": "WREN HOLLOWAY",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "ce65af1f015c8fbcea4eaa7ee3749bd4f394f83bbd6bcae2afc2d0371830f1c0",
+     "databricks_checksum": "ce65af1f015c8fbcea4eaa7ee3749bd4f394f83bbd6bcae2afc2d0371830f1c0",
+     "match": true
+    },
+    {
+     "param": "wren holloway ",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "ÿves",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "3881e77fb29bc9c4e3091fe0d7294b5b45203e0adfe4eff11ea0052c9c9899ba",
+     "databricks_checksum": "3881e77fb29bc9c4e3091fe0d7294b5b45203e0adfe4eff11ea0052c9c9899ba",
+     "match": true
+    },
+    {
+     "param": "Ÿves",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "8c61b08180c94198c1c14fa49026883b5c8058d73d7cca2de0b074123b62b13c",
+     "databricks_checksum": "8c61b08180c94198c1c14fa49026883b5c8058d73d7cca2de0b074123b62b13c",
+     "match": true
+    },
+    {
+     "param": "Kestrel-Ops",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "4201b2a0e105a2d3f9ebfffc2031f46c5c2d67ab2dedbe1e22ef406622ace2ad",
+     "databricks_checksum": "4201b2a0e105a2d3f9ebfffc2031f46c5c2d67ab2dedbe1e22ef406622ace2ad",
+     "match": true
+    },
+    {
+     "param": "[-]Ops",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "4201b2a0e105a2d3f9ebfffc2031f46c5c2d67ab2dedbe1e22ef406622ace2ad",
+     "databricks_checksum": "4201b2a0e105a2d3f9ebfffc2031f46c5c2d67ab2dedbe1e22ef406622ace2ad",
+     "match": true
+    },
+    {
+     "param": "[a-]Ops",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "4201b2a0e105a2d3f9ebfffc2031f46c5c2d67ab2dedbe1e22ef406622ace2ad",
+     "databricks_checksum": "4201b2a0e105a2d3f9ebfffc2031f46c5c2d67ab2dedbe1e22ef406622ace2ad",
+     "match": true
+    },
+    {
+     "param": "Kestrel^",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "f05e0325010858a9bfc210328639a300a2ed8af23fdd78c506be39c56b8a975f",
+     "databricks_checksum": "f05e0325010858a9bfc210328639a300a2ed8af23fdd78c506be39c56b8a975f",
+     "match": true
+    },
+    {
+     "param": "[^^]Ops",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "c968dfdfc68624b2f40464c356ae13c86f5f7ddc6f4a9388ffbc07231309d77f",
+     "databricks_checksum": "c968dfdfc68624b2f40464c356ae13c86f5f7ddc6f4a9388ffbc07231309d77f",
+     "match": true
+    },
+    {
+     "param": "_",
+     "sqlserver_rows": 19,
+     "databricks_rows": 19,
+     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "match": true
+    },
+    {
+     "param": "%",
+     "sqlserver_rows": 19,
+     "databricks_rows": 19,
+     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "match": true
+    },
+    {
+     "param": "",
+     "sqlserver_rows": 19,
+     "databricks_rows": 19,
+     "sqlserver_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "databricks_checksum": "e57c4ea8438c54dbd541bfcd69e9b2226031689d40a713fb7a20ec839c579458",
+     "match": true
+    },
+    {
+     "param": null,
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "Wren%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%NOPE",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "ce65af1f015c8fbcea4eaa7ee3749bd4f394f83bbd6bcae2afc2d0371830f1c0",
+     "databricks_checksum": "ce65af1f015c8fbcea4eaa7ee3749bd4f394f83bbd6bcae2afc2d0371830f1c0",
+     "match": true
+    },
+    {
+     "param": "Wren%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%NOPE",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "Kestrel                                                                                               Tester",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "zzz",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "estrel T",
+     "sqlserver_rows": 5,
+     "databricks_rows": 5,
+     "sqlserver_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "databricks_checksum": "0eb4fd19062679aa10e2339ab5fefacc198389d45fbb33f8ce0a5c145c491690",
+     "match": true
+    },
+    {
+     "param": "Kestrel Tester  ",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    }
+   ],
+   "report": {
+    "sqlserver_rows": 39,
+    "databricks_rows": 39,
+    "distinct_params": 16,
+    "sqlserver_checksum": "928dd7034972873afd9843f625677cdb9675a8b0969bc70a80c67b532c0acd73",
+    "databricks_checksum": "928dd7034972873afd9843f625677cdb9675a8b0969bc70a80c67b532c0acd73",
+    "match": true
+   }
+  },
+  {
+   "dataset": "sample",
+   "row_counts": {
+    "dim_customer": 20,
+    "dim_account": 21,
+    "fact_transaction": 25
+   },
+   "params": [
+    {
+     "param": "Shelly",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "databricks_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "match": true
+    },
+    {
+     "param": "shelly",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "databricks_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "match": true
+    },
+    {
+     "param": "SHELLY JUWITA",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "databricks_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "match": true
+    },
+    {
+     "param": "juwita",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "databricks_checksum": "1ea5dc7076a81144a19afe83fabdeff2acebc33205800343000fb02429027732",
+     "match": true
+    },
+    {
+     "param": "Malik",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "beb2cbf106ea6ef8274e146598605807898318a6dfd0c1593cc5d356478dd657",
+     "databricks_checksum": "beb2cbf106ea6ef8274e146598605807898318a6dfd0c1593cc5d356478dd657",
+     "match": true
+    },
+    {
+     "param": "MALIKA",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "beb2cbf106ea6ef8274e146598605807898318a6dfd0c1593cc5d356478dd657",
+     "databricks_checksum": "beb2cbf106ea6ef8274e146598605807898318a6dfd0c1593cc5d356478dd657",
+     "match": true
+    },
+    {
+     "param": "malika c",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "6660ecc7dd14e00c5cfd062090f5ee294c988764f4cc322f8e810473d5a9030b",
+     "databricks_checksum": "6660ecc7dd14e00c5cfd062090f5ee294c988764f4cc322f8e810473d5a9030b",
+     "match": true
+    },
+    {
+     "param": "a",
+     "sqlserver_rows": 18,
+     "databricks_rows": 18,
+     "sqlserver_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "databricks_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "match": true
+    },
+    {
+     "param": "A",
+     "sqlserver_rows": 18,
+     "databricks_rows": 18,
+     "sqlserver_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "databricks_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "match": true
+    },
+    {
+     "param": "rio ",
+     "sqlserver_rows": 2,
+     "databricks_rows": 2,
+     "sqlserver_checksum": "0ae9e33ad095a0d9c409e3ea26b627381d5e17c7f33f073643c115d60e4125af",
+     "databricks_checksum": "0ae9e33ad095a0d9c409e3ea26b627381d5e17c7f33f073643c115d60e4125af",
+     "match": true
+    },
+    {
+     "param": "Rio W",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "6419a93852db30edfd88cc30dd53de4dcc482f5dd65c1b32f4cf452043740982",
+     "databricks_checksum": "6419a93852db30edfd88cc30dd53de4dcc482f5dd65c1b32f4cf452043740982",
+     "match": true
+    },
+    {
+     "param": "wijaya ",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "an",
+     "sqlserver_rows": 7,
+     "databricks_rows": 7,
+     "sqlserver_checksum": "33e0aa3d2b54648ba5608d94bd601023e669344fe64a0849fbf8059f31639b22",
+     "databricks_checksum": "33e0aa3d2b54648ba5608d94bd601023e669344fe64a0849fbf8059f31639b22",
+     "match": true
+    },
+    {
+     "param": "[A-C]%",
+     "sqlserver_rows": 18,
+     "databricks_rows": 18,
+     "sqlserver_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "databricks_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "match": true
+    },
+    {
+     "param": "_i_",
+     "sqlserver_rows": 17,
+     "databricks_rows": 17,
+     "sqlserver_checksum": "bc1b99b79b491116f38eb4c3facdbe8bacde04406cfff9a86f93fe9b8db797d5",
+     "databricks_checksum": "bc1b99b79b491116f38eb4c3facdbe8bacde04406cfff9a86f93fe9b8db797d5",
+     "match": true
+    },
+    {
+     "param": "[^a-z]",
+     "sqlserver_rows": 18,
+     "databricks_rows": 18,
+     "sqlserver_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "databricks_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "match": true
+    },
+    {
+     "param": "Ratna Sariasih",
+     "sqlserver_rows": 1,
+     "databricks_rows": 1,
+     "sqlserver_checksum": "2553d0d0d0d4640ade27c433c612021d2054ad44abf73a0698ee2be3910808ec",
+     "databricks_checksum": "2553d0d0d0d4640ade27c433c612021d2054ad44abf73a0698ee2be3910808ec",
+     "match": true
+    },
+    {
+     "param": "ratna  sariasih",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "",
+     "sqlserver_rows": 18,
+     "databricks_rows": 18,
+     "sqlserver_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "databricks_checksum": "166897b579480e0815d8ea022fd2c79742b6704531f80beb47896b0561f972ed",
+     "match": true
+    },
+    {
+     "param": null,
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    },
+    {
+     "param": "nobody",
+     "sqlserver_rows": 0,
+     "databricks_rows": 0,
+     "sqlserver_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "databricks_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "match": true
+    }
+   ],
+   "report": {
+    "sqlserver_rows": 18,
+    "databricks_rows": 18,
+    "distinct_params": 16,
+    "sqlserver_checksum": "a1db8a24d1ae51204f459806e760e0f4e50cc349dbb6aa9772c2b88db65dda59",
+    "databricks_checksum": "a1db8a24d1ae51204f459806e760e0f4e50cc349dbb6aa9772c2b88db65dda59",
+    "match": true
+   }
+  }
+ ]
+}
