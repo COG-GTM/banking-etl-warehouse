@@ -12,7 +12,7 @@ Frozen interface shared by every worker on this integration branch. Change it on
 ## Layers
 | Layer | Tables | Owner |
 |---|---|---|
-| bronze | `customer`, `city`, `state`, `account`, `branch`, `transaction_db` (from `data_sources/sample.bak`), `transaction_csv`, `transaction_excel` — every source column as STRING plus `_source` and `_ingested_at` | foundation |
+| bronze | `customer`, `city`, `state`, `account`, `branch`, `transaction_db` (from `data_sources/sample.bak`), `transaction_csv`, `transaction_excel` — every source column as STRING plus `_row_number` (1-based source row order, BIGINT), `_source` and `_ingested_at` | foundation |
 | silver | typed, cleansed copies (one module per Talend job) | job workers |
 | gold | `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` — same column names/order as `sql_scripts/01_create_tables.sql` | job workers |
 | gold | `rpt_daily_transaction`, `rpt_balance_per_customer` + UC SQL functions `sp_daily_transaction`, `sp_balance_per_customer` | proc workers |
