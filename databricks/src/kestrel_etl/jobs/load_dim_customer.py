@@ -8,7 +8,8 @@ tMap_1 (from talend_jobs/Load_DimCustomer.zip, process/Load_DimCustomer_0.1.item
   Age stays a String in the tMap; tMSSqlOutput (INSERT, DIE_ON_ERROR=false) lets SQL Server convert it to INT.
 
 tMSSqlOutput DIE_ON_ERROR=false skips rows SQL Server rejects instead of failing the job. Those rejects are
-reproduced here: Age not convertible to INT, a value longer than its DimCustomer VARCHAR(n), or a CustomerID
+reproduced here: Age not convertible to INT, a value longer than its DimCustomer VARCHAR(n) (excess trailing
+spaces are truncated, not rejected), or a CustomerID
 that was already inserted (PRIMARY KEY).
 """
 from pyspark.sql import DataFrame, SparkSession, Window
@@ -71,10 +72,12 @@ def transform(customer: DataFrame, city: DataFrame, state: DataFrame) -> DataFra
     rows = build(customer, city, state)
     insertable = F.col("CustomerID").isNotNull() & (F.col("_age_raw").isNull() | F.col("Age").isNotNull())
     for col, width in VARCHAR_WIDTHS.items():
-        insertable = insertable & (F.col(col).isNull() | (F.length(col) <= width))
+        # SQL Server silently drops trailing spaces past VARCHAR(n); any other overflow fails the insert.
+        insertable = insertable & (F.col(col).isNull() | (F.length(F.rtrim(col)) <= width))
     first_insert = Window.partitionBy("CustomerID").orderBy(F.col("_ingested_at").asc_nulls_last(), *GOLD_COLUMNS)
     return (
         rows.where(insertable)
+        .withColumns({col: F.substring(col, 1, width) for col, width in VARCHAR_WIDTHS.items()})
         .withColumn("_rn", F.row_number().over(first_insert))
         .where("_rn = 1")
         .select(*GOLD_COLUMNS)

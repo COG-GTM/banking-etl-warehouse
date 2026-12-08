@@ -111,9 +111,11 @@ def test_sqlserver_insert_rejects_are_skipped(spark, lookups):
         (6, "blank age", "a", 1, "  ", "male", "e"),    # CAST('  ' AS INT) = 0 in SQL Server
         (4, "long gender", "a", 1, "30", "g" * 11, "e"),  # > VARCHAR(10) -> truncation error
         (5, "long addr", "a" * 256, 1, "30", "male", "e"),  # > VARCHAR(255)
+        (7, "pad addr", "a" * 250 + " " * 10, 1, "30", "male  " + " " * 6, "e"),  # only spaces overflow -> truncated
     ])
-    out = {r.CustomerID: r.Age for r in job.transform(customer, *lookups).collect()}
-    assert out == {1: 30, 3: None, 6: 0}
+    out = {r.CustomerID: r for r in job.transform(customer, *lookups).collect()}
+    assert {k: r.Age for k, r in out.items()} == {1: 30, 3: None, 6: 0, 7: 30}
+    assert (out[7].Address, out[7].Gender) == ("A" * 250 + " " * 5, "MALE" + " " * 6)
 
 
 def test_duplicate_customer_id_first_insert_wins(spark, lookups):
