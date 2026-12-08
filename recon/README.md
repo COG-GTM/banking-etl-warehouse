@@ -17,16 +17,11 @@ Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables
 
 ## Flow
 
-1. **BEFORE** — SQL Server oracle export in `recon/oracle/output/`. The foundation harness (MBA-4024) owns it;
-   until it lands, `recon/oracle_fallback.py` reproduces it in `mcr.microsoft.com/mssql/server:2022-latest`:
-   restore `data_sources/sample.bak`, run `sql_scripts/01_create_tables.sql` and each procedure of
-   `02_create_procedures.sql` as its own batch, replay the four Talend jobs as T-SQL (customer upper-casing and
-   city/state lookups; fact = SQL Server ∪ Excel ∪ CSV, first occurrence per `transaction_id`, FK-violating rows
-   skipped like `tMSSqlOutput DIE_ON_ERROR=false`), EXEC both procs, export.
-   ```bash
-   export MSSQL_SA_PASSWORD=<pick one>   # never commit it
-   python recon/oracle_fallback.py --start-container --build --export
-   ```
+1. **BEFORE** — SQL Server oracle export in `recon/oracle/output/`, produced by the foundation harness (MBA-4024,
+   `recon/oracle/run_oracle.sh all`, see `recon/oracle/README.md`) in `mcr.microsoft.com/mssql/server:2022-latest`:
+   original load replayed as T-SQL, both procedures EXECuted, every object hashed in T-SQL with
+   `HASHBYTES('SHA2_256')` and by the Python canonicaliser. `compare.load_source` re-hashes every export in Python
+   and checks it against the export's `table_checksum`, `column_checksums` and `tsql_hashbytes.table_checksum`.
 2. **AFTER** — Databricks task `databricks/entrypoints/recon.py --prefix <prefix> --run-id {{job.run_id}}`
    hashes `<prefix>gold.*`, overwrites `migration_demo.<prefix>recon.recon_results` and prints the JSON between
    `KESTREL_RECON_JSON_BEGIN` / `KESTREL_RECON_JSON_END` (row strings are dropped above 900 kB to stay under the
@@ -44,13 +39,17 @@ Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables
    `compare.load_source` raises `SourceEnginesDisagree` unless Python == T-SQL for every object; then each object
    is compared on row count, table checksum, per-column hash and, on mismatch, differing business keys.
 
-## Oracle export format (`recon/oracle/output/`)
+## Oracle export format (`recon/oracle/output/`, owned by MBA-4024)
 
-* `<name>.json` — `{name, kind: table|proc, source_object, engine, columns: [{name, type}], row_count, rows: [{col: value}]}`;
-  values are JSON scalars (DECIMAL as 4-dp string, DATE `yyyy-MM-dd`, DATETIME `yyyy-MM-dd HH:mm:ss.fff`, NULL `null`).
-* `tsql_metrics.json` — `{generated_at, sqlserver_version, tables: {<name>: {row_count, checksum, columns: {col: hash}, rows: {key: row_string}}}}`
-  computed by SQL Server.
-* `oracle_run.json` — `{engine, version, container_id, started_at, finished_at, steps: [{name, status, started_at, finished_at, duration_s, rows?}]}`.
+Read by `compare.py` (full schema in `recon/oracle/README.md`):
+
+* `<DimBranch|DimAccount|DimCustomer|FactTransaction|sp_DailyTransaction|sp_BalancePerCustomer>.json` —
+  `{name, source, columns: [{name, type}], row_count, rows, table_checksum, column_checksums: {col: hash},
+  tsql_hashbytes: {table_checksum, matches_python_canonicalizer}}`. Procedure exports map to
+  `rpt_daily_transaction` / `rpt_balance_per_customer`.
+* `oracle_run.json` — `{engine, container: {id, name, image}, started_at, ended_at, status,
+  steps: [{name, kind, status, started_at, ended_at, duration_s, rows?}]}`; mapped to the `legacy` block below
+  (`container_id` = first 12 chars, `finished_at` = `ended_at`).
 
 ## `reconciliation.json` (consumed by the dashboard)
 
@@ -91,7 +90,10 @@ Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables
 ## Tests
 
 ```bash
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 MSSQL_SA_PASSWORD=...   # SQL Server tests skip without it
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 MSSQL_SA_PASSWORD=<pick one>   # never commit it
+# T-SQL parity tests (skipped without MSSQL_SA_PASSWORD) need any SQL Server 2022 on $KESTREL_MSSQL_PORT (14332):
+docker run -d --name kestrel-mssql-recon -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD -p 14332:1433 \
+    mcr.microsoft.com/mssql/server:2022-latest
 pytest databricks/tests recon/tests
 ```
 `databricks/tests/tricky_values.py` holds the shared parity fixture (NULL, MONEY extremes and negatives, DATETIME
