@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T19:05:14+00:00",
- "commit_sha": "a42682d0df76d7bc67114cefa729746a79d0cedc",
+ "generated_at": "2026-12-08T19:13:41+00:00",
+ "commit_sha": "9116939ad075cdc01b61ea78489444e4cb607309",
  "commit_sha_source": "report_checkout",
  "databricks_run_ids": [],
  "overall_status": "fail",
@@ -14,9 +14,9 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_local_gold",
-  "generated_at": "2026-12-08T18:47:30+00:00",
+  "generated_at": "2026-12-08T19:13:39+00:00",
   "local_run": {
-   "recon_results_rows": 42,
+   "recon_results_rows": 43,
    "warehouse": "local Delta (tmp)"
   }
  },
@@ -247,12 +247,12 @@
   "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
   "runs": [
    {
-    "run_id": "local-20261208T184634Z",
+    "run_id": "local-20261208T191247Z",
     "run_url": null,
     "task": "recon (local PySpark 4.0.1 + Delta, stand-in for serverless spark_python_task)",
     "status": "SUCCESS",
-    "started_at": "2026-12-08T18:46:34+00:00",
-    "duration_s": 24.4,
+    "started_at": "2026-12-08T19:12:47+00:00",
+    "duration_s": 22.9,
     "note": "local run; live Databricks run pending (service principal auth: invalid_client)"
    }
   ],
@@ -528,17 +528,23 @@
   {
    "name": "rpt_balance_per_customer",
    "kind": "proc",
-   "source_object": "dbo.sp_BalancePerCustomer (union of one call per distinct CustomerName, as recon/oracle and procs.balance_per_customer.report_sql both build it)",
+   "source_object": "dbo.sp_BalancePerCustomer @customer_name=<each DISTINCT DimCustomer.CustomerName>",
    "target_object": "spark_catalog.kestrel_fs_1796750899_local_gold.rpt_balance_per_customer",
    "source_rows": 18,
    "target_rows": 18,
-   "source_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
-   "target_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+   "source_checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
+   "target_checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
    "row_count_match": true,
    "checksum_match": true,
    "tsql_verified": true,
    "status": "match",
    "columns": [
+    {
+     "name": "ParamCustomerName",
+     "source_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "target_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "status": "match"
+    },
     {
      "name": "CustomerName",
      "source_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",

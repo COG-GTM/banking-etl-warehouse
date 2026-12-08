@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-08T19:07:59+00:00",
- "commit_sha": "a42682d0df76d7bc67114cefa729746a79d0cedc",
+ "generated_at": "2026-12-08T19:16:19+00:00",
+ "commit_sha": "9116939ad075cdc01b61ea78489444e4cb607309",
  "commit_sha_source": "report_checkout",
  "databricks_run_ids": [],
  "overall_status": "pass",
@@ -14,7 +14,7 @@
   "spark_version": "4.0.1",
   "catalog": "spark_catalog",
   "gold_schema": "kestrel_fs_1796750899_gold",
-  "generated_at": "2026-12-08T19:07:52+00:00",
+  "generated_at": "2026-12-08T19:16:07+00:00",
   "local_run": null
  },
  "legacy": {
@@ -244,76 +244,76 @@
   "workspace_host": "https://dbc-8bc9474f-40ae.cloud.databricks.com",
   "runs": [
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "bronze",
     "status": "ok",
-    "started_at": "2026-12-08T19:05:20+00:00",
-    "duration_s": 14.16
+    "started_at": "2026-12-08T19:13:47+00:00",
+    "duration_s": 11.86
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "load_dim_branch",
     "status": "ok",
-    "started_at": "2026-12-08T19:05:34+00:00",
-    "duration_s": 13.05
+    "started_at": "2026-12-08T19:13:59+00:00",
+    "duration_s": 11.95
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "load_dim_account",
     "status": "ok",
-    "started_at": "2026-12-08T19:05:47+00:00",
-    "duration_s": 10.88
+    "started_at": "2026-12-08T19:14:11+00:00",
+    "duration_s": 7.68
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "load_dim_customer",
     "status": "ok",
-    "started_at": "2026-12-08T19:05:58+00:00",
-    "duration_s": 10.13
+    "started_at": "2026-12-08T19:14:18+00:00",
+    "duration_s": 7.01
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "load_fact_transaction",
     "status": "ok",
-    "started_at": "2026-12-08T19:06:08+00:00",
-    "duration_s": 22.68
+    "started_at": "2026-12-08T19:14:25+00:00",
+    "duration_s": 21.29
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "daily_transaction",
     "status": "ok",
-    "started_at": "2026-12-08T19:06:31+00:00",
-    "duration_s": 4.74
+    "started_at": "2026-12-08T19:14:47+00:00",
+    "duration_s": 2.44
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "balance_per_customer",
     "status": "ok",
-    "started_at": "2026-12-08T19:06:36+00:00",
-    "duration_s": 3.14
+    "started_at": "2026-12-08T19:14:49+00:00",
+    "duration_s": 3.0
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "dq",
     "status": "ok",
-    "started_at": "2026-12-08T19:06:39+00:00",
-    "duration_s": 68.28
+    "started_at": "2026-12-08T19:14:52+00:00",
+    "duration_s": 67.98
    },
    {
-    "run_id": "local-2026-12-08T19:05:19+00:00",
+    "run_id": "local-2026-12-08T19:13:46+00:00",
     "run_url": null,
     "task": "recon",
     "status": "ok",
-    "started_at": "2026-12-08T19:07:47+00:00",
-    "duration_s": 5.44
+    "started_at": "2026-12-08T19:16:00+00:00",
+    "duration_s": 8.02
    }
   ],
   "execution": {
@@ -342,7 +342,7 @@
    "gold.rpt_balance_per_customer": 18,
    "gold.rpt_daily_transaction": 9,
    "recon.dq_results": 20,
-   "recon.recon_results": 42
+   "recon.recon_results": 43
   }
  },
  "tables": [
@@ -595,17 +595,23 @@
   {
    "name": "rpt_balance_per_customer",
    "kind": "proc",
-   "source_object": "dbo.sp_BalancePerCustomer (union of one call per distinct CustomerName, as recon/oracle and procs.balance_per_customer.report_sql both build it)",
+   "source_object": "dbo.sp_BalancePerCustomer @customer_name=<each DISTINCT DimCustomer.CustomerName>",
    "target_object": "spark_catalog.kestrel_fs_1796750899_gold.rpt_balance_per_customer",
    "source_rows": 18,
    "target_rows": 18,
-   "source_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
-   "target_checksum": "31c881ac411bd31ec3ff29a0088670c844a28cc5b7aa43265f6d3d9cbf42d63c",
+   "source_checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
+   "target_checksum": "70e9af2c2bddeb072635c11e7c066f19737295a9903d6f26b7b917c6cec520a8",
    "row_count_match": true,
    "checksum_match": true,
    "tsql_verified": true,
    "status": "match",
    "columns": [
+    {
+     "name": "ParamCustomerName",
+     "source_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "target_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
+     "status": "match"
+    },
     {
      "name": "CustomerName",
      "source_hash": "c35abe4134409848944b9e6f94a54df521a78b2951a1e6f07829afa6cb59d067",
