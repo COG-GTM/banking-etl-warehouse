@@ -20,6 +20,7 @@ CUSTOMER_COLS = ["customer_id", "customer_name", "address", "city_id", "age", "g
 CITY_COLS = ["city_id", "city_name", "state_id"]
 STATE_COLS = ["state_id", "state_name"]
 T0, T1 = "2026-01-01 00:00:00", "2026-01-02 00:00:00"
+T_OLD = "2025-12-31 00:00:00"
 
 
 @pytest.fixture(scope="module")
@@ -137,11 +138,17 @@ def test_run_overwrites_gold_and_reports_counts(spark, lookups, tmp_path):
     city, state = lookups
     for name, df in (("customer", customer), ("city", city), ("state", state)):
         df.write.mode("overwrite").saveAsTable(f"kt_bronze.{name}")
+    # Older append-only batches must be ignored: only the latest _ingested_at per table is read.
+    bronze(spark, CUSTOMER_COLS, [(9, "stale", "a", 1, "30", "male", "e")], T_OLD).write.mode("append") \
+        .saveAsTable("kt_bronze.customer")
+    bronze(spark, CITY_COLS, [(2, "Stale Ridge", 20)], T_OLD).write.mode("append").saveAsTable("kt_bronze.city")
     for _ in range(2):  # idempotent: second run overwrites instead of appending
         result = job.run(spark, source_schema="spark_catalog.kt_bronze", target_schema="spark_catalog.kt_gold")
     assert result == {"source_customer": 2, "target": "spark_catalog.kt_gold.dim_customer", "rows_written": 2,
                       "rejected": 0, "null_city_name": 1, "null_state_name": 1}
-    assert spark.table("kt_gold.dim_customer").columns == job.GOLD_COLUMNS
+    gold = spark.table("kt_gold.dim_customer")
+    assert gold.columns == job.GOLD_COLUMNS
+    assert sorted((r.CustomerID, r.CityName) for r in gold.collect()) == [(1, "Harbor"), (2, None)]
 
 
 EXTRACT_DIR = os.environ.get("KESTREL_SAMPLE_EXTRACT_DIR")

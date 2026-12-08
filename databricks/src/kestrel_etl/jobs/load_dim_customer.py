@@ -85,10 +85,14 @@ def transform(customer: DataFrame, city: DataFrame, state: DataFrame) -> DataFra
 
 
 def run(spark: SparkSession, prefix=None, catalog=config.CATALOG, source_schema=None, target_schema=None) -> dict:
-    """Read <prefix>bronze.{customer,city,state}, overwrite <prefix>gold.dim_customer, return row counts."""
+    """Read the latest batch of <prefix>bronze.{customer,city,state}, overwrite <prefix>gold.dim_customer, return row counts."""
     src = source_schema or config.schema("bronze", prefix, catalog)
     dst = target_schema or config.schema("gold", prefix, catalog)
-    customer, city, state = (spark.table(f"{src}.{t}") for t in ("customer", "city", "state"))
+    # Bronze is append-only (CONTRACT.md): read only each table's latest batch.
+    customer, city, state = (
+        df.join(df.agg(F.max("_ingested_at").alias("_batch")), F.col("_ingested_at") == F.col("_batch")).drop("_batch")
+        for df in (spark.table(f"{src}.{t}") for t in ("customer", "city", "state"))
+    )
     gold = transform(customer, city, state)
     gold.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{dst}.{TARGET}")
     written = spark.table(f"{dst}.{TARGET}")
