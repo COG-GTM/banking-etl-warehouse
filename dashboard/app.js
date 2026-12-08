@@ -168,8 +168,9 @@
   }
 
   function safeUrl(u) {
+    if (typeof u !== 'string' || !u.trim()) return null;
     try {
-      var url = new URL(String(u), window.location.href);
+      var url = new URL(u);
       return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
     } catch (e) { return null; }
   }
