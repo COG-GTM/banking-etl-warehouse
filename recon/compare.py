@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -26,6 +27,7 @@ ORACLE_DIR = os.path.join(HERE, "oracle", "output")
 BEGIN, END = "KESTREL_RECON_JSON_BEGIN", "KESTREL_RECON_JSON_END"
 LEGACY_ENGINE = "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)"
 MAX_DIFF_KEYS = 25
+DATABRICKS_DOMAINS = (".cloud.databricks.com", ".azuredatabricks.net", ".gcp.databricks.com")
 LOCAL_EXECUTION = {"mode": "local-oss-spark", "label": "Databricks runtime pending credential; executed on open-source "
                                                         "Spark/Delta (the Databricks runtime engine)"}
 # gold column type families per contract type: the canonical text alone can't tell 3 from '3'
@@ -261,8 +263,9 @@ def databricks_block(host, runs):
         url = str(r.get("run_url") or "")
         if base and not url.startswith(base + "/"):
             r["run_url"] = f"{base}/jobs/runs/{r['run_id']}" if r["run_id"].isdigit() else None
-        elif not base and not url.startswith("https://"):  # no host to check against: keep fetch_run's https URL
-            r["run_url"] = None
+        elif not base and not (url.startswith("https://")
+                               and (urlparse(url).hostname or "").endswith(DATABRICKS_DOMAINS)):
+            r["run_url"] = None  # no host to check against: keep only https links on a Databricks domain
         norm_runs.append({k: r.get(k) for k in ("run_id", "run_url", "task", "status", "started_at", "duration_s")}
                          | {k: v for k, v in r.items() if k in ("task_run_id", "note")})
     return {"workspace_host": host, "runs": norm_runs}
