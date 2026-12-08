@@ -33,12 +33,19 @@ def seed_bronze(spark, csv_path, target):
     df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").saveAsTable(target)
 
 
+def canonical_string(col):
+    """CONTRACT.md STRING canonical text: escape \\, |, LF, CR; NULL -> \\N."""
+    for raw, escaped in (("\\", "\\\\"), ("|", "\\|"), ("\n", "\\n"), ("\r", "\\r")):
+        col = F.replace(col, F.lit(raw), F.lit(escaped))
+    return F.coalesce(col, F.lit("\\N"))
+
+
 def gold_canonical(spark, gold_table):
     canon = F.concat_ws(
         "|",
         F.coalesce(F.col("BranchID").cast("string"), F.lit("\\N")),
-        F.coalesce(F.col("BranchName"), F.lit("\\N")),
-        F.coalesce(F.col("BranchLocation"), F.lit("\\N")),
+        canonical_string(F.col("BranchName")),
+        canonical_string(F.col("BranchLocation")),
     )
     rows = spark.table(gold_table).withColumn("row_hash", F.sha2(canon, 256)).orderBy("BranchID").collect()
     hashes = sorted(r["row_hash"] for r in rows)
@@ -59,6 +66,7 @@ def main(argv=None):
         parser.error(f"--scratch-schema must look like {prefix}scr_<ticket_key_lower>")
 
     spark = SparkSession.builder.getOrCreate()
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
     names = load_dim_branch.tables(prefix, args.scratch_schema)
     if args.scratch_schema:
         spark.sql(f"CREATE SCHEMA IF NOT EXISTS {config.CATALOG}.{args.scratch_schema}")

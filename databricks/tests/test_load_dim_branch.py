@@ -4,6 +4,7 @@ import os
 import sys
 
 import pytest
+from pyspark.sql import functions as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
@@ -190,3 +191,10 @@ def test_entrypoint_seeds_scratch_schema_and_runs(spark, tmp_path, monkeypatch, 
 def test_entrypoint_rejects_unsafe_targets(argv):
     with pytest.raises(SystemExit):
         load_entrypoint().main(argv)
+
+
+def test_canonical_string_escapes_per_contract(spark):
+    entry = load_entrypoint()
+    df = spark.createDataFrame([("a\\b|c\nd\re",), ("\\N",), (None,)], "s string")
+    got = [r[0] for r in df.select(entry.canonical_string(F.col("s"))).collect()]
+    assert got == ["a\\\\b\\|c\\nd\\re", "\\\\N", "\\N"]
