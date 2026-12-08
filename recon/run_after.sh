@@ -29,7 +29,8 @@ local)
 databricks)
     unset DATABRICKS_TOKEN
     export DATABRICKS_AUTH_TYPE=oauth-m2m
-    : "${DATABRICKS_HOST:?}" "${DATABRICKS_CLIENT_ID:?}" "${DATABRICKS_CLIENT_SECRET:?}"
+    : "${DATABRICKS_HOST:?}" "${DATABRICKS_CLIENT_ID:?}"
+    [ -n "${DATABRICKS_CLIENT_SECRET:+set}" ] || { echo "DATABRICKS_CLIENT_SECRET is not set" >&2; exit 2; }  # never expand it
     SP=$(databricks current-user me -o json | "$PY" -c 'import json, sys; print(json.load(sys.stdin)["userName"])')
     DEST="/Workspace/Users/$SP/$PREFIX/$(date +%s)"
     # repo layout kept (bronze reads <repo root>/data_sources); only the code and sources are uploaded
