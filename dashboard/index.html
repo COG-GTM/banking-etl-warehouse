@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kestrel Bank · Reconciliation Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">K</div>
+      <div>
+        <div class="brand-name">Kestrel Bank</div>
+        <h1 data-testid="title">Kestrel Bank · Data Platform Migration</h1>
+      </div>
+    </div>
+    <div class="subtitle">Reconciliation: SQL Server (source) vs Databricks (target)</div>
+  </header>
+
+  <main>
+    <section id="status" class="banner loading" data-testid="verdict" role="status">Loading reconciliation results…</section>
+
+    <section id="kpis" class="kpis" data-testid="kpis" hidden></section>
+
+    <section id="objects-section" hidden>
+      <h2>Objects reconciled</h2>
+      <p class="hint">Each card compares the legacy SQL Server output with the migrated Databricks output: row counts, a whole-table checksum and a hash per column.</p>
+      <div id="cards" class="cards" data-testid="cards"></div>
+    </section>
+
+    <section id="matrix-section" hidden>
+      <h2>Column-hash match matrix</h2>
+      <p class="hint">Every column of every object is hashed on both platforms. A tick means the column's values are identical.</p>
+      <div class="matrix-wrap"><table id="matrix" class="matrix" data-testid="matrix"></table></div>
+    </section>
+
+    <section id="diff-section" hidden>
+      <h2>Differences to review</h2>
+      <div id="diffs" data-testid="diffs"></div>
+    </section>
+  </main>
+
+  <footer id="footer" class="footer" data-testid="footer" hidden></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

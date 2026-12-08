@@ -1,0 +1,263 @@
+{
+  "generated_at": "2026-12-08T17:45:00Z",
+  "commit_sha": "473e030a1b2c3d4e5f60718293a4b5c6d7e8f901",
+  "databricks_run_ids": [
+    812345678901234,
+    812345678905678
+  ],
+  "overall_status": "MATCH",
+  "tables": [
+    {
+      "name": "dim_branch",
+      "kind": "table",
+      "source_rows": 5,
+      "target_rows": 5,
+      "source_checksum": "8750658767afd79d2158c003d384eb63cd2c2f0109010f64b76ef467529a2827",
+      "target_checksum": "8750658767afd79d2158c003d384eb63cd2c2f0109010f64b76ef467529a2827",
+      "status": "MATCH",
+      "columns": [
+        {
+          "name": "BranchID",
+          "source_hash": "8a101483a51dc0d535514e7f9bc4cbccacd00c2f087658fdc9fb3152be7caf26",
+          "target_hash": "8a101483a51dc0d535514e7f9bc4cbccacd00c2f087658fdc9fb3152be7caf26",
+          "status": "MATCH"
+        },
+        {
+          "name": "BranchName",
+          "source_hash": "7065311ad03b90bc49042431e3004ac32c9b1e1eb97b76a434c9c3f11d097df2",
+          "target_hash": "7065311ad03b90bc49042431e3004ac32c9b1e1eb97b76a434c9c3f11d097df2",
+          "status": "MATCH"
+        },
+        {
+          "name": "BranchLocation",
+          "source_hash": "b9cda7ec71063f63321abed2d51c13d19cd8b2e734aef939e76a5409d3edadf8",
+          "target_hash": "b9cda7ec71063f63321abed2d51c13d19cd8b2e734aef939e76a5409d3edadf8",
+          "status": "MATCH"
+        }
+      ],
+      "diffs": []
+    },
+    {
+      "name": "dim_account",
+      "kind": "table",
+      "source_rows": 24,
+      "target_rows": 24,
+      "source_checksum": "8dfb9a0ba7be4aadc8473f41b11d5d75e181e3d0bb3f611f2c53746de8465019",
+      "target_checksum": "8dfb9a0ba7be4aadc8473f41b11d5d75e181e3d0bb3f611f2c53746de8465019",
+      "status": "MATCH",
+      "columns": [
+        {
+          "name": "AccountID",
+          "source_hash": "c797254376862e53f9699a4883335c413f51bd74748728cc376b722253374ce8",
+          "target_hash": "c797254376862e53f9699a4883335c413f51bd74748728cc376b722253374ce8",
+          "status": "MATCH"
+        },
+        {
+          "name": "CustomerID",
+          "source_hash": "3d6b47ddedb80aae1c1f88a588a46a06accf43f7ac60d99ed276bc3e1fd9fcad",
+          "target_hash": "3d6b47ddedb80aae1c1f88a588a46a06accf43f7ac60d99ed276bc3e1fd9fcad",
+          "status": "MATCH"
+        },
+        {
+          "name": "AccountType",
+          "source_hash": "377b93981ff87ec29e39bbeba34e1923724a1c15b2f67e59f3203c9e35517ee5",
+          "target_hash": "377b93981ff87ec29e39bbeba34e1923724a1c15b2f67e59f3203c9e35517ee5",
+          "status": "MATCH"
+        },
+        {
+          "name": "Balance",
+          "source_hash": "76dbdf618b1e19f3f12414b57708b3d631644db66284697d8359c9fdde3c9a96",
+          "target_hash": "76dbdf618b1e19f3f12414b57708b3d631644db66284697d8359c9fdde3c9a96",
+          "status": "MATCH"
+        },
+        {
+          "name": "DateOpened",
+          "source_hash": "e413f3d70dcc24515d8ecb18863796958720f974f421eb7d909f2bee98447464",
+          "target_hash": "e413f3d70dcc24515d8ecb18863796958720f974f421eb7d909f2bee98447464",
+          "status": "MATCH"
+        },
+        {
+          "name": "Status",
+          "source_hash": "bb0257097ab6c2a38765f54c72c7c7daabfc8b7eff95458c14db024749ddcf7f",
+          "target_hash": "bb0257097ab6c2a38765f54c72c7c7daabfc8b7eff95458c14db024749ddcf7f",
+          "status": "MATCH"
+        }
+      ],
+      "diffs": []
+    },
+    {
+      "name": "dim_customer",
+      "kind": "table",
+      "source_rows": 20,
+      "target_rows": 20,
+      "source_checksum": "6bf797c965b36092fed514801650c397b2fbae045e2929a0bc00ba4dee1dc3a5",
+      "target_checksum": "6bf797c965b36092fed514801650c397b2fbae045e2929a0bc00ba4dee1dc3a5",
+      "status": "MATCH",
+      "columns": [
+        {
+          "name": "CustomerID",
+          "source_hash": "e628aa7670185307a8e22d4ab22e7a2c35d8359c1def75b8a6ec0ff2f4d32d5e",
+          "target_hash": "e628aa7670185307a8e22d4ab22e7a2c35d8359c1def75b8a6ec0ff2f4d32d5e",
+          "status": "MATCH"
+        },
+        {
+          "name": "CustomerName",
+          "source_hash": "aa14332438b2911b3cd5345e3b4786f529649996408ea95a644be3cf63c26ced",
+          "target_hash": "aa14332438b2911b3cd5345e3b4786f529649996408ea95a644be3cf63c26ced",
+          "status": "MATCH"
+        },
+        {
+          "name": "Address",
+          "source_hash": "f97f9a6ac5b0a372cde9107d31193240326bd3df04b14855804ddada88163174",
+          "target_hash": "f97f9a6ac5b0a372cde9107d31193240326bd3df04b14855804ddada88163174",
+          "status": "MATCH"
+        },
+        {
+          "name": "CityName",
+          "source_hash": "c2a4b016c950f6492a9b376a2510bbb0a442e2d42e93b0432548758b6921e593",
+          "target_hash": "c2a4b016c950f6492a9b376a2510bbb0a442e2d42e93b0432548758b6921e593",
+          "status": "MATCH"
+        },
+        {
+          "name": "StateName",
+          "source_hash": "54a9e60bd5790bc50b5ac24d45396b2417f9bf4e915f2e8fc1b01daa916ba865",
+          "target_hash": "54a9e60bd5790bc50b5ac24d45396b2417f9bf4e915f2e8fc1b01daa916ba865",
+          "status": "MATCH"
+        },
+        {
+          "name": "Age",
+          "source_hash": "ae0d1ad2dbe25d38f5b5097162a52c9339682eed98638b576af04d625993679b",
+          "target_hash": "ae0d1ad2dbe25d38f5b5097162a52c9339682eed98638b576af04d625993679b",
+          "status": "MATCH"
+        },
+        {
+          "name": "Gender",
+          "source_hash": "e81893a19b5b41f4ecc2cadb6cf108df10f99bb0b5ee895623c7cd9519a2e230",
+          "target_hash": "e81893a19b5b41f4ecc2cadb6cf108df10f99bb0b5ee895623c7cd9519a2e230",
+          "status": "MATCH"
+        },
+        {
+          "name": "Email",
+          "source_hash": "dd8ea70f8d5cfba7ef9868b45bd66b11113fd3519d13d7a8d337d0418cbad741",
+          "target_hash": "dd8ea70f8d5cfba7ef9868b45bd66b11113fd3519d13d7a8d337d0418cbad741",
+          "status": "MATCH"
+        }
+      ],
+      "diffs": []
+    },
+    {
+      "name": "fact_transaction",
+      "kind": "table",
+      "source_rows": 36,
+      "target_rows": 36,
+      "source_checksum": "3ffdf4472d715badb2f0006331a050d44111a7dff51893196681ee3d7189f332",
+      "target_checksum": "3ffdf4472d715badb2f0006331a050d44111a7dff51893196681ee3d7189f332",
+      "status": "MATCH",
+      "columns": [
+        {
+          "name": "TransactionID",
+          "source_hash": "ea4ceef16620054520c31eec856d8563a4f63b1ff42d297711e61a5f845adfa4",
+          "target_hash": "ea4ceef16620054520c31eec856d8563a4f63b1ff42d297711e61a5f845adfa4",
+          "status": "MATCH"
+        },
+        {
+          "name": "AccountID",
+          "source_hash": "6d1da726de7dbe790e0ce0b4f8dcc309e11a182719a0d4df46a067979d5a6f50",
+          "target_hash": "6d1da726de7dbe790e0ce0b4f8dcc309e11a182719a0d4df46a067979d5a6f50",
+          "status": "MATCH"
+        },
+        {
+          "name": "TransactionDate",
+          "source_hash": "6da94f52a40240f180c6f2c3bf270625fe432afbb834d0979a63f09fdd10ca82",
+          "target_hash": "6da94f52a40240f180c6f2c3bf270625fe432afbb834d0979a63f09fdd10ca82",
+          "status": "MATCH"
+        },
+        {
+          "name": "Amount",
+          "source_hash": "57fdf3b26a813855d0aeb1819a720275048b5a43e54162f5c330bda2cbc8df6e",
+          "target_hash": "57fdf3b26a813855d0aeb1819a720275048b5a43e54162f5c330bda2cbc8df6e",
+          "status": "MATCH"
+        },
+        {
+          "name": "TransactionType",
+          "source_hash": "0a98266e85d8fd9b6062f87badea245ef1a204af7fd79a215ed44d178b468e2f",
+          "target_hash": "0a98266e85d8fd9b6062f87badea245ef1a204af7fd79a215ed44d178b468e2f",
+          "status": "MATCH"
+        },
+        {
+          "name": "BranchID",
+          "source_hash": "d737b8696fb498c32419735cd5774ebeebf37d586f97b25c1bea47f1edb519f3",
+          "target_hash": "d737b8696fb498c32419735cd5774ebeebf37d586f97b25c1bea47f1edb519f3",
+          "status": "MATCH"
+        }
+      ],
+      "diffs": []
+    },
+    {
+      "name": "sp_daily_transaction",
+      "kind": "proc",
+      "source_rows": 7,
+      "target_rows": 7,
+      "source_checksum": "91ca11c682d6b42678925a558befdaeb40d37367c95fd86833230d62056e27f3",
+      "target_checksum": "91ca11c682d6b42678925a558befdaeb40d37367c95fd86833230d62056e27f3",
+      "status": "MATCH",
+      "columns": [
+        {
+          "name": "Date",
+          "source_hash": "e1691e67bab8109e2fe5b660d6bfd01597d5fc76c42b7a6deaeadc76fbd551ce",
+          "target_hash": "e1691e67bab8109e2fe5b660d6bfd01597d5fc76c42b7a6deaeadc76fbd551ce",
+          "status": "MATCH"
+        },
+        {
+          "name": "TotalTransactions",
+          "source_hash": "d2fdd22f7b843efe5eb4ac6dbb411f9be0ea747cbd6c003ce03e3a6b10bf6983",
+          "target_hash": "d2fdd22f7b843efe5eb4ac6dbb411f9be0ea747cbd6c003ce03e3a6b10bf6983",
+          "status": "MATCH"
+        },
+        {
+          "name": "TotalAmount",
+          "source_hash": "a102023856749b85bbc0a8c922c0e0c5c5ef51f29799c9b88fbb73acedc8f6ab",
+          "target_hash": "a102023856749b85bbc0a8c922c0e0c5c5ef51f29799c9b88fbb73acedc8f6ab",
+          "status": "MATCH"
+        }
+      ],
+      "diffs": []
+    },
+    {
+      "name": "sp_balance_per_customer",
+      "kind": "proc",
+      "source_rows": 3,
+      "target_rows": 3,
+      "source_checksum": "6fda74b36078594ed904349e434a7a0647a5b969d9f03ebdb61afb853c5071bc",
+      "target_checksum": "6fda74b36078594ed904349e434a7a0647a5b969d9f03ebdb61afb853c5071bc",
+      "status": "MATCH",
+      "columns": [
+        {
+          "name": "CustomerName",
+          "source_hash": "0bf26b5ae597ea83fd30879adca0dda478e115a301d8fab3406b597611260c13",
+          "target_hash": "0bf26b5ae597ea83fd30879adca0dda478e115a301d8fab3406b597611260c13",
+          "status": "MATCH"
+        },
+        {
+          "name": "AccountType",
+          "source_hash": "9aa94776c532903b4ef0d71d8de5c180cbed8d0880d253cb2d195fe6f7397bb7",
+          "target_hash": "9aa94776c532903b4ef0d71d8de5c180cbed8d0880d253cb2d195fe6f7397bb7",
+          "status": "MATCH"
+        },
+        {
+          "name": "InitialBalance",
+          "source_hash": "31acb05bfb233d0c307b6295919443b2f7d81889158e07b5886d6cb24358d0ad",
+          "target_hash": "31acb05bfb233d0c307b6295919443b2f7d81889158e07b5886d6cb24358d0ad",
+          "status": "MATCH"
+        },
+        {
+          "name": "CurrentBalance",
+          "source_hash": "69f04f0af33920c243e4941eb8e238da7a22576da6f0fdd4ca16d271cbd29de4",
+          "target_hash": "69f04f0af33920c243e4941eb8e238da7a22576da6f0fdd4ca16d271cbd29de4",
+          "status": "MATCH"
+        }
+      ],
+      "diffs": []
+    }
+  ]
+}
