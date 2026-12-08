@@ -177,6 +177,21 @@ def test_fact_accounting_judges_the_kept_copy_and_allows_null_refs(spark):
     assert fact["status"] == "WARN" and fact["details"]["fk_rejected_keys"] == [7]
 
 
+def test_fact_accounting_mirrors_loader_parsing_and_rejects(spark):
+    gold, bronze = clean_rows()
+    bronze["transaction_csv"] += [
+        ("42.0", "1", "06-01-2024 09:00:00", "1", "Deposit", "1"),   # whole-number decimal text: loaded
+        ("43", "1", "not a date", "1", "Deposit", "1"),               # every copy fails parsing
+        ("44", "1", "99-99-2024 09:00:00", "1", "Deposit", "1"),
+        ("44", "1", "07-01-2024 09:00:00", "1", "Deposit", "77"),     # first usable copy has an orphan branch
+    ]
+    fact = by_name(checks.evaluate(*frames(spark, gold, bronze)))["row_accounting_fact_transaction"]
+    assert fact["status"] == "FAIL"
+    assert fact["details"]["unexplained_missing_keys"] == [42]
+    assert fact["details"]["other_rejected_keys"] == [43]
+    assert fact["details"]["fk_rejected_keys"] == [44]
+
+
 def test_row_accounting_counts_duplicate_gold_rows(spark):
     gold, bronze = clean_rows()
     gold["fact_transaction"].append(gold["fact_transaction"][0])
@@ -272,10 +287,13 @@ def test_entrypoint_with_schema_overrides(spark, capsys):
     out = entry.main(args)
     assert out["overall_status"] == "PASS"
     assert json.loads(capsys.readouterr().out)["results_table"] == "spark_catalog.kdqt_scr.dq_results"
+    with pytest.raises(SystemExit):
+        entry.main(args + ["--expect-fail"])
 
     spark.sql("INSERT INTO spark_catalog.kdqt_scr.dim_account VALUES (9, 99, 'saving', 1, NULL, 'active')")
     with pytest.raises(SystemExit):
         entry.main(args + ["--fail-on-fail"])
+    assert entry.main(args + ["--expect-fail"])["overall_status"] == "FAIL"
 
 
 SEED_DIR = os.environ.get("KESTREL_DQ_SEED_DIR")

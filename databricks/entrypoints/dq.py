@@ -23,6 +23,7 @@ def main(argv=None):
     parser.add_argument("--schema", action="append", default=[], metavar="LAYER=SCHEMA",
                         help="override a layer's schema, e.g. gold=migration_demo.my_scratch")
     parser.add_argument("--fail-on-fail", action="store_true", help="exit non-zero when any check FAILs")
+    parser.add_argument("--expect-fail", action="store_true", help="exit non-zero unless some check FAILs")
     args = parser.parse_args(argv)
 
     schemas = dict(item.split("=", 1) for item in args.schema)
@@ -31,6 +32,8 @@ def main(argv=None):
     print(json.dumps(result, indent=2, default=str))
     if args.fail_on_fail and result["overall_status"] == "FAIL":
         sys.exit(1)
+    if args.expect_fail and result["overall_status"] != "FAIL":
+        sys.exit(f"expected overall_status FAIL, got {result['overall_status']}")
     return result
 
 
