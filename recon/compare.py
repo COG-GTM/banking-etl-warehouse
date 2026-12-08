@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import replace
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
@@ -44,6 +45,12 @@ def _load_json(path):
         return json.load(fh)
 
 
+def param_rows(export, spec):
+    """Rows of a per-parameter proc export, each with the parameter of its call in column ``spec.param[0]``."""
+    col, name, _ = spec.param
+    return [dict(r, **{col: call["parameters"][name]}) for call in export["calls"] for r in call["rows"]]
+
+
 def load_source(oracle_dir=ORACLE_DIR):
     """{name: metrics} for every reconciled object, Python-hashed and checked against the oracle's T-SQL hashes."""
     run_path = os.path.join(oracle_dir, "oracle_run.json")
@@ -57,18 +64,25 @@ def load_source(oracle_dir=ORACLE_DIR):
             continue
         export = _load_json(path)
         by_norm = {norm(c["name"]): c["name"] for c in export["columns"]}
-        cols = [by_norm.get(norm(c), c) for c in spec.column_names]
-        metrics = table_metrics([[r.get(c) for c in cols] for r in export["rows"]], spec)
+        param_col = spec.param[0] if spec.param else None
+        # Per-parameter procs: the oracle's T-SQL hashes cover the proc columns of the rows in `calls`.
+        checked = replace(spec, columns=tuple(c for c in spec.columns if c[0] != param_col)) if param_col else spec
+        rows = param_rows(export, spec) if param_col else export["rows"]
+        cols = [by_norm.get(norm(c), c) for c in checked.column_names]
+        metrics = table_metrics([[r.get(c) for c in cols] for r in rows], checked)
         metrics["source_object"] = export.get("source") or spec.source
         tsql = export.get("tsql_hashbytes") or {}
         expected = {"row_count": export.get("row_count"), "checksum": export.get("table_checksum"),
                     "tsql_hashbytes": tsql.get("table_checksum"),
-                    "columns": {c: export.get("column_checksums", {}).get(oc) for c, oc in zip(spec.column_names, cols)}}
+                    "columns": {c: export.get("column_checksums", {}).get(oc) for c, oc in zip(checked.column_names, cols)}}
         got = {"row_count": metrics["row_count"], "checksum": metrics["checksum"],
                "tsql_hashbytes": metrics["checksum"], "columns": metrics["columns"]}
         for field in expected:
             if expected[field] != got[field]:
                 raise SourceEnginesDisagree(f"{spec.name}.{field}: python={got[field]!r} oracle={expected[field]!r}")
+        if param_col:  # compare each row with the parameter of the oracle call that returned it
+            metrics = dict(table_metrics([[r.get(by_norm.get(norm(c), c)) for c in spec.column_names] for r in rows],
+                                         spec), source_object=metrics["source_object"])
         metrics["tsql_verified"] = True
         out[spec.name] = metrics
     return out

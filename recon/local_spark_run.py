@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "databricks", "src"))
 
+import compare  # noqa: E402
 from kestrel_etl import recon  # noqa: E402
 from kestrel_etl.recon.spec import DATE, DECIMAL, INT, SPECS, STRING, TIMESTAMP  # noqa: E402
 
@@ -43,7 +44,8 @@ def load_gold(spark, gold_schema, oracle_dir, perturb=False):
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS spark_catalog.{gold_schema}")
     for spec in SPECS:
         with open(os.path.join(oracle_dir, spec.source.split()[0].split(".")[-1] + ".json"), encoding="utf-8") as fh:
-            rows = json.load(fh)["rows"]
+            export = json.load(fh)
+        rows = compare.param_rows(export, spec) if spec.param else export["rows"]
         raw = spark.createDataFrame([[None if r[c] is None else str(r[c]) for c in spec.column_names] for r in rows],
                                     ", ".join(f"`{c}` STRING" for c in spec.column_names))
         df = raw.selectExpr(*[f"CAST(`{c}` AS {SPARK_TYPE[t]}) AS `{c}`" for c, t in spec.columns])

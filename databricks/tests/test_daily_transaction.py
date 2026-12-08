@@ -54,6 +54,21 @@ def test_report_table_is_full_range(spark, gold):
         assert canonical(rpt) == full["rows"]
 
 
+@pytest.mark.parametrize("tz", ["America/Chicago", "Asia/Kolkata"])
+def test_non_utc_session_matches_sql_server(spark, gold, tz):
+    spark.conf.set("spark.sql.session.timeZone", tz)
+    try:
+        for scenario, case in CASES:
+            df = daily_transaction.run(spark, start_date=case["start_date"], end_date=case["end_date"],
+                                       gold_schema=gold[scenario], register_function=False)
+            assert canonical(df.collect()) == case["rows"], (tz, scenario, case["name"])
+            query = daily_transaction.function_query(
+                gold[scenario], f"DATE'{case['oracle_start_date']}'", f"DATE'{case['oracle_end_date']}'")
+            assert canonical(spark.sql(query).collect()) == case["rows"], (tz, scenario, case["name"])
+    finally:
+        spark.conf.set("spark.sql.session.timeZone", "UTC")
+
+
 def test_result_schema_matches_contract(spark, gold):
     df = daily_transaction.run(spark, gold_schema=gold["transaction_db"], register_function=False)
     assert [(f.name, f.dataType.simpleString()) for f in df.schema.fields] == [

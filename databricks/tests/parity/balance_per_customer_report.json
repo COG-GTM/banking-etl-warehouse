@@ -1,6 +1,6 @@
 {
  "sqlserver_version": "SQL Server 2022 16.0.4315.2",
- "git_sha": "bc4c66d",
+ "git_sha": "097ac9d",
  "ranks_match": true,
  "best_fit_match": true,
  "fuzz": {

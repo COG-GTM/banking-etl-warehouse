@@ -4,7 +4,8 @@ tMap_1 (from talend_jobs/Load_DimCustomer.zip, process/Load_DimCustomer_0.1.item
   main  row1 = sample.dbo.customer
   row2 = sample.dbo.city   ON row2.city_id  = row1.city_id   matchingMode=UNIQUE_MATCH, no innerJoin -> LEFT OUTER
   row3 = sample.dbo.state  ON row3.state_id = row2.state_id  matchingMode=UNIQUE_MATCH, no innerJoin -> LEFT OUTER
-  CustomerName/Address/Gender = StringHandling.UPCASE(...) (null-safe Java String.toUpperCase)
+  CustomerName/Address/Gender = StringHandling.UPCASE(...) (null-safe Java String.toUpperCase), stored by SQL Server
+  in VARCHAR (code page 1252, Windows best fit): Java "\u0192".toUpperCase() is U+0191, stored as U+0192 again.
   Age stays a String in the tMap; tMSSqlOutput (INSERT, DIE_ON_ERROR=false) lets SQL Server convert it to INT.
 
 tMSSqlOutput DIE_ON_ERROR=false skips rows SQL Server rejects instead of failing the job. Those rejects are
@@ -16,6 +17,7 @@ from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
 from kestrel_etl import config
+from kestrel_etl.procs.balance_per_customer import varchar_sql
 
 TARGET = "dim_customer"
 GOLD_COLUMNS = ["CustomerID", "CustomerName", "Address", "CityName", "StateName", "Age", "Gender", "Email"]
@@ -54,13 +56,13 @@ def build(customer: DataFrame, city: DataFrame, state: DataFrame) -> DataFrame:
     )
     return joined.select(
         F.col("row1.customer_id").alias("CustomerID"),
-        F.upper("row1.customer_name").alias("CustomerName"),
-        F.upper("row1.address").alias("Address"),
+        F.expr(varchar_sql("upper(row1.customer_name)")).alias("CustomerName"),
+        F.expr(varchar_sql("upper(row1.address)")).alias("Address"),
         F.col("row2.city_name").alias("CityName"),
         F.col("row3.state_name").alias("StateName"),
         # SQL Server converts '' / all-space varchar to INT 0.
         F.expr("CASE WHEN trim(row1.age) = '' THEN 0 ELSE try_cast(trim(row1.age) AS INT) END").alias("Age"),
-        F.upper("row1.gender").alias("Gender"),
+        F.expr(varchar_sql("upper(row1.gender)")).alias("Gender"),
         F.col("row1.email").alias("Email"),
         F.col("row1.age").alias("_age_raw"),
         F.col("row1._ingested_at").alias("_ingested_at"),
