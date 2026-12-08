@@ -156,6 +156,9 @@ def compare_table(spec, src, tgt):
     tgt = tgt if tgt_ok else {}
     columns = []
     type_mismatches = []
+    tgt_hashes = tgt.get("row_hashes")
+    if tgt_hashes is None and tgt.get("rows") is not None:  # recon JSON saved before row_hashes replaced rows
+        tgt_hashes = {(k if spec.key else sha256_hex(k)): sha256_hex(v) for k, v in tgt["rows"].items()}
     for name, ctype in spec.columns:
         s, t = src.get("columns", {}).get(name), tgt.get("columns", {}).get(name)
         target_type = ((tgt.get("target_columns") or {}).get(name) or {}).get("type")
@@ -186,7 +189,7 @@ def compare_table(spec, src, tgt):
         "status": status,
         "columns": columns,
         "type_mismatches": type_mismatches,
-        "diffs": row_diffs(spec, src.get("rows"), tgt.get("row_hashes")) if status == "mismatch" else {},
+        "diffs": row_diffs(spec, src.get("rows"), tgt_hashes) if status == "mismatch" else {},
     }
     if status == "missing":
         entry["diffs"] = {"available": False, "reason": "not found on " + ("source" if not src else f"target ({tgt_error})")}
