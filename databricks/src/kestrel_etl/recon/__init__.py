@@ -1,24 +1,38 @@
 """Databricks-side reconciliation: canonical hashes of the gold layer for comparison with the SQL Server oracle."""
 import json
+import re
 from datetime import datetime, timezone
 
 from ..config import CATALOG, resolve_prefix
 from .spec import SPECS
 
 MAX_JSON_BYTES = 900_000
+TZ_KEY = "spark.sql.session.timeZone"
+_IDENT = re.compile(r"^[A-Za-z0-9_]+$")
 
 
 def run(spark, prefix=None, catalog=CATALOG, gold_schema=None, recon_schema=None,
         databricks_run_id=None, write=True, row_limit=500, specs=SPECS):
     """Hash every reconciled gold object, write `<recon_schema>.recon_results`, return the JSON-able result."""
+    prefix = resolve_prefix(prefix)
+    gold_schema = gold_schema or f"{prefix}gold"
+    recon_schema = recon_schema or f"{prefix}recon"
+    for ident in (catalog, gold_schema, recon_schema):
+        if not _IDENT.match(ident):
+            raise ValueError(f"invalid catalog/schema identifier: {ident!r}")
+    previous_tz = spark.conf.get(TZ_KEY)
+    spark.conf.set(TZ_KEY, "UTC")  # CONTRACT.md: wall-clock timestamps, no tz conversion
+    try:
+        return _run(spark, catalog, gold_schema, recon_schema, databricks_run_id, write, row_limit, specs)
+    finally:
+        spark.conf.set(TZ_KEY, previous_tz)
+
+
+def _run(spark, catalog, gold_schema, recon_schema, databricks_run_id, write, row_limit, specs):
     from pyspark.errors import AnalysisException
 
     from .hashing import table_metrics
 
-    spark.conf.set("spark.sql.session.timeZone", "UTC")  # CONTRACT.md: wall-clock timestamps, no tz conversion
-    prefix = resolve_prefix(prefix)
-    gold_schema = gold_schema or f"{prefix}gold"
-    recon_schema = recon_schema or f"{prefix}recon"
     tables = []
     for spec in specs:
         fqn = f"{catalog}.{gold_schema}.{spec.name}"

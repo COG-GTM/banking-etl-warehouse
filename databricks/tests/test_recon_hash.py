@@ -58,7 +58,8 @@ def test_run_writes_recon_results_and_flags_missing(spark):
      .write.format("delta").mode("overwrite").saveAsTable(f"spark_catalog.{prefix}gold.dim_branch"))
     spark.conf.set("spark.sql.session.timeZone", "America/Chicago")
     result = recon.run(spark, prefix=prefix, catalog="spark_catalog", databricks_run_id=123)
-    assert spark.conf.get("spark.sql.session.timeZone") == "UTC"
+    assert spark.conf.get("spark.sql.session.timeZone") == "America/Chicago"
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
     by_name = {t["name"]: t for t in result["tables"]}
     assert by_name["dim_branch"]["checksum"] == canonical.table_metrics(branch, SPECS_BY_NAME["dim_branch"])["checksum"]
     assert by_name["fact_transaction"]["status"] == "missing"
@@ -67,3 +68,9 @@ def test_run_writes_recon_results_and_flags_missing(spark):
     assert {(r.metric, r.column_name) for r in rows if r.table_name == "dim_branch"} >= {
         ("row_count", None), ("checksum", None), ("column_hash", "BranchName")}
     assert all(r.databricks_run_id == "123" for r in rows)
+
+
+def test_run_rejects_non_identifier_schema(spark):
+    import pytest
+    with pytest.raises(ValueError):
+        recon.run(spark, prefix="kestrel_test_", catalog="spark_catalog", recon_schema="x LOCATION '/tmp/evil'")
