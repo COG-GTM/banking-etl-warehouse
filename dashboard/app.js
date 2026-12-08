@@ -141,7 +141,7 @@
           sidePanel('legacy', 'Legacy · SQL Server 2022 (T-SQL)', t.source_rows, t.source_checksum, false, false, 'source'),
           el('div', {
             class: 'badge ' + (ok ? 'ok' : (missing ? 'missing' : 'bad')), 'data-testid': 'match-badge',
-            title: ok ? 'Identical on both platforms' : (missing ? 'Not compared: missing on one platform' : 'Platforms disagree')
+            title: ok ? 'Identical on both platforms' : (missing ? 'Not compared: could not be read on one platform (see the reason below)' : 'Platforms disagree')
           }, [
             el('span', { class: 'badge-icon', text: ok ? '=' : (missing ? '?' : '≠') }),
             el('span', { class: 'badge-text', text: state })
@@ -338,7 +338,7 @@
     bad.forEach(function (t) {
       var reasons = [];
       if (/^missing$/i.test(t.status || '')) {
-        var why = t.diffs && typeof t.diffs === 'object' && t.diffs.reason ? t.diffs.reason : 'missing on one platform';
+        var why = t.diffs && typeof t.diffs === 'object' && t.diffs.reason ? t.diffs.reason : 'could not be read on one platform';
         box.appendChild(el('div', { class: 'diff missing', id: 'diff-' + slug(t.name), 'data-testid': 'diff', 'data-name': t.name }, [
           el('h3', { text: t.name }),
           el('ul', {}, [el('li', { text: 'Not compared: ' + why + '.' })])
