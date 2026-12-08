@@ -27,27 +27,6 @@ T1 = datetime.datetime(2026, 12, 2, 0, 0, 0)
 BRONZE_SCHEMA = "branch_id string, branch_name string, branch_location string, _source string, _ingested_at timestamp"
 
 
-@pytest.fixture(scope="module")
-def spark(tmp_path_factory):
-    from delta import configure_spark_with_delta_pip
-    from pyspark.sql import SparkSession
-
-    warehouse = str(tmp_path_factory.mktemp("warehouse"))
-    builder = (
-        SparkSession.builder.master("local[1]")
-        .appName("kestrel-test-load-dim-branch")
-        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
-        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-        .config("spark.sql.warehouse.dir", warehouse)
-        .config("spark.jars.repositories", "https://maven-central.storage-download.googleapis.com/maven2/")
-        .config("spark.sql.shuffle.partitions", "1")
-        .config("spark.ui.enabled", "false")
-    )
-    session = configure_spark_with_delta_pip(builder).getOrCreate()
-    yield session
-    session.stop()
-
-
 def bronze(spark, rows, ingested_at=T0):
     return spark.createDataFrame([(*r, "sample.bak:dbo.branch", ingested_at) for r in rows], BRONZE_SCHEMA)
 
@@ -154,7 +133,8 @@ def test_run_writes_layers_and_matches_sqlserver_checksum(spark, monkeypatch):
     assert load_dim_branch.run(spark, "kestrel_test_") == counts
 
 
-def test_table_names_follow_contract():
+def test_table_names_follow_contract(monkeypatch):
+    monkeypatch.delenv("KESTREL_CATALOG", raising=False)
     assert load_dim_branch.tables("p_") == {
         "bronze": "migration_demo.p_bronze.branch",
         "silver": "migration_demo.p_silver.branch",
@@ -207,7 +187,7 @@ def test_entrypoint_seeds_scratch_schema_and_runs(spark, tmp_path, monkeypatch, 
     ],
 )
 def test_entrypoint_rejects_unsafe_targets(argv):
-    with pytest.raises(SystemExit):
+    with pytest.raises((SystemExit, ValueError)):  # config.resolve_prefix raises ValueError for unsafe prefixes
         load_entrypoint().main(argv)
 
 
