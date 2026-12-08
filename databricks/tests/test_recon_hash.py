@@ -2,7 +2,6 @@
 import hashlib
 import json
 
-import pytest
 from tricky_values import EXPECTED, ROWS, SPEC
 
 from kestrel_etl import recon
