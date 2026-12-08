@@ -62,7 +62,10 @@ JSON
     ;;
 esac
 
+# render into the temp dir and publish only what this run produced (a report error leaves the old samples untouched)
 rc=0
-"$PY" "$ROOT/recon/report.py" --databricks-json "$SUMMARY" --out-dir "$SAMPLE" "${REPORT_ARGS[@]}" || rc=$?
-cp "$SAMPLE/reconciliation.json" "$ROOT/dashboard/reconciliation.json"
+"$PY" "$ROOT/recon/report.py" --databricks-json "$SUMMARY" --out-dir "$WORK/out" "${REPORT_ARGS[@]}" || rc=$?
+[ -f "$WORK/out/reconciliation.json" ] || { echo "report.py produced no reconciliation.json" >&2; exit "$((rc ? rc : 1))"; }
+cp "$WORK/out/fsdemo6-reconciliation-report.html" "$WORK/out/reconciliation.json" "$SAMPLE/"
+cp "$WORK/out/reconciliation.json" "$ROOT/dashboard/reconciliation.json"
 exit "$rc"
