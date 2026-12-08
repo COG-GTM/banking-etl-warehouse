@@ -61,9 +61,10 @@ BRONZE_COLUMNS = {"transaction_db": RAW_COLUMNS, "transaction_excel": RAW_COLUMN
 
 def bronze_frame(spark, table, rows, ingested_at="2026-12-08 00:00:00"):
     cols = BRONZE_COLUMNS[table]
-    data = [tuple(None if v is None else str(v) for v in r) + (table, ingested_at) for r in rows]
-    schema = ", ".join(f"{c} STRING" for c in cols + ["_source"]) + ", _ingested_at STRING"
-    return spark.createDataFrame(data, schema).selectExpr(*cols, "_source", "CAST(_ingested_at AS TIMESTAMP) AS _ingested_at")
+    data = [tuple(None if v is None else str(v) for v in r) + (i, table, ingested_at) for i, r in enumerate(rows, 1)]
+    schema = ", ".join(f"{c} STRING" for c in cols) + ", _row_number BIGINT, _source STRING, _ingested_at STRING"
+    return spark.createDataFrame(data, schema).selectExpr(
+        *cols, "_row_number", "_source", "CAST(_ingested_at AS TIMESTAMP) AS _ingested_at")
 
 
 def canonical_value(v):

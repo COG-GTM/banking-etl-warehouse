@@ -26,28 +26,36 @@ from collections import namedtuple
 from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
-from kestrel_etl import config
+from kestrel_etl import config, utils
 
-_TALEND_PATTERN = "dd-MM-yyyy HH:mm:ss"
-_BRONZE_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss"
+# Source dates carry no zone: they are parsed as wall-clock TIMESTAMP_NTZ and turned into epoch microseconds
+# from their date and time-of-day fields (no TIMESTAMP cast, which would apply spark.sql.session.timeZone and shift
+# DST-gap times), so gold stores the wall clock as UTC whatever the session time zone is.
+_NTZ_MICROS = (
+    "(unix_date(CAST({ntz} AS DATE)) * 86400000000 "
+    "+ (hour({ntz}) * 3600 + minute({ntz}) * 60 + second({ntz})) * 1000000L)"
+)
+_ISO_SECONDS = "[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}} [0-9]{{2}}:[0-9]{{2}}:[0-9]{{2}}"
+# Bronze / Excel date cells: yyyy-MM-dd HH:mm:ss.
+_BRONZE_DATE = f"CASE WHEN {{d}} RLIKE '^{_ISO_SECONDS}$' THEN try_cast({{d}} AS TIMESTAMP_NTZ) END"
+# Talend text pattern dd-MM-yyyy HH:mm:ss.
+_TALEND_DATE = (
+    "CASE WHEN {d} RLIKE '^[0-9]{{2}}-[0-9]{{2}}-[0-9]{{4}} [0-9]{{2}}:[0-9]{{2}}:[0-9]{{2}}$' "
+    "THEN try_cast(regexp_replace({d}, '^([0-9]{{2}})-([0-9]{{2}})-([0-9]{{4}})', '$3-$2-$1') AS TIMESTAMP_NTZ) END"
+)
 # Bronze DATETIME2 text (CONVERT 121, up to 7 fraction digits) as exact DECIMAL epoch microseconds, so the
 # 100 ns digit still takes part in DATETIME rounding (Spark timestamps would truncate it).
 _DATETIME2_MICROS = (
-    "CASE WHEN {d} RLIKE '^[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}} [0-9]{{2}}:[0-9]{{2}}:[0-9]{{2}}([.][0-9]{{1,7}})?$' "
-    "THEN unix_micros(try_to_timestamp(substr({d}, 1, 19), 'yyyy-MM-dd HH:mm:ss')) "
+    f"CASE WHEN {{d}} RLIKE '^{_ISO_SECONDS}([.][0-9]{{{{1,7}}}})?$' "
+    f"THEN {_NTZ_MICROS.format(ntz='try_cast(substr({d}, 1, 19) AS TIMESTAMP_NTZ)')} "
     "+ coalesce(try_cast(concat('0', substr({d}, 20)) AS DECIMAL(8,7)), 0) * 1000000 END"
 )
 SOURCES = (
     # (bronze table, tUnite mergeOrder, epoch-microseconds SQL over the raw STRING value {d})
     ("transaction_db", 1, _DATETIME2_MICROS),
     # Bronze decodes Excel date cells to yyyy-MM-dd HH:mm:ss text; a text cell uses the Talend pattern.
-    (
-        "transaction_excel",
-        2,
-        f"unix_micros(coalesce(try_to_timestamp({{d}}, '{_BRONZE_DATE_PATTERN}'), "
-        f"try_to_timestamp({{d}}, '{_TALEND_PATTERN}')))",
-    ),
-    ("transaction_csv", 3, f"unix_micros(try_to_timestamp({{d}}, '{_TALEND_PATTERN}'))"),
+    ("transaction_excel", 2, _NTZ_MICROS.format(ntz=f"coalesce({_BRONZE_DATE}, {_TALEND_DATE})")),
+    ("transaction_csv", 3, _NTZ_MICROS.format(ntz=_TALEND_DATE)),
 )
 # FactTransaction.TransactionDate is DATETIME: 1/300 s ticks, shown as .000/.003/.007 (e.g. .995 -> .997, .999 -> +1 s).
 # Half ticks round toward the future (floor(x + 0.5)), also before 1970 where unix_micros is negative.
@@ -56,8 +64,8 @@ SQLSERVER_DATETIME = (
     " AS BIGINT) * 1000)"
 )
 # FactTransaction column limits: DATETIME range and TransactionType VARCHAR(50) (single-byte code page).
-SQLSERVER_DATETIME_MIN = "1753-01-01 00:00:00"
-SQLSERVER_DATETIME_MAX = "9999-12-31 23:59:59.997"
+SQLSERVER_DATETIME_MIN = "timestamp_micros(-6847804800000000)"  # 1753-01-01 00:00:00 UTC
+SQLSERVER_DATETIME_MAX = "timestamp_micros(253402300799997000)"  # 9999-12-31 23:59:59.997 UTC
 TRANSACTION_TYPE_MAX_LENGTH = 50
 
 RAW_COLUMNS = ("transaction_id", "account_id", "transaction_date", "amount", "transaction_type", "branch_id")
@@ -81,7 +89,7 @@ def _int_sql(raw):
 
 def _typed(df, table, merge_order, date_sql):
     if "_ingested_at" in df.columns:
-        # Bronze file tables are append-only history; Talend reads the current file only.
+        # Bronze tables are append-only history; Talend reads the current file only.
         df = df.join(df.agg(F.max("_ingested_at").alias("_ingested_at")), "_ingested_at", "left_semi")
     order_col = next((c for c in ROW_ORDER_CANDIDATES if c in df.columns), None)
     row_order = F.col(order_col).cast("long") if order_col else F.monotonically_increasing_id()
@@ -130,8 +138,8 @@ def build(transaction_db, transaction_excel, transaction_csv, account_ids=None, 
 
     load_checks = [
         F.when(
-            (F.col("transaction_date") < F.lit(SQLSERVER_DATETIME_MIN).cast("timestamp"))
-            | (F.col("transaction_date") > F.lit(SQLSERVER_DATETIME_MAX).cast("timestamp")),
+            (F.col("transaction_date") < F.expr(SQLSERVER_DATETIME_MIN))
+            | (F.col("transaction_date") > F.expr(SQLSERVER_DATETIME_MAX)),
             F.lit("out_of_range_transaction_date"),
         ),
         F.when(F.length("transaction_type") > TRANSACTION_TYPE_MAX_LENGTH, F.lit("transaction_type_too_long")),
@@ -170,7 +178,8 @@ def _fk_keys(spark, gold_schema, bronze_schema, dim, dim_key, bronze_table, bron
     # bronze account/branch row, so bronze is an equivalent key source when the gold dims are not built yet.
     if spark.catalog.tableExists(f"{gold_schema}.{dim}"):
         return spark.table(f"{gold_schema}.{dim}").select(dim_key), f"{gold_schema}.{dim}"
-    return spark.table(f"{bronze_schema}.{bronze_table}").select(bronze_key), f"{bronze_schema}.{bronze_table}"
+    bronze = f"{bronze_schema}.{bronze_table}"
+    return utils.latest_batch(spark, bronze).select(bronze_key), bronze
 
 
 def run(spark, prefix=None, bronze_schema=None, silver_schema=None, gold_schema=None) -> dict:
