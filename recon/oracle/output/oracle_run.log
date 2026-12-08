@@ -1,28 +1,121 @@
-Kestrel Bank T-SQL oracle run: command=all image=mcr.microsoft.com/mssql/server:2022-latest started=2026-12-08T17:42:11Z
-007baa4e410c6c80d3e833aac2db55a8b252cc269c0997860584f39136242a6e
+Kestrel Bank T-SQL oracle run: command=all image=mcr.microsoft.com/mssql/server:2022-latest started=2026-12-08T17:46:36Z
+c02c8eabb365f0eca3ce643f1521a89701b678de6fe90d28fa6e520e6d0b2f5d
 container kestrel_oracle_mssql started from mcr.microsoft.com/mssql/server:2022-latest
-[2026-12-08T17:42:12.305+00:00] >>> startup: wait for SQL Server
-[2026-12-08T17:45:13.339+00:00] <<< startup: wait for SQL Server failed in 181.034s rows=null
-Traceback (most recent call last):
-  File "src/pymssql/_pymssql.pyx", line 694, in pymssql._pymssql.connect
-  File "src/pymssql/_mssql.pyx", line 2305, in pymssql._mssql.connect
-  File "src/pymssql/_mssql.pyx", line 747, in pymssql._mssql.MSSQLConnection.__init__
-  File "src/pymssql/_mssql.pyx", line 2005, in pymssql._mssql.maybe_raise_MSSQLDatabaseException
-  File "src/pymssql/_mssql.pyx", line 2022, in pymssql._mssql.raise_MSSQLDatabaseException
-pymssql._mssql.MSSQLDatabaseException: (18456, b'DB-Lib error message 20018, severity 14:\nGeneral SQL Server error: Check messages from the SQL Server\nDB-Lib error message 20002, severity 9:\nTDS server connection failed (127.0.0.1)\nDB-Lib error message 20002, severity 9:\nTDS server connection failed (127.0.0.1)\n')
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/ubuntu/repos/banking-etl-warehouse/recon/oracle/oracle.py", line 516, in <module>
-    main()
-  File "/home/ubuntu/repos/banking-etl-warehouse/recon/oracle/oracle.py", line 501, in main
-    oracle.wait_ready()
-  File "/home/ubuntu/repos/banking-etl-warehouse/recon/oracle/oracle.py", line 92, in wait_ready
-    self.connect().close()
-    ^^^^^^^^^^^^^^
-  File "/home/ubuntu/repos/banking-etl-warehouse/recon/oracle/oracle.py", line 84, in connect
-    conn = pymssql.connect(server=self.host, port=self.port, user="sa", password=self.password,
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "src/pymssql/_pymssql.pyx", line 703, in pymssql._pymssql.connect
-pymssql.exceptions.OperationalError: (18456, b'DB-Lib error message 20018, severity 14:\nGeneral SQL Server error: Check messages from the SQL Server\nDB-Lib error message 20002, severity 9:\nTDS server connection failed (127.0.0.1)\nDB-Lib error message 20002, severity 9:\nTDS server connection failed (127.0.0.1)\n')
+[2026-12-08T17:46:36.912+00:00] >>> startup: wait for SQL Server
+[2026-12-08T17:46:40.936+00:00] <<< startup: wait for SQL Server ok in 4.024s rows=null
+[2026-12-08T17:46:40.936+00:00] >>> restore: restore sample.bak
+[2026-12-08T17:46:41.417+00:00] <<< restore: restore sample.bak ok in 0.481s rows={"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10}
+[2026-12-08T17:46:41.437+00:00] >>> extract: extract customer -> data_sources/extracted/customer.csv
+[2026-12-08T17:46:41.438+00:00] <<< extract: extract customer -> data_sources/extracted/customer.csv ok in 0.001s rows=20
+[2026-12-08T17:46:41.445+00:00] >>> extract: extract city -> data_sources/extracted/city.csv
+[2026-12-08T17:46:41.446+00:00] <<< extract: extract city -> data_sources/extracted/city.csv ok in 0.001s rows=52
+[2026-12-08T17:46:41.453+00:00] >>> extract: extract state -> data_sources/extracted/state.csv
+[2026-12-08T17:46:41.454+00:00] <<< extract: extract state -> data_sources/extracted/state.csv ok in 0.0s rows=9
+[2026-12-08T17:46:41.461+00:00] >>> extract: extract account -> data_sources/extracted/account.csv
+[2026-12-08T17:46:41.462+00:00] <<< extract: extract account -> data_sources/extracted/account.csv ok in 0.0s rows=21
+[2026-12-08T17:46:41.469+00:00] >>> extract: extract branch -> data_sources/extracted/branch.csv
+[2026-12-08T17:46:41.470+00:00] <<< extract: extract branch -> data_sources/extracted/branch.csv ok in 0.0s rows=5
+[2026-12-08T17:46:41.477+00:00] >>> extract: extract transaction_db -> data_sources/extracted/transaction_db.csv
+[2026-12-08T17:46:41.477+00:00] <<< extract: extract transaction_db -> data_sources/extracted/transaction_db.csv ok in 0.0s rows=10
+[2026-12-08T17:46:41.478+00:00] >>> restore: restore sample.bak
+[2026-12-08T17:46:41.944+00:00] <<< restore: restore sample.bak ok in 0.466s rows={"customer": 20, "city": 52, "state": 9, "account": 21, "branch": 5, "transaction_db": 10}
+[2026-12-08T17:46:41.951+00:00] >>> create_tables: sql_scripts/01_create_tables.sql (as-is)
+Changed database context to 'DWH'.
+Creating table DimAccount...
+Table DimAccount created successfully.
+Creating table DimBranch...
+Table DimBranch created successfully.
+Creating table DimCustomer...
+Table DimCustomer created successfully.
+Creating table FactTransaction...
+Table FactTransaction created successfully.
+All tables for DWH have been created.
+[2026-12-08T17:46:42.163+00:00] <<< create_tables: sql_scripts/01_create_tables.sql (as-is) ok in 0.212s rows={"DimBranch": 0, "DimAccount": 0, "DimCustomer": 0, "FactTransaction": 0}
+[2026-12-08T17:46:42.163+00:00] >>> stage: recon/oracle/sql/00_stage.sql
+Changed database context to 'talend_stage'.
+[2026-12-08T17:46:42.376+00:00] <<< stage: recon/oracle/sql/00_stage.sql ok in 0.212s rows=null
+[2026-12-08T17:46:42.376+00:00] >>> stage: stage transaction_csv.csv + transaction_excel.xlsx
+staged transaction_excel: 7 rows
+[2026-12-08T17:46:42.414+00:00] <<< stage: stage transaction_csv.csv + transaction_excel.xlsx ok in 0.039s rows={"transaction_csv_raw": 12, "transaction_excel": 7}
+[2026-12-08T17:46:42.415+00:00] >>> talend_load: Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch
+Changed database context to 'DWH'.
+[2026-12-08T17:46:42.498+00:00] <<< talend_load: Talend replay 10_load_dim_branch.sql -> DWH.dbo.DimBranch ok in 0.083s rows=5
+[2026-12-08T17:46:42.498+00:00] >>> talend_load: Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount
+Changed database context to 'DWH'.
+[2026-12-08T17:46:42.579+00:00] <<< talend_load: Talend replay 11_load_dim_account.sql -> DWH.dbo.DimAccount ok in 0.081s rows=21
+[2026-12-08T17:46:42.580+00:00] >>> talend_load: Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer
+Changed database context to 'DWH'.
+[2026-12-08T17:46:42.662+00:00] <<< talend_load: Talend replay 12_load_dim_customer.sql -> DWH.dbo.DimCustomer ok in 0.082s rows=20
+[2026-12-08T17:46:42.662+00:00] >>> talend_load: Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction
+Changed database context to 'DWH'.
+[2026-12-08T17:46:42.761+00:00] <<< talend_load: Talend replay 13_load_fact_transaction.sql -> DWH.dbo.FactTransaction ok in 0.099s rows=22
+[2026-12-08T17:46:42.768+00:00] >>> proc_batch: CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql)
+[2026-12-08T17:46:42.771+00:00] <<< proc_batch: CREATE PROCEDURE sp_DailyTransaction (own batch from 02_create_procedures.sql) ok in 0.002s rows=null
+[2026-12-08T17:46:42.771+00:00] >>> proc_batch: CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql)
+[2026-12-08T17:46:42.773+00:00] <<< proc_batch: CREATE PROCEDURE sp_BalancePerCustomer (own batch from 02_create_procedures.sql) ok in 0.002s rows=null
+[2026-12-08T17:46:42.773+00:00] >>> canonical_fixtures: canonical hash fixtures (Python vs HASHBYTES)
+[2026-12-08T17:46:42.784+00:00] <<< canonical_fixtures: canonical hash fixtures (Python vs HASHBYTES) ok in 0.012s rows=8
+[2026-12-08T17:46:42.868+00:00] >>> proc_exec: EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22
+[2026-12-08T17:46:42.871+00:00] <<< proc_exec: EXEC sp_DailyTransaction 2022-01-01 .. 2024-01-22 ok in 0.002s rows=9
+[2026-12-08T17:46:42.884+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'ADAM MALIK'
+[2026-12-08T17:46:42.893+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'ADAM MALIK' ok in 0.009s rows=0
+[2026-12-08T17:46:42.894+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AGUNG MULYONO'
+[2026-12-08T17:46:42.894+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AGUNG MULYONO' ok in 0.001s rows=0
+[2026-12-08T17:46:42.894+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH'
+[2026-12-08T17:46:42.895+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AHMAD RIYANSAH' ok in 0.001s rows=1
+[2026-12-08T17:46:42.895+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'AJI PANGESTU'
+[2026-12-08T17:46:42.896+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'AJI PANGESTU' ok in 0.0s rows=0
+[2026-12-08T17:46:42.896+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'ANI NURAINI'
+[2026-12-08T17:46:42.897+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'ANI NURAINI' ok in 0.001s rows=2
+[2026-12-08T17:46:42.897+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'BOBI RINALDO'
+[2026-12-08T17:46:42.897+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'BOBI RINALDO' ok in 0.0s rows=1
+[2026-12-08T17:46:42.897+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'BUNGA MALIKA'
+[2026-12-08T17:46:42.898+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'BUNGA MALIKA' ok in 0.001s rows=1
+[2026-12-08T17:46:42.898+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'CINTYA GABRIELA'
+[2026-12-08T17:46:42.898+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'CINTYA GABRIELA' ok in 0.0s rows=0
+[2026-12-08T17:46:42.898+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'DIMAS PRASETYO'
+[2026-12-08T17:46:42.899+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'DIMAS PRASETYO' ok in 0.001s rows=1
+[2026-12-08T17:46:42.899+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'KHANSA AUDYA'
+[2026-12-08T17:46:42.899+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'KHANSA AUDYA' ok in 0.0s rows=1
+[2026-12-08T17:46:42.900+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'LISA WULANDARI'
+[2026-12-08T17:46:42.900+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'LISA WULANDARI' ok in 0.0s rows=1
+[2026-12-08T17:46:42.900+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'LUTFI AULIA'
+[2026-12-08T17:46:42.901+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'LUTFI AULIA' ok in 0.0s rows=1
+[2026-12-08T17:46:42.901+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'MALIKA CANTIKA'
+[2026-12-08T17:46:42.901+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'MALIKA CANTIKA' ok in 0.0s rows=1
+[2026-12-08T17:46:42.901+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'MARIO ROBERT'
+[2026-12-08T17:46:42.902+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'MARIO ROBERT' ok in 0.0s rows=1
+[2026-12-08T17:46:42.902+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RATNA SARIASIH'
+[2026-12-08T17:46:42.902+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RATNA SARIASIH' ok in 0.001s rows=1
+[2026-12-08T17:46:42.902+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIA ADDINI'
+[2026-12-08T17:46:42.903+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIA ADDINI' ok in 0.0s rows=1
+[2026-12-08T17:46:42.903+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIAN WIBOWO'
+[2026-12-08T17:46:42.903+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIAN WIBOWO' ok in 0.0s rows=1
+[2026-12-08T17:46:42.903+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'RIO WIJAYA'
+[2026-12-08T17:46:42.904+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'RIO WIJAYA' ok in 0.0s rows=1
+[2026-12-08T17:46:42.904+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'SHELLY JUWITA'
+[2026-12-08T17:46:42.904+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'SHELLY JUWITA' ok in 0.0s rows=2
+[2026-12-08T17:46:42.904+00:00] >>> proc_exec: EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI'
+[2026-12-08T17:46:42.907+00:00] <<< proc_exec: EXEC sp_BalancePerCustomer 'SUSI RAHMAWATI' ok in 0.003s rows=1
+{
+  "engine": "Microsoft SQL Server 2022 (RTM-CU27-GDR) (KB5129300) - 16.0.4315.2 (X64)",
+  "tables": {
+    "DimBranch": 5,
+    "DimAccount": 21,
+    "DimCustomer": 20,
+    "FactTransaction": 22
+  },
+  "procedures": {
+    "sp_DailyTransaction": {
+      "start_date": "2022-01-01",
+      "end_date": "2024-01-22",
+      "row_count": 9
+    },
+    "sp_BalancePerCustomer": {
+      "calls": 20,
+      "row_count": 18
+    }
+  },
+  "rejects": 3
+}
+finished=2026-12-08T17:46:42Z record=recon/oracle/output/oracle_run.json
