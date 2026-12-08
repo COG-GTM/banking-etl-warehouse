@@ -1,0 +1,211 @@
+{
+  "rows": [
+    {
+      "TransactionID": 1,
+      "row_string": "1|1|2022-01-01 09:10:00.000|100000.0000|Deposit|1",
+      "row_hash": "fd2768fa6de04dcda75f6340cfd111ebfba7a88c0b75c0b8592dcf324e78323d"
+    },
+    {
+      "TransactionID": 2,
+      "row_string": "2|2|2022-01-01 10:10:00.000|1000000.0000|Deposit|1",
+      "row_hash": "8cea3ea4e7ac14f483f9146be92c5bf412943bb6bf7126d0bd6d5e3272f634d1"
+    },
+    {
+      "TransactionID": 3,
+      "row_string": "3|3|2022-01-11 08:30:00.000|10000000.0000|Transfer|1",
+      "row_hash": "61bef5dcda442a1b55ce71fbaf142efced1e680111bf5192dc4d55a03eef438d"
+    },
+    {
+      "TransactionID": 4,
+      "row_string": "4|3|2022-01-11 10:45:00.000|1000000.0000|Withdrawal|1",
+      "row_hash": "51d89cb6c8ab33fc46e166255b10366b568a5118993fcca45f9ae68b6861972c"
+    },
+    {
+      "TransactionID": 5,
+      "row_string": "5|5|2022-02-21 11:10:00.000|200000.0000|Deposit|1",
+      "row_hash": "c7795c0baf80c3cfa5fd234986ef60bca9493d8f5570ab52eda3e6c0c13f8cc5"
+    },
+    {
+      "TransactionID": 6,
+      "row_string": "6|6|2022-02-21 13:10:00.000|50000.0000|Withdrawal|1",
+      "row_hash": "6f2afaffe2f14bef4e3062300d195c7a66abbe2e5b51f72da0019705fc24a38c"
+    },
+    {
+      "TransactionID": 7,
+      "row_string": "7|6|2022-02-21 14:00:00.000|100000.0000|Payment|1",
+      "row_hash": "812ac69d259f27bdf190340b39c821c41299dc3174473b896d74b87820f24f73"
+    },
+    {
+      "TransactionID": 8,
+      "row_string": "8|7|2022-03-05 09:10:00.000|5000000.0000|Deposit|1",
+      "row_hash": "eeb8d9272a2ae5f8d15f77bb5c42b7830b91152bcf03de1211ecd4b406675bc0"
+    },
+    {
+      "TransactionID": 9,
+      "row_string": "9|8|2022-03-15 10:40:00.000|300000.0000|Withdrawal|2",
+      "row_hash": "d77af35cad395b4b5cd629bc834760bd7f4a15930592832ccd44d390d3d0ef6d"
+    },
+    {
+      "TransactionID": 10,
+      "row_string": "10|9|2022-03-24 12:10:00.000|2000000.0000|Deposit|1",
+      "row_hash": "f5ced0e81d616c95b78fe25bef46a7f644176ef1860fe0c98f4f76b47c47f5e3"
+    },
+    {
+      "TransactionID": 11,
+      "row_string": "11|10|2024-01-20 15:00:00.000|1000000.0000|Transfer|1",
+      "row_hash": "ecd48e6f07f0acccfea49a036f10ca3d44406f786ad5f4999339c7fd8a6216f4"
+    },
+    {
+      "TransactionID": 12,
+      "row_string": "12|11|2024-01-20 10:00:00.000|500000.0000|Deposit|1",
+      "row_hash": "1f54e641c482dc8e2ecb9272c20a3de61942d556a6dfcd87e57c00873b38d6f6"
+    },
+    {
+      "TransactionID": 13,
+      "row_string": "13|12|2024-01-20 12:10:00.000|500000.0000|Withdrawal|5",
+      "row_hash": "ad29352d769decc80f4a553aa9c1b2e165cf094e1a682c9f3060ab2753ec0bb1"
+    },
+    {
+      "TransactionID": 14,
+      "row_string": "14|13|2024-01-21 14:00:00.000|1500000.0000|Deposit|4",
+      "row_hash": "83941bb15f372f74b4cec119ee090258d332917524bc73f25943c538c8662939"
+    },
+    {
+      "TransactionID": 15,
+      "row_string": "15|14|2024-01-21 08:00:00.000|500000.0000|Transfer|3",
+      "row_hash": "124240c6f7ff40b02cc0674c6f05e2c37a7271b60ea3d0c837851818edbbbe50"
+    },
+    {
+      "TransactionID": 16,
+      "row_string": "16|15|2024-01-22 09:00:00.000|100000.0000|Deposit|1",
+      "row_hash": "e600ab1dd64fea319f6190d93948094034ab392abe47d0e92df3c42daccee29d"
+    },
+    {
+      "TransactionID": 17,
+      "row_string": "17|16|2024-01-22 13:10:00.000|100000.0000|Withdrawal|5",
+      "row_hash": "909dbdbc7987b3fe6a173396929fdef4d9a076e806161eabe2de883729711f05"
+    },
+    {
+      "TransactionID": 18,
+      "row_string": "18|17|2024-01-22 10:20:00.000|700000.0000|Deposit|5",
+      "row_hash": "8cab45caad54f6b51d2c5822167e303a8c0015c426d484286f13a973c7f9596d"
+    },
+    {
+      "TransactionID": 19,
+      "row_string": "19|18|2024-01-22 11:00:00.000|30000.0000|Payment|2",
+      "row_hash": "97eac35b6ce3539079e2b3a00ba2c7e162d8c68a2a1ad70722246085ed6e8f22"
+    },
+    {
+      "TransactionID": 20,
+      "row_string": "20|19|2024-01-22 15:00:00.000|2500000.0000|Deposit|2",
+      "row_hash": "2f0b99aad41e35621de792bbed808851885eaf98b596639610620d1a27b2ff50"
+    },
+    {
+      "TransactionID": 21,
+      "row_string": "21|20|2024-01-22 11:30:00.000|150000.0000|Payment|4",
+      "row_hash": "bd5c4ad9b58e76c4c78cf65873a3ffdc72bec5220321f33bf450c68203ca2893"
+    },
+    {
+      "TransactionID": 22,
+      "row_string": "22|21|2024-01-22 10:45:00.000|800000.0000|Withdrawal|5",
+      "row_hash": "2d18242d01e12e787098c31e6296d2a5a512e503237eb0aeb8bd303eb23a5e43"
+    }
+  ],
+  "rejects": [
+    {
+      "transaction_id": 6,
+      "src": "transaction_excel",
+      "reason": "duplicate_transaction_id"
+    },
+    {
+      "transaction_id": 7,
+      "src": "transaction_excel",
+      "reason": "duplicate_transaction_id"
+    },
+    {
+      "transaction_id": 14,
+      "src": "transaction_csv",
+      "reason": "duplicate_transaction_id"
+    },
+    {
+      "transaction_id": 15,
+      "src": "transaction_csv",
+      "reason": "duplicate_transaction_id"
+    },
+    {
+      "transaction_id": 23,
+      "src": "transaction_csv",
+      "reason": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_FactTransaction_DimAccount\". The conflict occurred in database \"DWH\", table \"dbo.DimAccount\", column 'AccountID'."
+    },
+    {
+      "transaction_id": 24,
+      "src": "transaction_csv",
+      "reason": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_FactTransaction_DimAccount\". The conflict occurred in database \"DWH\", table \"dbo.DimAccount\", column 'AccountID'."
+    },
+    {
+      "transaction_id": 25,
+      "src": "transaction_csv",
+      "reason": "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_FactTransaction_DimAccount\". The conflict occurred in database \"DWH\", table \"dbo.DimAccount\", column 'AccountID'."
+    }
+  ],
+  "table_checksum": "b7d5480af3917514a31e074437cf68ec30bc367f3af64e26433cb7db85d596bf",
+  "row_count": 22,
+  "edge_rows": [
+    {
+      "TransactionID": 101,
+      "row_string": "101|1|2024-01-02 03:04:05.000|10.0000|Deposit|1",
+      "row_hash": "ece4fc0fda4860a972c5bff162821f9046f83de7ca4342537806cb48a8cd4676"
+    },
+    {
+      "TransactionID": 102,
+      "row_string": "102|1|2024-01-02 03:04:05.003|10.0000|Deposit|1",
+      "row_hash": "723bb4a67052510094a0c76d07204dc21f912be17f51410ddb521653f319a5ee"
+    },
+    {
+      "TransactionID": 103,
+      "row_string": "103|1|2024-01-02 03:04:05.007|10.0000|Deposit|1",
+      "row_hash": "4d6530c6506383072c955bb7ab55e61e077d09bc02b261c5dd8083665a3e4dbf"
+    },
+    {
+      "TransactionID": 104,
+      "row_string": "104|1|2024-01-02 03:04:05.997|10.0000|Deposit|1",
+      "row_hash": "9fda5dbc0278c2cd0d6a4c1f53baf3cc11cb5b42ce6f1ef995ebd7a058a8ff4d"
+    },
+    {
+      "TransactionID": 105,
+      "row_string": "105|1|2025-01-01 00:00:00.000|10.0000|Deposit|1",
+      "row_hash": "58d263f42b4a053c0a5f3c072770d8be31104d2764ec9afcada8153a708dde6c"
+    },
+    {
+      "TransactionID": 106,
+      "row_string": "106|1|2024-01-02 03:04:05.000|10.0000|line\\nbreak|1",
+      "row_hash": "a4a0b58db429a8802fa7b6adc62df9c53485662c24ebcdcbfe1863abe4e5293a"
+    },
+    {
+      "TransactionID": 107,
+      "row_string": "107|1|2024-01-02 03:04:05.000|10.0000|line\\\\nbreak|1",
+      "row_hash": "5af8d2b59891e7c8e84b67e2bd5120324815678e99332723fc01b0351869ff13"
+    },
+    {
+      "TransactionID": 108,
+      "row_string": "108|1|2024-01-02 03:04:05.000|10.0000|a\\|b\\\\N\\\\\\r|1",
+      "row_hash": "e4d4dc2f9a9a06b24eab15066120d76d02d15bef376b43c95e496a39a9f5c477"
+    },
+    {
+      "TransactionID": 109,
+      "row_string": "109|1|2024-01-02 03:04:05.000|10.0000|\\\\N|1",
+      "row_hash": "a1262eaadc57e1b8a74e341d5b9d31b038d4e6b6dbc658fd6fabb20892f52d39"
+    },
+    {
+      "TransactionID": 110,
+      "row_string": "110|\\N|\\N|\\N|\\N|\\N",
+      "row_hash": "626d998dad6079e4d1763f8ae2e2e81cf407878021f8ba47d271c05c5be71d50"
+    },
+    {
+      "TransactionID": 111,
+      "row_string": "111|1|2024-01-02 03:04:05.000|10.0000|Deposit |1",
+      "row_hash": "1663ae600cbd2bca77408add77c4dccd120a7fe2daa31fdfa7c6e82e36427b08"
+    }
+  ],
+  "source": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest), sample.bak restored, 01_create_tables.sql, T-SQL replay of Load_FactTransaction (tests/oracle/fact_transaction_oracle.py)"
+}
