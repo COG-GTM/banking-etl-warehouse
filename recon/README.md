@@ -24,12 +24,12 @@ Objects: `dim_branch`, `dim_account`, `dim_customer`, `fact_transaction` (tables
    and checks it against the export's `table_checksum`, `column_checksums` and `tsql_hashbytes.table_checksum`.
 2. **AFTER** — Databricks task `databricks/entrypoints/recon.py --prefix <prefix> --run-id {{job.run_id}}`
    hashes `<prefix>gold.*`, overwrites `migration_demo.<prefix>recon.recon_results` and prints the JSON between
-   `KESTREL_RECON_JSON_BEGIN` / `KESTREL_RECON_JSON_END` (row strings are dropped above 900 kB to stay under the
+   `KESTREL_RECON_JSON_BEGIN` / `KESTREL_RECON_JSON_END` (per-key row hashes are dropped above 900 kB to stay under the
    job-output limit). `--gold-schema/--recon-schema` point it at a scratch schema.
    Local stand-in (OSS Spark 4.0.1 + Delta 4.0.0): `python recon/local_spark_run.py --out ... --runs-out ...`.
 3. **Compare + report**
    ```bash
-   python recon/report.py --databricks-json <recon JSON, job stdout, or `databricks jobs get-run-output` JSON> \
+   python recon/report.py --databricks-json <recon JSON, recon.py or run_pipeline.py stdout (recon payload under stages[stage=recon].result), or `databricks jobs get-run-output` JSON> \
        [--runs runs.json | --fetch-run <run_id> ...] [--host $DATABRICKS_HOST] [--commit-sha <deployed SHA>] \
        --out-dir recon/sample
    ```
@@ -57,6 +57,7 @@ Read by `compare.py` (full schema in `recon/oracle/README.md`):
 {
   "generated_at": "2026-12-08T17:40:00+00:00",   // ISO-8601 UTC
   "commit_sha": "4b97…",                          // git HEAD of the code that produced it
+  "commit_sha_source": "databricks_output",       // argument | databricks_output | report_checkout (unverified fallback)
   "databricks_run_ids": ["123456789"],            // numeric Databricks run ids only (local runs excluded)
   "overall_status": "pass",                       // pass | fail (any mismatch) | incomplete (any missing, no mismatch)
   "summary": {"match": 6, "mismatch": 0, "missing": 0},
@@ -64,7 +65,7 @@ Read by `compare.py` (full schema in `recon/oracle/README.md`):
   "legacy": {                                     // BEFORE panel (from oracle_run.json)
     "engine": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)",
     "version": "...", "container_id": "b9fa627c7665", "started_at": "...", "finished_at": "...",
-    "steps": [{"name", "status", "started_at", "finished_at", "duration_s", "rows"}]
+    "steps": [{"name", "status", "started_at", "finished_at", "duration_s", "rows"}]  // parameterised EXECs grouped: {..., "calls"}
   },
   "databricks": {                                 // AFTER panel
     "workspace_host": "https://<workspace>.cloud.databricks.com",
@@ -79,8 +80,9 @@ Read by `compare.py` (full schema in `recon/oracle/README.md`):
     "tsql_verified": true,                        // Python re-hash == SQL Server HASHBYTES
     "status": "match",                            // match | mismatch | missing
     "columns": [{"name": "Amount", "source_hash": "<sha256>", "target_hash": "<sha256>", "status": "match"}],
+    "type_mismatches": [],                        // [{name, expected, target_type}]: gold column of the wrong type family
     "diffs": {}                                   // on mismatch: {available, missing_in_target[], extra_in_target[],
-                                                  //   changed[{key, source, target}], counts{}}; first 25 keys each
+                                                  //   changed[{key, source, source_hash, target_hash}], counts{}}; first 25 keys each
   }]
 }
 ```

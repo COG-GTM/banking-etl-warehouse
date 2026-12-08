@@ -6,6 +6,8 @@ import pytest
 
 import compare
 import report
+from kestrel_etl.recon.canonical import sha256_hex
+from kestrel_etl.recon.spec import SPECS_BY_NAME
 
 
 @pytest.fixture(scope="module")
@@ -14,9 +16,14 @@ def source():
 
 
 def _target(source):
-    return {"engine": "databricks", "databricks_run_id": "987654321", "tables": [
-        {"name": n, "kind": "table", "status": "ok", "fqn": f"migration_demo.p_gold.{n}", **copy.deepcopy(m)}
-        for n, m in source.items()]}
+    """What the Spark side ships: metrics + per-key row hashes (keyless objects get hashed keys), no row text."""
+    tables = []
+    for n, m in source.items():
+        m = copy.deepcopy(m)
+        rows = m.pop("rows")
+        m["row_hashes"] = {(k if SPECS_BY_NAME[n].key else sha256_hex(k)): sha256_hex(v) for k, v in rows.items()}
+        tables.append({"name": n, "kind": "table", "status": "ok", "fqn": f"migration_demo.p_gold.{n}", **m})
+    return {"engine": "databricks", "databricks_run_id": "987654321", "tables": tables}
 
 
 def test_source_python_equals_tsql(source):
@@ -52,9 +59,9 @@ def test_reconcile_pass(source):
 def test_reconcile_reports_differing_keys(source):
     target = _target(source)
     fact = next(t for t in target["tables"] if t["name"] == "fact_transaction")
-    key = sorted(fact["rows"])[2]
-    fact["rows"][key] = fact["rows"][key] + "X"
-    fact["rows"].pop(sorted(fact["rows"])[0])
+    key = sorted(fact["row_hashes"])[2]
+    fact["row_hashes"][key] = "0" * 64
+    fact["row_hashes"].pop(sorted(fact["row_hashes"])[0])
     fact["checksum"], fact["row_count"] = "f" * 64, fact["row_count"] - 1
     fact["columns"]["TransactionType"] = "e" * 64
     doc = compare.reconcile(target, source=source, host=None)
@@ -63,6 +70,83 @@ def test_reconcile_reports_differing_keys(source):
     assert [c["status"] for c in t["columns"] if c["name"] == "TransactionType"] == ["mismatch"]
     assert t["diffs"]["missing_in_target"] == [sorted(source["fact_transaction"]["rows"])[0]]
     assert [c["key"] for c in t["diffs"]["changed"]] == [key]
+    assert t["diffs"]["changed"][0]["target_hash"] == "0" * 64 and t["diffs"]["changed"][0]["source"]
+
+
+def test_keyless_balance_diff_uses_hashed_keys(source):
+    target = _target(source)
+    bal = next(t for t in target["tables"] if t["name"] == "rpt_balance_per_customer")
+    gone = sorted(bal["row_hashes"])[0]
+    bal["row_hashes"].pop(gone)
+    bal["checksum"] = "f" * 64
+    t = next(t for t in compare.reconcile(target, source=source)["tables"] if t["name"] == "rpt_balance_per_customer")
+    assert t["diffs"]["missing_in_target"] == [gone] and t["diffs"]["counts"]["changed"] == 0
+
+
+def _pipeline_summary(target, recon_status="ok"):
+    stage = {"stage": "recon", "status": recon_status, "module": "kestrel_etl.recon"}
+    if recon_status == "ok":
+        stage["result"] = target
+    return {"stages": [{"stage": "bronze", "status": "ok", "result": {"customer": 20}}, stage],
+            "row_counts": {"gold.dim_branch": 5}, "status": "succeeded",
+            "run_context": {"job_id": "7", "run_id": "555", "task_key": "recon",
+                            "run_page_url": "https://dbc-x.cloud.databricks.com/jobs/7/runs/555"}}
+
+
+def test_load_target_from_run_pipeline_output(source):
+    target = _target(source)
+    target["databricks_run_id"] = None
+    summary = _pipeline_summary(target)
+    logs = "WARN SparkSession: something {not json}\n" + json.dumps(summary, indent=2) + "\n"
+    for text in (json.dumps(summary), logs, json.dumps({"logs": logs, "metadata": {}})):
+        got = compare.load_target(text)
+        assert got["tables"] == target["tables"] and got["databricks_run_id"] == "555"
+    doc = compare.reconcile(compare.load_target(logs), source=source, host="https://dbc-x.cloud.databricks.com")
+    assert doc["overall_status"] == "pass" and doc["databricks_run_ids"] == ["555"]
+    assert doc["databricks"]["runs"][0]["run_url"] == "https://dbc-x.cloud.databricks.com/jobs/7/runs/555"
+
+
+def test_run_pipeline_output_without_recon_stage_is_rejected(source):
+    with pytest.raises(ValueError, match="no successful recon stage"):
+        compare.load_target(json.dumps(_pipeline_summary(_target(source), recon_status="failed")))
+
+
+def test_target_column_type_change_fails_table(source):
+    target = _target(source)
+    fact = next(t for t in target["tables"] if t["name"] == "fact_transaction")
+    fact["target_columns"] = {"TransactionID": {"name": "transaction_id", "type": "string"},
+                              "Amount": {"name": "amount", "type": "decimal(19,4)"}}
+    t = next(t for t in compare.reconcile(target, source=source)["tables"] if t["name"] == "fact_transaction")
+    assert t["checksum_match"] and t["status"] == "mismatch"
+    assert t["type_mismatches"] == [{"name": "TransactionID", "expected": "INT", "target_type": "string"}]
+
+
+def test_source_rejects_stale_exports_after_failed_replay(tmp_path):
+    for f in compare.os.listdir(compare.ORACLE_DIR):
+        (tmp_path / f).write_bytes(open(compare.os.path.join(compare.ORACLE_DIR, f), "rb").read())
+    run = json.loads((tmp_path / "oracle_run.json").read_text())
+    run["status"] = "failed"
+    (tmp_path / "oracle_run.json").write_text(json.dumps(run))
+    with pytest.raises(compare.SourceEnginesDisagree, match="stale"):
+        compare.load_source(str(tmp_path))
+    (tmp_path / "oracle_run.json").unlink()
+    with pytest.raises(compare.SourceEnginesDisagree, match="stale"):
+        compare.load_source(str(tmp_path))
+
+
+def test_legacy_steps_group_parameterised_calls():
+    steps = compare.legacy_block()["steps"]
+    bal = [s for s in steps if s["name"].startswith("EXEC sp_BalancePerCustomer")]
+    assert len(bal) == 1 and bal[0]["calls"] == 20 and bal[0]["rows"] == 18
+    assert not any(s["kind"] == "proc_exec" and "'" in s["name"] for s in steps)
+
+
+def test_commit_sha_source_is_recorded(source):
+    assert compare.reconcile(_target(source), source=source, commit_sha="abc")["commit_sha_source"] == "argument"
+    target = _target(source)
+    target["commit_sha"] = "def"
+    assert compare.reconcile(target, source=source)["commit_sha_source"] == "databricks_output"
+    assert compare.reconcile(_target(source), source=source)["commit_sha_source"] == "report_checkout"
 
 
 def test_reconcile_missing_table_is_incomplete(source):
@@ -110,7 +194,7 @@ def test_missing_target_keeps_spark_error(source):
 
 def test_load_target_robust_markers_and_run_output(source):
     tgt = _target(source)
-    tgt["tables"][0]["rows"] = {"1": "x KESTREL_RECON_JSON_END y"}
+    tgt["tables"][0]["row_hashes"] = {"1": "x KESTREL_RECON_JSON_END y"}
     stdout = f"noise\n{compare.BEGIN}\n{json.dumps(tgt)}\n{compare.END}\nrecon summary: {{}}\n"
     assert compare.load_target(stdout) == tgt
     assert compare.load_target(json.dumps({"logs": stdout, "metadata": {}})) == tgt

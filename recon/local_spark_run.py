@@ -9,6 +9,7 @@ while the live workspace run is pending. `--perturb` flips one value per table t
 import argparse
 import json
 import os
+import shutil
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -61,26 +62,31 @@ def main(argv=None):
     p.add_argument("--perturb", action="store_true")
     args = p.parse_args(argv)
     warehouse = tempfile.mkdtemp(prefix="kestrel-recon-wh-")
-    spark = local_spark(warehouse)
-    started = datetime.now(timezone.utc)
-    load_gold(spark, f"{args.prefix}gold", args.oracle_dir, perturb=args.perturb)
-    result = recon.run(spark, prefix=args.prefix, catalog="spark_catalog", databricks_run_id=None)
-    written = spark.table(f"spark_catalog.{args.prefix}recon.recon_results").count()
-    finished = datetime.now(timezone.utc)
-    result["local_run"] = {"recon_results_rows": written, "warehouse": "local Delta (tmp)"}
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(result, fh, indent=1)
-    if args.runs_out:
-        with open(args.runs_out, "w", encoding="utf-8") as fh:
-            json.dump([{"run_id": f"local-{started.strftime('%Y%m%dT%H%M%SZ')}", "task": "recon (local PySpark "
-                        f"{spark.version} + Delta, stand-in for serverless spark_python_task)", "status": "SUCCESS",
-                        "started_at": started.isoformat(timespec="seconds"),
-                        "duration_s": round((finished - started).total_seconds(), 1),
-                        "note": "local run; live Databricks run pending (service principal auth: invalid_client)"}],
-                      fh, indent=1)
-    print(json.dumps({t["name"]: t.get("row_count", t["status"]) for t in result["tables"]}),
-          f"recon_results rows={written}")
-    spark.stop()
+    spark = None
+    try:
+        spark = local_spark(warehouse)
+        started = datetime.now(timezone.utc)
+        load_gold(spark, f"{args.prefix}gold", args.oracle_dir, perturb=args.perturb)
+        result = recon.run(spark, prefix=args.prefix, catalog="spark_catalog", databricks_run_id=None)
+        written = spark.table(f"spark_catalog.{args.prefix}recon.recon_results").count()
+        finished = datetime.now(timezone.utc)
+        result["local_run"] = {"recon_results_rows": written, "warehouse": "local Delta (tmp)"}
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(result, fh, indent=1)
+        if args.runs_out:
+            with open(args.runs_out, "w", encoding="utf-8") as fh:
+                json.dump([{"run_id": f"local-{started.strftime('%Y%m%dT%H%M%SZ')}", "task": "recon (local PySpark "
+                            f"{spark.version} + Delta, stand-in for serverless spark_python_task)", "status": "SUCCESS",
+                            "started_at": started.isoformat(timespec="seconds"),
+                            "duration_s": round((finished - started).total_seconds(), 1),
+                            "note": "local run; live Databricks run pending (service principal auth: invalid_client)"}],
+                          fh, indent=1)
+        print(json.dumps({t["name"]: t.get("row_count", t["status"]) for t in result["tables"]}),
+              f"recon_results rows={written}")
+    finally:
+        if spark is not None:
+            spark.stop()
+        shutil.rmtree(warehouse, ignore_errors=True)
 
 
 if __name__ == "__main__":

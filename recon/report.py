@@ -95,7 +95,8 @@ def _diffs(diffs):
     items = [f"<li>Missing in Databricks: {', '.join(map(escape, diffs['missing_in_target'])) or '—'}</li>",
              f"<li>Extra in Databricks: {', '.join(map(escape, diffs['extra_in_target'])) or '—'}</li>"]
     items += [f"<li>Key <b class='mono'>{escape(c['key'])}</b><br><span class='mono'>legacy&nbsp;&nbsp;&nbsp;: "
-              f"{escape(c['source'])}</span><br><span class='mono'>databricks: {escape(c['target'])}</span></li>"
+              f"{escape(c['source'])}</span><br><span class='mono'>databricks row hash: {escape(c['target_hash'])} "
+              f"(legacy {escape(c['source_hash'])})</span></li>"
               for c in diffs["changed"]]
     return f"<div style='padding:0 16px 12px'><b class='bad'>Differing keys</b> {escape(json.dumps(diffs['counts']))}<ul>{''.join(items)}</ul></div>"
 
@@ -129,7 +130,7 @@ def render_html(doc):
 <main><div class="verdict" style="--c:{color}"><div class="big">{label}</div><div>
 <b>{s.get('match', 0)}</b> match · <b>{s.get('mismatch', 0)}</b> diff · <b>{s.get('missing', 0)}</b> missing of
 {len(doc['tables'])} tables / procedures<div class="note">Generated {escape(doc['generated_at'])} · commit
-<span class="mono">{escape(doc.get('commit_sha') or '—')}</span> · Databricks run IDs: {escape(run_ids)}</div></div></div>
+<span class="mono">{escape(doc.get('commit_sha') or '—')}</span> ({escape(doc.get('commit_sha_source') or '—')}) · Databricks run IDs: {escape(run_ids)}</div></div></div>
 <div class="panels">{_legacy_panel(doc['legacy'])}{_dbx_panel(doc['databricks'])}</div>
 <div class="card"><h2>Legacy vs Databricks — row counts and checksums</h2><table><tr><th>Object</th><th>Kind</th>
 <th class="num side-l">Legacy rows</th><th class="num side-r">Databricks rows</th><th class="side-l">Legacy checksum</th>

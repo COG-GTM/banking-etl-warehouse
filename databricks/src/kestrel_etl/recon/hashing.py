@@ -1,7 +1,7 @@
 """Spark implementation of the CONTRACT.md canonical row hash (Spark Connect safe)."""
 from pyspark.sql import functions as F
 
-from .canonical import NULL, SEP, keyed_rows
+from .canonical import NULL, SEP, keyed_rows, sha256_hex
 from .spec import DATE, DECIMAL, INT, STRING, TIMESTAMP, norm
 
 _CANON = {
@@ -25,7 +25,7 @@ def _checksum(col):
 
 
 def table_metrics(df, spec, row_limit=500):
-    """row_count, checksum, per-column hashes and (small tables) keyed row strings for a gold DataFrame."""
+    """row_count, checksum, per-column hashes and (small tables) per-key row hashes for a gold DataFrame."""
     by_norm = {norm(f.name): f for f in df.schema.fields}
     resolved = {name: by_norm.get(norm(name)) for name in spec.column_names}
     canon = [
@@ -55,5 +55,8 @@ def table_metrics(df, spec, row_limit=500):
         },
     }
     if result["row_count"] <= row_limit:
-        result["rows"] = keyed_rows((r["_key"], r["_row"]) for r in base.select("_key", "_row").collect())
+        # Ship hashes, not row text, so job output and logs never carry warehouse values. Keyless objects are keyed
+        # by the row itself, so their keys are hashed too (compare.row_diffs does the same on the oracle side).
+        keyed = keyed_rows((r["_key"], r["_row"]) for r in base.select("_key", "_row").collect())
+        result["row_hashes"] = {(k if spec.key else sha256_hex(k)): sha256_hex(v) for k, v in keyed.items()}
     return result

@@ -19,13 +19,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "databricks", "src"))
 
-from kestrel_etl.recon.canonical import table_metrics  # noqa: E402
-from kestrel_etl.recon.spec import SPECS, SPECS_BY_NAME, norm  # noqa: E402
+from kestrel_etl.recon.canonical import sha256_hex, table_metrics  # noqa: E402
+from kestrel_etl.recon.spec import DATE, DECIMAL, INT, SPECS, SPECS_BY_NAME, STRING, TIMESTAMP, norm  # noqa: E402
 
 ORACLE_DIR = os.path.join(HERE, "oracle", "output")
 BEGIN, END = "KESTREL_RECON_JSON_BEGIN", "KESTREL_RECON_JSON_END"
 LEGACY_ENGINE = "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest)"
 MAX_DIFF_KEYS = 25
+# gold column type families per contract type: the canonical text alone can't tell 3 from '3'
+SPARK_TYPES = {INT: ("tinyint", "smallint", "int", "bigint"), DECIMAL: ("decimal",), DATE: ("date",),
+               TIMESTAMP: ("timestamp", "timestamp_ntz"), STRING: ("string", "varchar", "char")}
 
 
 class SourceEnginesDisagree(AssertionError):
@@ -39,6 +42,10 @@ def _load_json(path):
 
 def load_source(oracle_dir=ORACLE_DIR):
     """{name: metrics} for every reconciled object, Python-hashed and checked against the oracle's T-SQL hashes."""
+    run_path = os.path.join(oracle_dir, "oracle_run.json")
+    replay_status = _load_json(run_path).get("status") if os.path.exists(run_path) else None
+    if replay_status != "succeeded":  # run_oracle.sh clears only the run record: exports may be from an earlier run
+        raise SourceEnginesDisagree(f"oracle replay status {replay_status!r} in {run_path}: exports may be stale")
     out = {}
     for spec in SPECS:
         path = os.path.join(oracle_dir, spec.source.split()[0].split(".")[-1] + ".json")
@@ -58,6 +65,10 @@ def load_source(oracle_dir=ORACLE_DIR):
         for field in expected:
             if expected[field] != got[field]:
                 raise SourceEnginesDisagree(f"{spec.name}.{field}: python={got[field]!r} oracle={expected[field]!r}")
+        names = [call["parameters"]["customer_name"].strip().lower() for call in export.get("calls", [])]
+        overlap = sorted({a for a in names for b in names if a != b and a in b})
+        if overlap:  # LIKE '%name%' would return those accounts in several calls: the union != @customer_name=''
+            raise SourceEnginesDisagree(f"{spec.name}: customer searches overlap ({overlap[:3]}), union double-counts")
         metrics["tsql_verified"] = True
         out[spec.name] = metrics
     return out
@@ -76,27 +87,50 @@ def parse_target(text):
     m = re.search(re.escape(BEGIN) + r"\s*(.*?)\s*^" + re.escape(END) + r"\s*$", text, flags=re.S | re.M)
     if m:
         return json.loads(m.group(1))
-    doc = json.loads(text)
+    try:
+        doc = json.loads(text)
+    except ValueError:  # task logs: take the last top-level JSON document (run_pipeline prints it last)
+        doc = None
+        for start in reversed([m.start() for m in re.finditer(r"^\{", text, flags=re.M)]):
+            try:
+                doc = json.JSONDecoder().raw_decode(text[start:])[0]
+                break
+            except ValueError:
+                continue
+        if doc is None:
+            raise ValueError("no recon JSON found in the task output") from None
     if "tables" in doc:
         return doc
+    if "stages" in doc:  # run_pipeline.py summary: the recon payload is stages[stage=recon].result
+        rec = next((s["result"] for s in doc["stages"] if s.get("stage") == "recon"
+                    and isinstance(s.get("result"), dict) and "tables" in s["result"]), None)
+        if rec is None:
+            raise ValueError("run_pipeline output has no successful recon stage: "
+                             + json.dumps([(s.get("stage"), s.get("status")) for s in doc["stages"]]))
+        ctx = doc.get("run_context") or {}
+        return {**rec, "databricks_run_id": rec.get("databricks_run_id") or ctx.get("run_id"), "run_context": ctx}
     if doc.get("logs"):  # raw `databricks jobs get-run-output` response
         return parse_target(doc["logs"])
     raise ValueError("no recon JSON found: expected the recon document, entrypoint stdout, or get-run-output with logs "
                      "(otherwise read <prefix>recon.recon_results)")
 
 
-def row_diffs(src_rows, tgt_rows, limit=MAX_DIFF_KEYS):
-    """Business keys missing on either side or whose canonical row string differs."""
-    if src_rows is None or tgt_rows is None:
-        return {"available": False, "reason": "row-level strings not captured (table above row_limit or JSON cap)"}
-    only_src = sorted(set(src_rows) - set(tgt_rows))
-    only_tgt = sorted(set(tgt_rows) - set(src_rows))
-    changed = sorted(k for k in set(src_rows) & set(tgt_rows) if src_rows[k] != tgt_rows[k])
+def row_diffs(spec, src_rows, tgt_hashes, limit=MAX_DIFF_KEYS):
+    """Business keys missing on either side or whose row hash differs (Databricks only ships per-key row hashes)."""
+    if src_rows is None or tgt_hashes is None:
+        return {"available": False, "reason": "row-level hashes not captured (table above row_limit or JSON cap)"}
+    if not spec.key:  # keyless object: keyed by the row string, which Databricks hashes (hashing.table_metrics)
+        src_rows = {sha256_hex(k): v for k, v in src_rows.items()}
+    src_hashes = {k: sha256_hex(v) for k, v in src_rows.items()}
+    only_src = sorted(set(src_hashes) - set(tgt_hashes))
+    only_tgt = sorted(set(tgt_hashes) - set(src_hashes))
+    changed = sorted(k for k in set(src_hashes) & set(tgt_hashes) if src_hashes[k] != tgt_hashes[k])
     return {
         "available": True,
         "missing_in_target": only_src[:limit],
         "extra_in_target": only_tgt[:limit],
-        "changed": [{"key": k, "source": src_rows[k], "target": tgt_rows[k]} for k in changed[:limit]],
+        "changed": [{"key": k, "source": src_rows[k], "source_hash": src_hashes[k], "target_hash": tgt_hashes[k]}
+                    for k in changed[:limit]],
         "counts": {"missing_in_target": len(only_src), "extra_in_target": len(only_tgt), "changed": len(changed)},
     }
 
@@ -108,10 +142,15 @@ def compare_table(spec, src, tgt):
     tgt_error = None if tgt_ok else (tgt or {}).get("error") or "object absent from the Databricks recon JSON"
     tgt = tgt if tgt_ok else {}
     columns = []
-    for name in spec.column_names:
+    type_mismatches = []
+    for name, ctype in spec.columns:
         s, t = src.get("columns", {}).get(name), tgt.get("columns", {}).get(name)
+        target_type = ((tgt.get("target_columns") or {}).get(name) or {}).get("type")
+        type_ok = target_type is None or target_type.split("(")[0] in SPARK_TYPES[ctype]
+        if not type_ok:
+            type_mismatches.append({"name": name, "expected": ctype, "target_type": target_type})
         columns.append({"name": name, "source_hash": s, "target_hash": t,
-                        "status": "match" if s and s == t else ("missing" if not s or not t else "mismatch")})
+                        "status": "match" if s and s == t and type_ok else ("missing" if not s or not t else "mismatch")})
     if not src or not tgt_ok:
         status = "missing"
     elif (src["row_count"] == tgt["row_count"] and src["checksum"] == tgt["checksum"]
@@ -133,7 +172,8 @@ def compare_table(spec, src, tgt):
         "tsql_verified": src.get("tsql_verified", False),
         "status": status,
         "columns": columns,
-        "diffs": row_diffs(src.get("rows"), tgt.get("rows")) if status == "mismatch" else {},
+        "type_mismatches": type_mismatches,
+        "diffs": row_diffs(spec, src.get("rows"), tgt.get("row_hashes")) if status == "mismatch" else {},
     }
     if status == "missing":
         entry["diffs"] = {"available": False, "reason": "not found on " + ("source" if not src else f"target ({tgt_error})")}
@@ -145,6 +185,22 @@ def legacy_block(oracle_dir=ORACLE_DIR):
     path = os.path.join(oracle_dir, "oracle_run.json")
     run = _load_json(path) if os.path.exists(path) else {}
     container = run.get("container") or {}
+    steps = []
+    for st in run.get("steps", []):
+        step = {"name": st.get("name"), "kind": st.get("kind"), "status": st.get("status"),
+                "started_at": st.get("started_at"), "finished_at": st.get("ended_at"),
+                "duration_s": st.get("duration_s"), "rows": st.get("rows")}
+        # one step per parameterised call (e.g. a customer name per sp_BalancePerCustomer EXEC): report the group only
+        m = re.match(r"(EXEC \S+) '.*'$", step["name"] or "") if step["kind"] == "proc_exec" else None
+        if m and steps and steps[-1].get("calls") and steps[-1]["name"].startswith(m.group(1) + " "):
+            prev = steps[-1]
+            prev["calls"] += 1
+            prev["rows"] = (prev["rows"] or 0) + (step["rows"] or 0)
+            prev["duration_s"] = round((prev["duration_s"] or 0) + (step["duration_s"] or 0), 3)
+            prev["finished_at"] = step["finished_at"]
+            prev["status"] = prev["status"] if step["status"] == "ok" else step["status"]
+        else:
+            steps.append(step | ({"name": f"{m.group(1)} (one call per parameter value)", "calls": 1} if m else {}))
     return {
         "engine": LEGACY_ENGINE,
         "version": run.get("engine"),
@@ -153,9 +209,7 @@ def legacy_block(oracle_dir=ORACLE_DIR):
         "status": run.get("status"),
         "started_at": run.get("started_at"),
         "finished_at": run.get("ended_at"),
-        "steps": [{"name": st.get("name"), "kind": st.get("kind"), "status": st.get("status"),
-                   "started_at": st.get("started_at"), "finished_at": st.get("ended_at"),
-                   "duration_s": st.get("duration_s"), "rows": st.get("rows")} for st in run.get("steps", [])],
+        "steps": steps,
     }
 
 
@@ -209,13 +263,17 @@ def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), co
     statuses = {t["status"] for t in tables}
     runs = list(runs)
     if target.get("databricks_run_id") and not any(str(r["run_id"]) == str(target["databricks_run_id"]) for r in runs):
-        runs.append({"run_id": target["databricks_run_id"], "task": "recon", "status": "SUCCESS"})
+        ctx = target.get("run_context") or {}
+        runs.append({"run_id": target["databricks_run_id"], "run_url": ctx.get("run_page_url"),
+                     "task": ctx.get("task_key") or "recon", "status": "SUCCESS"})
     if target.get("local_run") and not runs:
         runs.append({"run_id": "local", "task": "recon (local PySpark stand-in, not a Databricks run)", "status": "LOCAL"})
     dbx = databricks_block(host if host is not None else os.environ.get("DATABRICKS_HOST"), runs)
+    sha_source = "argument" if commit_sha else "databricks_output" if target.get("commit_sha") else "report_checkout"
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "commit_sha": commit_sha or target.get("commit_sha") or git_sha(),
+        "commit_sha_source": sha_source,
         "databricks_run_ids": list(dict.fromkeys(r["run_id"] for r in dbx["runs"] if r["run_id"].isdigit())),
         "overall_status": "pass" if statuses == {"match"} else ("fail" if "mismatch" in statuses else "incomplete"),
         "summary": {s: sum(t["status"] == s for t in tables) for s in ("match", "mismatch", "missing")},

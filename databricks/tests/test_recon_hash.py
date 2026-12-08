@@ -48,7 +48,8 @@ def test_python_checksum_definition():
 def test_spark_matches_python(spark):
     expected = canonical.table_metrics(ROWS, SPEC)
     got = hashing.table_metrics(spark.createDataFrame(ROWS, DDL), SPEC)
-    assert got["rows"] == expected["rows"]
+    assert got["row_hashes"] == {k: canonical.sha256_hex(v) for k, v in expected["rows"].items()}
+    assert "rows" not in got and "Kestrel" not in json.dumps(got)
     assert {k: got[k] for k in ("row_count", "checksum", "columns")} == \
            {k: expected[k] for k in ("row_count", "checksum", "columns")}
 
