@@ -35,7 +35,7 @@ with its call's parameter as `ParamCustomerName`, from the export's `calls`) (pr
      engine)"}` and the AFTER panel prints that label. Run ids are `local-<started_at>`.
    * `databricks`: OAuth M2M (`DATABRICKS_AUTH_TYPE=oauth-m2m`, `DATABRICKS_TOKEN` unset), `workspace mkdirs` +
      `workspace import-dir` of `databricks/{src,entrypoints}` + `data_sources/` to
-     `/Workspace/Users/<sp userName>/kestrel_fs_1796750899_/<ts>/` (no `bundle deploy`), one `jobs submit` of a
+     `/Workspace/Users/<sp userName>/kestrel_fs_1796750899_/<ts>/` (no `bundle deploy`), one `jobs submit --no-wait` (run id printed, then `jobs get-run` polled) of a
      serverless `spark_python_task` (environment client `2` + `openpyxl`) running `run_pipeline.py --strict
      --run-id {{job.run_id}}`, then `jobs get-run-output` on the task run and `report.py --fetch-run <run_id> --host
      $DATABRICKS_HOST`. Mode `databricks-serverless`, label `Databricks serverless (workspace <host>)`. Not yet run
