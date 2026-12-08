@@ -207,7 +207,7 @@ def reconcile(target, source=None, oracle_dir=ORACLE_DIR, host=None, runs=(), co
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "commit_sha": commit_sha or target.get("commit_sha") or git_sha(),
-        "databricks_run_ids": [r["run_id"] for r in dbx["runs"] if r["run_id"].isdigit()],
+        "databricks_run_ids": list(dict.fromkeys(r["run_id"] for r in dbx["runs"] if r["run_id"].isdigit())),
         "overall_status": "pass" if statuses == {"match"} else ("fail" if "mismatch" in statuses else "incomplete"),
         "summary": {s: sum(t["status"] == s for t in tables) for s in ("match", "mismatch", "missing")},
         "target_engine": {k: target.get(k) for k in ("engine", "spark_version", "catalog", "gold_schema", "generated_at")},

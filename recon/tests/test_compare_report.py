@@ -124,9 +124,9 @@ def test_report_escapes_untrusted_values(source):
     assert "<script>alert" not in html and "<img src=x>" not in html and "javascript:" not in html and "<b><" not in html
 
 
-def test_load_target_rejects_envelope_without_output(tmp_path):
+def test_load_target_rejects_envelope_without_output(source, tmp_path):
     local = tmp_path / "other.json"
-    local.write_text("{}")
+    local.write_text(json.dumps(_target(source)))
     with pytest.raises(ValueError):
         compare.load_target(json.dumps({"metadata": {"run_id": 1}}))
     with pytest.raises(Exception):
@@ -139,3 +139,13 @@ def test_checksum_row_badge_tracks_checksum(source):
     html = report.render_html(compare.reconcile(tgt, source=source))
     row = html.split("<b>table checksum</b>")[1].split("</tr>")[0]
     assert "MATCH" in row.upper() and "DIFF" not in row.upper()
+
+
+def test_run_ids_deduplicated_and_missing_source_checksum(source):
+    src = dict(source)
+    src.pop("dim_branch")
+    doc = compare.reconcile(_target(source), source=src, runs=[
+        {"run_id": 42, "task": "a", "status": "SUCCESS"}, {"run_id": 42, "task": "b", "status": "SUCCESS"}])
+    assert doc["databricks_run_ids"].count("42") == 1
+    row = report.render_html(doc).split("<b>table checksum</b>")[1].split("</tr>")[0]
+    assert "MISSING" in row and "DIFF" not in row
