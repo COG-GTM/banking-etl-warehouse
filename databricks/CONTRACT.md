@@ -67,3 +67,14 @@ Extracts of `data_sources/sample.bak` (SQL Server 2022, `recon/oracle/run_oracle
 
 ## T-SQL oracle (foundation, `recon/oracle/`)
 `recon/oracle/run_oracle.sh [extract|replay|all]` produces `recon/oracle/output/`: `DimBranch.json`, `DimAccount.json`, `DimCustomer.json`, `FactTransaction.json`, `sp_DailyTransaction.json`, `sp_BalancePerCustomer.json`, `talend_rejects.json`, `canonical_fixtures.json`, `summary.json`, and the run record `oracle_run.json` + `oracle_run.log`. Each result file: `columns[{name,type}]`, `row_count`, `rows` (typed JSON: ints, MONEY/DECIMAL as 4-decimal strings, DATE `yyyy-MM-dd`, DATETIME `yyyy-MM-dd HH:mm:ss.SSS`), `table_checksum`, `column_checksums`, `row_hashes` (canonical hash above) and `tsql_hashbytes` (the same checksum computed inside SQL Server with `HASHBYTES('SHA2_256')`). Expected gold counts: DimBranch 5, DimAccount 21, DimCustomer 20, FactTransaction 22 (25 unique transaction ids; 23, 24, 25 are rejected by `FK_FactTransaction_DimAccount` and skipped, as Talend does with `DIE_ON_ERROR=false`). Replay rules: `recon/oracle/README.md`.
+
+## Live validation (no `bundle deploy`)
+```bash
+unset DATABRICKS_TOKEN; export DATABRICKS_AUTH_TYPE=oauth-m2m   # + DATABRICKS_HOST / DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET
+ROOT=/Workspace/Shared/kestrel_fs_1796750899_/<ticket_key_lower>
+databricks workspace mkdirs $ROOT
+databricks workspace import-dir --overwrite databricks $ROOT/databricks          # without __pycache__
+databricks workspace import-dir --overwrite <copy of data_sources without sample.bak> $ROOT/data_sources
+databricks jobs submit --json @submit.json      # then: databricks jobs get-run-output <task_run_id>
+```
+`submit.json`: one task `{"task_key": "...", "environment_key": "default", "spark_python_task": {"python_file": "$ROOT/databricks/entrypoints/run_pipeline.py", "parameters": ["--stages", "<stage>", "--prefix", "<prefix>", "--run-id", "{{job.run_id}}", "--task-run-id", "{{task.run_id}}"]}}` plus top-level `"environments": [{"environment_key": "default", "spec": {"client": "2", "dependencies": ["openpyxl"]}}]`. Serverless only (no `new_cluster`). Only one submit may seed a given schema at a time; scratch runs use `--prefix kestrel_fs_1796750899_scr_<ticket>_`-style prefixes or their own stage modules against `<prefix>scr_<ticket>`. Restrict `$ROOT` to the people running the demo: the run executes whatever file is there as the submitting identity.

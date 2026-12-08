@@ -1,6 +1,7 @@
 # Kestrel Bank — Talend/SQL Server -> Databricks ETL bundle (serverless only).
-# Validate with `databricks bundle validate`. Live runs of this estate use `databricks jobs submit` against
-# workspace-imported files (see CONTRACT.md), not `bundle deploy`.
+# Validate with `databricks bundle validate`. The bundle root is the deployer's private default
+# (~/.bundle/...), so job code is not editable by other workspace users. Live runs of this demo use
+# `databricks jobs submit` against workspace-imported files (CONTRACT.md "Live validation"), not `bundle deploy`.
 bundle:
   name: kestrel_etl
 
@@ -20,9 +21,6 @@ sync:
     - "**/__pycache__"
     - "**/.pytest_cache"
     - ../data_sources/sample.bak
-
-workspace:
-  root_path: /Workspace/Shared/kestrel_etl_bundle/${bundle.target}
 
 resources:
   jobs:
