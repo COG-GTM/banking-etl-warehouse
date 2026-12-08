@@ -29,13 +29,13 @@ header .sub{{opacity:.75;font-size:13px}}main{{padding:24px 32px;max-width:1400p
 border-radius:8px;box-shadow:0 1px 3px #0001;margin-bottom:20px}}.verdict .big{{font-size:28px;font-weight:700;color:var(--c)}}
 .badge{{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px}}
 .panels{{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}}.panel{{background:#fff;border-radius:8px;
-box-shadow:0 1px 3px #0001;overflow:hidden}}.panel h2{{margin:0;padding:10px 16px;font-size:15px;color:#fff}}
+box-shadow:0 1px 3px #0001;overflow-x:auto}}.panel h2{{margin:0;padding:10px 16px;font-size:15px;color:#fff}}
 .legacy h2{{background:#5b6770}}.dbx h2{{background:{GREEN}}}.panel .body{{padding:12px 16px}}dl{{display:grid;
 grid-template-columns:120px 1fr;gap:2px 10px;margin:0 0 10px}}dt{{color:#5b6770}}dd{{margin:0;word-break:break-all}}
 table{{border-collapse:collapse;width:100%;background:#fff}}th,td{{padding:6px 8px;border-bottom:1px solid #e3e9e7;
 text-align:left;vertical-align:top}}th{{background:#eef3f1;color:{DARK};font-size:12px;text-transform:uppercase;
 letter-spacing:.3px}}.mono{{font-family:SFMono-Regular,Consolas,monospace;font-size:12px}}.num{{text-align:right}}
-.card{{background:#fff;border-radius:8px;box-shadow:0 1px 3px #0001;margin-bottom:20px;overflow:hidden}}
+.card{{background:#fff;border-radius:8px;box-shadow:0 1px 3px #0001;margin-bottom:20px;overflow-x:auto}}
 .card h2{{margin:0;padding:12px 16px;font-size:16px;color:{DARK};border-bottom:2px solid {GREEN}}}
 th.side-l,td.side-l{{background:#f6f7f8}}th.side-r,td.side-r{{background:#eef6f3}}.ok{{color:#1B7F4B;font-weight:700}}
 .bad{{color:#B3261E;font-weight:700}}details{{border-top:1px solid #e3e9e7}}summary{{cursor:pointer;padding:10px 16px;
@@ -59,7 +59,7 @@ def _h(value, short=False):
 def _legacy_panel(legacy):
     steps = "".join(
         f"<tr><td>{escape(s['name'])}</td><td>{_badge('match' if s.get('status') == 'succeeded' else 'mismatch')}</td>"
-        f"<td class='num'>{s.get('rows', '')}</td><td class='num'>{s.get('duration_s', '')}</td></tr>"
+        f"<td class='num'>{escape(str(s.get('rows', '')))}</td><td class='num'>{escape(str(s.get('duration_s', '')))}</td></tr>"
         for s in legacy.get("steps", []))
     return f"""<section class="panel legacy"><h2>BEFORE — Legacy: {escape(legacy['engine'])}</h2><div class="body"><dl>
 <dt>Version</dt><dd>{escape(legacy.get('version') or '—')}</dd><dt>Container</dt><dd class="mono">
@@ -70,12 +70,17 @@ def _legacy_panel(legacy):
 
 
 def _dbx_panel(dbx):
-    rows = "".join(
-        f"<tr><td class='mono'>{f'<a href=\"{escape(r[chr(114)+'un_url'])}\">{escape(r[chr(114)+'un_id'])}</a>' if r.get('run_url') else escape(r['run_id'])}</td>"
-        f"<td>{escape(str(r.get('task') or ''))}{('<div class=note>' + escape(r['note']) + '</div>') if r.get('note') else ''}</td>"
-        f"<td>{_badge('match' if r.get('status') in ('SUCCESS', 'SUCCEEDED') else 'mismatch')} "
-        f"<span class='note'>{escape(str(r.get('status') or ''))}</span></td><td>{escape(str(r.get('started_at') or ''))}</td>"
-        f"<td class='num'>{r.get('duration_s') or ''}</td></tr>" for r in dbx.get("runs", []))
+    rows = []
+    for r in dbx.get("runs", []):
+        run_id, url = escape(str(r["run_id"])), str(r.get("run_url") or "")
+        link = f'<a href="{escape(url)}">{run_id}</a>' if url.startswith(("https://", "http://")) else run_id
+        note = f"<div class=note>{escape(r['note'])}</div>" if r.get("note") else ""
+        ok = "match" if r.get("status") in ("SUCCESS", "SUCCEEDED") else "mismatch"
+        rows.append(f"<tr><td class='mono'>{link}</td><td>{escape(str(r.get('task') or ''))}{note}</td>"
+                    f"<td>{_badge(ok)} <span class='note'>{escape(str(r.get('status') or ''))}</span></td>"
+                    f"<td>{escape(str(r.get('started_at') or ''))}</td>"
+                    f"<td class='num'>{escape(str(r.get('duration_s') or ''))}</td></tr>")
+    rows = "".join(rows)
     return f"""<section class="panel dbx"><h2>AFTER — Databricks pipeline runs</h2><div class="body"><dl>
 <dt>Workspace</dt><dd class="mono">{escape(dbx.get('workspace_host') or '—')}</dd></dl>
 <table><tr><th>Run ID</th><th>Task</th><th>Status</th><th>Started (UTC)</th><th class="num">Secs</th></tr>
@@ -100,8 +105,8 @@ def render_html(doc):
     s = doc.get("summary", {})
     overview = "".join(
         f"<tr><td><b>{escape(t['name'])}</b><div class='note mono'>{escape(t.get('source_object') or '')}</div></td>"
-        f"<td>{escape(t['kind'])}</td><td class='num side-l'>{t['source_rows'] if t['source_rows'] is not None else '—'}</td>"
-        f"<td class='num side-r'>{t['target_rows'] if t['target_rows'] is not None else '—'}</td>"
+        f"<td>{escape(t['kind'])}</td><td class='num side-l'>{escape(str(t['source_rows'])) if t['source_rows'] is not None else '—'}</td>"
+        f"<td class='num side-r'>{escape(str(t['target_rows'])) if t['target_rows'] is not None else '—'}</td>"
         f"<td class='side-l'>{_h(t['source_checksum'], True)}</td><td class='side-r'>{_h(t['target_checksum'], True)}</td>"
         f"<td>{sum(c['status'] == 'match' for c in t['columns'])}/{len(t['columns'])}</td>"
         f"<td>{'<span class=ok>✔</span>' if t.get('tsql_verified') else '<span class=bad>✘</span>'}</td>"
@@ -154,12 +159,13 @@ def main(argv=None):
     p.add_argument("--fetch-run", action="append", default=[], help="Databricks run id to describe via the CLI")
     p.add_argument("--host", default=None)
     p.add_argument("--out-dir", default=os.path.join(HERE, "sample"))
+    p.add_argument("--commit-sha", default=None, help="SHA of the code that produced the Databricks run")
     args = p.parse_args(argv)
     runs = compare._load_json(args.runs) if args.runs else []
     for rid in args.fetch_run:
         runs.extend(compare.fetch_run(rid))
     doc = compare.reconcile(compare.load_target(args.databricks_json), oracle_dir=args.oracle_dir, host=args.host,
-                            runs=runs)
+                            runs=runs, commit_sha=args.commit_sha)
     html_path, json_path = write(doc, args.out_dir)
     print(doc["overall_status"], html_path, json_path)
     return 0 if doc["overall_status"] == "pass" else 1
