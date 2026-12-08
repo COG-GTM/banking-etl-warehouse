@@ -97,10 +97,10 @@ class Oracle:
                 time.sleep(2)
 
     def sqlcmd_file(self, path_in_container, database="master"):
-        cmd = ["docker", "exec", "-e", f"SQLCMDPASSWORD={self.password}", self.container,
+        cmd = ["docker", "exec", "-e", "SQLCMDPASSWORD", self.container,
                "/opt/mssql-tools18/bin/sqlcmd", "-C", "-b", "-S", "localhost", "-U", "sa",
                "-d", database, "-i", path_in_container]
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "SQLCMDPASSWORD": self.password})
         print(res.stdout.strip())
         if res.returncode != 0:
             sys.exit(f"sqlcmd failed for {path_in_container}:\n{res.stdout}\n{res.stderr}")

@@ -9,7 +9,8 @@ COMMAND="${1:-all}"
 IMAGE="${ORACLE_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}"
 export ORACLE_CONTAINER="${ORACLE_CONTAINER:-kestrel_oracle_mssql}"
 export ORACLE_PORT="${ORACLE_PORT:-14333}"
-# Throwaway local container password; generated per run, never stored.
+# Throwaway local container password; generated per run, never stored, passed to docker/sqlcmd by
+# environment name only (never on a command line).
 export ORACLE_SA_PASSWORD="${ORACLE_SA_PASSWORD:-Kx$(openssl rand -hex 12)!a}"
 
 mkdir -p "$HERE/output"
@@ -24,7 +25,7 @@ fi
 
 docker rm -f "$ORACLE_CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$ORACLE_CONTAINER" \
-  -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$ORACLE_SA_PASSWORD" \
+  -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD \
   -p "127.0.0.1:${ORACLE_PORT}:1433" -v "$REPO:/repo:ro" "$IMAGE"
 trap '[ "${KEEP_ORACLE:-0}" = 1 ] || docker rm -f "$ORACLE_CONTAINER" >/dev/null 2>&1' EXIT
 
