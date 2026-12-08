@@ -118,7 +118,8 @@ def render_html(doc):
         + "".join(f"<tr><td>{escape(c['name'])}</td><td class='side-l'>{_h(c['source_hash'])}</td>"
                   f"<td class='side-r'>{_h(c['target_hash'])}</td><td>{_badge(c['status'])}</td></tr>" for c in t["columns"])
         + f"<tr><td><b>table checksum</b></td><td class='side-l'>{_h(t['source_checksum'])}</td>"
-          f"<td class='side-r'>{_h(t['target_checksum'])}</td><td>{_badge(t['status'])}</td></tr></table>"
+          f"<td class='side-r'>{_h(t['target_checksum'])}</td>"
+          f"<td>{_badge('match' if t['checksum_match'] else 'mismatch' if t['target_checksum'] else 'missing')}</td></tr></table>"
         + _diffs(t.get("diffs")) + "</details>" for t in doc["tables"])
     run_ids = ", ".join(doc["databricks_run_ids"]) or "none (live run pending)"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
