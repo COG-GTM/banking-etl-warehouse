@@ -70,3 +70,10 @@ def test_stages_after_a_failure_are_skipped(spark, capsys, monkeypatch):
         run_pipeline.main(["--prefix", PREFIX, "--stages", "dq,recon", "--strict"], spark=spark)
     stages = {s["stage"]: s["status"] for s in json.loads(capsys.readouterr().out)["stages"]}
     assert stages == {"dq": "failed", "recon": "skipped"}
+
+
+@pytest.mark.parametrize("args", [["--prefix", "other_"], ["--prefix", "kestrel_fs_x_", "--catalog", "main"]])
+def test_databricks_runs_refuse_foreign_schemas(monkeypatch, args):
+    monkeypatch.setenv("DATABRICKS_RUNTIME_VERSION", "client.2")
+    with pytest.raises(SystemExit, match="refusing to write outside"):
+        run_pipeline.main(args + ["--stages", "bronze"], spark=object())
