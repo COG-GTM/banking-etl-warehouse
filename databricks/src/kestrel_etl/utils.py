@@ -67,7 +67,7 @@ def overwrite_table(df, full_name, comment=None):
 
 def append_table(df, full_name, comment=None):
     """Append df to a Delta table (created on first write); returns the appended row count."""
-    df.write.format("delta").mode("append").saveAsTable(full_name)
+    df.write.format("delta").mode("append").option("mergeSchema", "true").saveAsTable(full_name)
     if comment:
         escaped = comment.replace("\\", "\\\\").replace("'", "\\'")
         df.sparkSession.sql(f"COMMENT ON TABLE {full_name} IS '{escaped}'")

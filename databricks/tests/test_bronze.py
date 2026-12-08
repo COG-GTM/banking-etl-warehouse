@@ -1,7 +1,8 @@
 import csv
 import datetime as dt
 
-from pyspark.sql.types import StringType, TimestampType
+from pyspark.sql import functions as F
+from pyspark.sql.types import LongType, StringType, TimestampType
 
 from kestrel_etl import bronze, config, utils
 
@@ -55,6 +56,8 @@ def test_run_writes_all_string_tables(spark):
         assert df.select("_ingested_at").distinct().count() == 1
         fields = {f.name: f.dataType for f in df.schema.fields}
         assert fields.pop("_ingested_at") == TimestampType()
+        assert fields.pop("_row_number") == LongType()
+        assert df.agg(F.min("_row_number"), F.max("_row_number")).first() == (1, n)
         assert all(t == StringType() for t in fields.values()), name
         assert df.select("_source").distinct().count() == 1
     acct = utils.latest_batch(spark, config.table("bronze", "account", PREFIX)).orderBy("account_id").first()

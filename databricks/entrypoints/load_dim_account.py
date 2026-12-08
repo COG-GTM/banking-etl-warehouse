@@ -14,12 +14,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(_here), "src"))
 
 from pyspark.sql import SparkSession  # noqa: E402
 
-from kestrel_etl import config  # noqa: E402
 from kestrel_etl.jobs import load_dim_account  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--prefix", default=None)
-parser.add_argument("--catalog", default=config.CATALOG)
+parser.add_argument("--catalog", default=None)
 parser.add_argument("--scratch-schema", default=None)
 args, _ = parser.parse_known_args()
 

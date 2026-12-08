@@ -90,13 +90,13 @@ def rejects(account_df: DataFrame) -> DataFrame:
     )
 
 
-def run(spark: SparkSession, prefix=None, catalog=config.CATALOG, scratch_schema=None) -> dict:
+def run(spark: SparkSession, prefix=None, catalog=None, scratch_schema=None) -> dict:
     """Full refresh of gold.dim_account. scratch_schema writes <layer>_<table> into one schema instead."""
 
     def name(layer_table):
         layer, tbl = layer_table
         if scratch_schema:
-            return f"{catalog}.{scratch_schema}.{layer}_{tbl}"
+            return f"{config.resolve_catalog(catalog)}.{scratch_schema}.{layer}_{tbl}"
         return config.table(layer, tbl, prefix, catalog)
 
     source = spark.table(name(SOURCE))

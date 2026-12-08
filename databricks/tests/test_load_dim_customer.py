@@ -4,7 +4,6 @@ import os
 import sys
 
 import pytest
-from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
@@ -21,18 +20,6 @@ CITY_COLS = ["city_id", "city_name", "state_id"]
 STATE_COLS = ["state_id", "state_name"]
 T0, T1 = "2026-01-01 00:00:00", "2026-01-02 00:00:00"
 T_OLD = "2025-12-31 00:00:00"
-
-
-@pytest.fixture(scope="module")
-def spark():
-    session = (
-        SparkSession.builder.master("local[2]")
-        .appName("test_load_dim_customer")
-        .config("spark.sql.shuffle.partitions", "2")
-        .config("spark.ui.enabled", "false")
-        .getOrCreate()
-    )
-    yield session
 
 
 def bronze(spark, cols, rows, ingested_at=T0):
@@ -145,7 +132,7 @@ def test_run_overwrites_gold_and_reports_counts(spark, lookups, tmp_path):
     bronze(spark, CITY_COLS, [(404, "Stale City", 20)], T_OLD).write.mode("append").saveAsTable("kt_bronze.city")
     bronze(spark, STATE_COLS, [(99, "Stale State")], T_OLD).write.mode("append").saveAsTable("kt_bronze.state")
     for _ in range(2):  # idempotent: second run overwrites instead of appending
-        result = job.run(spark, source_schema="spark_catalog.kt_bronze", target_schema="spark_catalog.kt_gold")
+        result = job.run(spark, "kt_")  # catalog from config.resolve_catalog (KESTREL_CATALOG=spark_catalog locally)
     assert result == {"source_customer": 3, "target": "spark_catalog.kt_gold.dim_customer", "rows_written": 3,
                       "rejected": 0, "null_city_name": 1, "null_state_name": 2}
     gold = spark.table("kt_gold.dim_customer")

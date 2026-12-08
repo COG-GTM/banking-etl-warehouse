@@ -4,6 +4,7 @@ import sys
 from decimal import Decimal
 
 import pytest
+from pyspark.sql import functions as F
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -164,19 +165,38 @@ def test_contract_edge_cases_match_sql_server(spark):
     assert summary["row_hash_matches"] == len(parity.EDGE_ROWS) == 15
 
 
-def test_row_order_column_and_latest_file_snapshot(spark):
+def test_bronze_row_number_decides_within_file_duplicates(spark):
     old = parity.bronze_frame(spark, "transaction_csv", [["50", "1", "01-01-2020 00:00:00", "1", "Old", "1"]],
                               ingested_at="2026-12-01 00:00:00")
-    new = spark.createDataFrame(
-        [("50", "1", "02-01-2024 09:00:00", "2", "Second", "1", "transaction_csv", 2),
-         ("50", "1", "01-01-2024 09:00:00", "1", "First", "1", "transaction_csv", 1)],
-        ", ".join(f"{c} STRING" for c in parity.RAW_COLUMNS) + ", _source STRING, _row_number INT",
-    ).selectExpr("*", "TIMESTAMP'2026-12-08 00:00:00' AS _ingested_at")
-    csv_df = new.unionByName(old.selectExpr("*", "CAST(NULL AS INT) AS _row_number"))
+    # Scan order is the reverse of file order; bronze _row_number (CONTRACT, 1-based BIGINT) must win.
+    new = parity.bronze_frame(spark, "transaction_csv", [
+        ["50", "1", "01-01-2024 09:00:00", "1", "First", "1"],
+        ["50", "1", "02-01-2024 09:00:00", "2", "Second", "1"],
+    ]).orderBy(F.col("_row_number").desc()).coalesce(1)
+    assert [r.transaction_type for r in new.collect()] == ["Second", "First"]
     f = frames(spark, transaction_db=[], transaction_excel=[])
-    result = job.build(f["transaction_db"], f["transaction_excel"], csv_df)
+    result = job.build(f["transaction_db"], f["transaction_excel"], new.unionByName(old))
     assert [(r.TransactionID, r.TransactionType) for r in result.gold.collect()] == [(50, "First")]
-    assert [r.transaction_type for r in result.quarantine.collect()] == ["Second"]
+    assert [(r.transaction_type, r._row_order) for r in result.quarantine.collect()] == [("Second", 2)]
+
+
+@pytest.mark.parametrize("tz", ["America/Chicago", "Asia/Kolkata"])
+def test_parsing_ignores_session_time_zone(spark, tz):
+    extra = [["70", "1", "10-03-2024 02:30:00", "1", "DstGap", "1"],
+             ["71", "1", "01-01-1753 00:00:00", "1", "MinDate", "1"]]
+
+    def loaded():
+        gold = build(spark, transaction_csv=parity.csv_rows() + extra).gold
+        return sorted(gold.selectExpr("TransactionID", "unix_micros(TransactionDate)").collect())
+
+    expected = loaded()
+    assert dict(expected)[70] == 1710037800000000  # 2024-03-10 02:30:00 wall clock, stored as UTC
+    assert 71 in dict(expected)
+    spark.conf.set("spark.sql.session.timeZone", tz)
+    try:
+        assert loaded() == expected
+    finally:
+        spark.conf.set("spark.sql.session.timeZone", "UTC")
 
 
 def test_run_writes_scratch_tables(spark):
@@ -191,6 +211,12 @@ def test_run_writes_scratch_tables(spark):
     gold = spark.table("kestrel_scr.fact_transaction")
     assert [f"{f.name} {f.dataType.simpleString()}" for f in gold.schema.fields] == GOLD_DDL
     assert parity.compare_with_oracle(gold.collect())["match"]
+
+    # Older bronze batches must not widen the FK key set (utils.latest_batch).
+    old_keys = parity.bronze_frame(spark, "account", [[str(i)] for i in range(1, 1001)], ingested_at="2026-12-01 00:00:00")
+    old_keys.write.format("delta").mode("append").saveAsTable("kestrel_scr.account")
+    counts = job.run(spark, bronze_schema="kestrel_scr", silver_schema="kestrel_scr", gold_schema="kestrel_scr")
+    assert counts["quarantine_by_reason"] == {"duplicate_transaction_id": 4, "fk_account_id": 3}
 
     spark.sql("CREATE TABLE kestrel_scr.dim_account (AccountID INT) USING delta")
     spark.sql("INSERT INTO kestrel_scr.dim_account VALUES (1), (2)")

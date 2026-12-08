@@ -75,11 +75,11 @@ def read_source(name, base=None):
 
 def to_dataframe(spark, header, rows, source, ingested_at):
     from pyspark.sql import functions as F
-    from pyspark.sql.types import StringType, StructField, StructType
+    from pyspark.sql.types import LongType, StringType, StructField, StructType
 
-    schema = StructType([StructField(c, StringType(), True) for c in header])
+    schema = StructType([StructField(c, StringType(), True) for c in header] + [StructField("_row_number", LongType(), False)])
     return (
-        spark.createDataFrame(rows, schema)
+        spark.createDataFrame([(*row, i) for i, row in enumerate(rows, 1)], schema)
         .withColumn("_source", F.lit(source))
         .withColumn("_ingested_at", F.lit(ingested_at))
     )

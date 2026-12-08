@@ -166,7 +166,8 @@ def test_latest_snapshot_is_current(spark):
 
 
 @pytest.mark.parametrize("mode", ["prefix", "scratch"])
-def test_run_writes_gold_silver_and_rejects(spark, mode):
+def test_run_writes_gold_silver_and_rejects(spark, mode, monkeypatch):
+    monkeypatch.setenv("KESTREL_CATALOG", "spark_catalog")  # run_pipeline passes a nondefault catalog this way
     from pyspark.sql import functions as F
 
     bronze = spark.createDataFrame(
@@ -200,7 +201,7 @@ def test_run_writes_gold_silver_and_rejects(spark, mode):
         silver_table = f"spark_catalog.{scratch}.silver_account"
 
     for _ in range(2):  # idempotent full refresh
-        counts = job.run(spark, prefix, catalog="spark_catalog", scratch_schema=scratch)
+        counts = job.run(spark, prefix, scratch_schema=scratch)
     assert counts == {"source_rows": 22, "gold_rows": 21, "rejected_rows": 1}
 
     gold = spark.table(gold_table)
