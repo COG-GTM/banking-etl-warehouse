@@ -18,6 +18,8 @@ Frozen interface shared by every worker on this integration branch. Change it on
 | gold | `rpt_daily_transaction`, `rpt_balance_per_customer` + UC SQL functions `sp_daily_transaction`, `sp_balance_per_customer` | proc workers |
 | recon | `dq_results`, `recon_*` | DQ / recon workers |
 
+Bronze is append-only ingestion history: every row of one ingestion batch of a table shares one non-null `_ingested_at`; silver/gold loaders read only the latest batch (`_ingested_at = max(_ingested_at)`).
+
 Bronze date text: `transaction_excel` stores date/time cells as `yyyy-MM-dd HH:mm:ss` decoded from the workbook (never an Excel serial number); SQL Server sources store `DATE` as `yyyy-MM-dd` (no time) and `DATETIME` as `yyyy-MM-dd HH:mm:ss.SSS`; CSV dates stay exactly as in the file (`dd-MM-yyyy HH:mm:ss`).
 
 Proc ports must reproduce SQL Server default collation `SQL_Latin1_General_CP1_CI_AS`: case-insensitive `LIKE` and `=` (e.g. `Status = 'active'`, `TransactionType = 'Deposit'`), trailing spaces ignored in `=`.
