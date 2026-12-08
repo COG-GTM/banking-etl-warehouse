@@ -56,6 +56,7 @@ h2 { color: var(--dark); font-size: 18px; margin: 32px 0 4px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
 .card.bad { border-color: #F2C4BF; box-shadow: 0 0 0 2px var(--bad-bg); }
+.card.missing { border-style: dashed; border-color: var(--muted); }
 .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .card-title { font-weight: 700; font-size: 16px; color: var(--dark); word-break: break-all; }
 .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
@@ -74,6 +75,7 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 3px 8px; border-radius: 6px; background: var(--mint); color: var(--green); white-space: nowrap; }
 .chip.bad { background: var(--bad-bg); color: var(--bad); font-weight: 700; }
+.chip.missing { background: #EEF1F0; color: var(--muted); font-weight: 700; }
 
 .diff { background: #fff; border: 1px solid #F2C4BF; border-left: 4px solid var(--bad); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
 .diff h3 { margin: 0 0 8px; font-size: 16px; color: var(--bad); }
@@ -109,6 +111,10 @@ code, .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .badge.ok .badge-text { color: var(--green); }
 .badge.bad .badge-icon { background: var(--bad); }
 .badge.bad .badge-text { color: var(--bad); }
+.badge.missing .badge-icon { background: var(--muted); }
+.badge.missing .badge-text { color: var(--muted); }
+.diff.missing { border-color: var(--line); border-left-color: var(--muted); }
+.step-rows-detail { font-size: 11px; color: var(--muted); white-space: normal; }
 
 /* BEFORE / AFTER run panels */
 .runs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px; margin-top: 18px; }

@@ -146,6 +146,40 @@ test('hostile report content renders as text and unsafe links are dropped', asyn
   expect(errors).toEqual([]);
 });
 
+test('objects or columns that could not be compared are shown as not compared, not as differences', async ({ page }, testInfo) => {
+  const report = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'sample', 'reconciliation.json'), 'utf8'));
+  const branch = report.tables[0];
+  Object.assign(branch, { status: 'missing', target_rows: null, target_checksum: null, diffs: { available: false, reason: 'not found on target (table absent)' } });
+  branch.columns.forEach((c) => { c.status = 'missing'; c.target_hash = null; });
+  const account = report.tables[1];
+  account.status = 'mismatch';
+  account.columns[0].status = 'missing';
+  account.columns[0].target_hash = null;
+  account.columns[1].status = 'mismatch';
+  report.legacy.steps[0].rows = { Customer: 20, Account: 24, Branch: 5, Transaction: 36 };
+  await page.route('**/missing.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(report) }));
+  const errors = await open(page, 'missing.json', testInfo);
+  const card = page.locator('[data-testid="card"][data-name="dim_branch"]');
+  await expect(card).toHaveAttribute('data-status', 'MISSING');
+  await expect(card.getByTestId('match-badge')).toHaveText('?MISSING');
+  await expect(card.locator('.mismatch')).toHaveCount(0);
+  await expect(page.locator('[data-testid="card"][data-name="dim_account"]')).toHaveAttribute('data-status', 'DIFF');
+  const branchChips = page.locator('[data-testid="matrix-row"][data-name="dim_branch"] [data-testid="matrix-cell"]');
+  await expect(branchChips.first()).toHaveAttribute('data-status', 'MISSING');
+  await expect(branchChips.first()).toHaveAttribute('aria-label', /was not compared/);
+  const branchDiff = page.locator('[data-testid="diff"][data-name="dim_branch"]');
+  await expect(branchDiff).toHaveText(/Not compared: not found on target \(table absent\)\./);
+  await expect(branchDiff).not.toContainText('differs');
+  const accountDiff = page.locator('[data-testid="diff"][data-name="dim_account"]');
+  await expect(accountDiff).toContainText(`Columns with different values: ${account.columns[1].name}.`);
+  await expect(accountDiff).toContainText(`Columns not compared (hash missing on one platform): ${account.columns[0].name}.`);
+  const restoreRows = page.getByTestId('step-rows').first();
+  await expect(restoreRows).toContainText('85');
+  await expect(restoreRows).toContainText('Customer 20 · Account 24 · Branch 5 · Transaction 36');
+  await expect(page.getByTestId('legacy-steps')).not.toContainText('[object Object]');
+  expect(errors).toEqual([]);
+});
+
 test('reports from another origin are refused', async ({ page }, testInfo) => {
   await open(page, 'https://example.com/reconciliation.json', testInfo);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'error');
