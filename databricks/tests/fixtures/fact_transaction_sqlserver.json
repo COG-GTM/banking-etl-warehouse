@@ -205,6 +205,26 @@
       "TransactionID": 111,
       "row_string": "111|1|2024-01-02 03:04:05.000|10.0000|Deposit |1",
       "row_hash": "1663ae600cbd2bca77408add77c4dccd120a7fe2daa31fdfa7c6e82e36427b08"
+    },
+    {
+      "TransactionID": 112,
+      "row_string": "112|1|2024-01-02 03:04:05.000|10.0000|D\u00e9p\u00f4t|1",
+      "row_hash": "685a408dde154db69d3822a59446140c020a36f8029cf54c80bcbb0ebf9cba7e"
+    },
+    {
+      "TransactionID": 113,
+      "row_string": "113|1|1960-01-02 03:04:05.007|10.0000|Deposit|1",
+      "row_hash": "8c59c5f9e2c87e61dfd4f76bb9d4706721b591c1daca22361e55cd6e6a4390ed"
+    },
+    {
+      "TransactionID": 114,
+      "row_string": "114|1|2024-01-02 03:04:05.003|10.0000|Deposit|1",
+      "row_hash": "c6bcb1a4b568db17adcf5ae455c528d5fac7a3fd377b5859e2794e063501f05f"
+    },
+    {
+      "TransactionID": 115,
+      "row_string": "115|1|2024-01-02 03:04:05.000|10.0000|Deposit|1",
+      "row_hash": "b7dafbf73aea375cbd64c5deb4f600dd2ed57506d2de3c694ec3b32ed4583032"
     }
   ],
   "source": "SQL Server 2022 (mcr.microsoft.com/mssql/server:2022-latest), sample.bak restored, 01_create_tables.sql, T-SQL replay of Load_FactTransaction (tests/oracle/fact_transaction_oracle.py)"
